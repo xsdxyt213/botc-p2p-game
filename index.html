@@ -3853,6 +3853,22 @@ body[data-view="home"] .top-actions {
   gap: 0;
 }
 
+.top-back {
+  display: none;
+  flex: 0 0 auto;
+  padding: 0 10px;
+}
+
+body[data-view="lobby"] .top-back,
+body[data-view="game"] .top-back {
+  display: inline-flex;
+}
+
+body[data-view="lobby"] #leaveBtn,
+body[data-view="game"] #leaveBtn {
+  display: none;
+}
+
 .cover-screen {
   min-height: 100vh;
   display: flex;
@@ -4302,6 +4318,7 @@ body[data-view="home"] .top-actions {
   </div>
   <div class="app-shell">
     <header class="topbar">
+      <button class="btn btn-ghost btn-sm top-back" id="backBtn" type="button" aria-label="返回">← 返回</button>
       <button class="brand" id="brandBtn" type="button" aria-label="回到首页">
         <span class="brand-mark" aria-hidden="true"><span class="brand-clock">◷</span></span>
         <span class="brand-text">
@@ -7133,6 +7150,7 @@ window.RoomServer = RoomServer;
     els.playerBackBtn = $("#playerBackBtn");
     els.choosePlayerBtn = $("#choosePlayerBtn");
     els.chooseStBtn = $("#chooseStBtn");
+    els.backBtn = $("#backBtn");
 
     state.roomFromUrl = new URLSearchParams(location.search).get("room") || "";
     state.homeStep = state.roomFromUrl ? "player" : "cover";
@@ -7164,6 +7182,7 @@ window.RoomServer = RoomServer;
     els.homeBackBtn.addEventListener("click", () => setHomeStep("cover"));
     els.stBackBtn.addEventListener("click", () => setHomeStep("choose"));
     els.playerBackBtn.addEventListener("click", () => setHomeStep("choose"));
+    els.backBtn.addEventListener("click", confirmLeave);
     els.createRoomBtn.addEventListener("click", () => {
       const name = els.stName.value.trim() || "说书人";
       localStorage.setItem(NAME_KEY, name);
