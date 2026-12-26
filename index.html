@@ -7464,6 +7464,7 @@ function connect() {
 
   async function registerServiceWorker() {
     if (!("serviceWorker" in navigator)) return;
+    if (P2P_MODE) return;
     if (location.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(location.hostname)) return;
     try {
       await navigator.serviceWorker.register("/sw.js");
@@ -7985,6 +7986,22 @@ function connect() {
             state.partyRoom = null;
             localStorage.removeItem(PARTY_ROOM_KEY);
           }
+          if (P2P_MODE) {
+            const transport = state.ws;
+            if (transport) {
+              transport.onmessage = null;
+              transport.onclose = null;
+              transport.onerror = null;
+              transport.onopen = null;
+              setTimeout(() => { try { transport.close(); } catch (e) { /* ignore */ } }, 200);
+            }
+            state.ws = null;
+            state.partyRoom = null;
+            state.connected = false;
+            state.connecting = false;
+            localStorage.removeItem("botc_p2p_room");
+            localStorage.removeItem("botc_p2p_host");
+          }
           state.token = null;
           localStorage.removeItem(SESSION_KEY);
           state.room = null;
@@ -7994,8 +8011,9 @@ function connect() {
           state.prompt = null;
           state.chat = [];
           closeModal();
-          history.replaceState(null, "", "/");
+          history.replaceState(null, "", P2P_MODE ? location.pathname : "/");
           render();
+          if (P2P_MODE) connect();
         }
       }
     });
@@ -8623,6 +8641,7 @@ function connect() {
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
-})();</script>
+})();
+</script>
 </body>
 </html>
