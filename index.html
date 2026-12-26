@@ -3834,9 +3834,457 @@ body.p2p-mode .home-footer {
     padding: 17px;
   }
 }
+
+/* ============================================================
+   Cover / role selection / first-run shell
+   ============================================================ */
+
+body[data-view="cover"] .topbar {
+  display: none;
+}
+
+body[data-view="home"] .top-center,
+body[data-view="home"] .conn-badge,
+body[data-view="home"] .top-actions .btn:not(#rulesBtn) {
+  display: none;
+}
+
+body[data-view="home"] .top-actions {
+  gap: 0;
+}
+
+.cover-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding: 20px 24px 26px;
+}
+
+.cover-inner {
+  width: min(1120px, 100%);
+  min-height: calc(100vh - 46px);
+  display: flex;
+  flex-direction: column;
+}
+
+.cover-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 40px;
+}
+
+.cover-sigil {
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 0.24em;
+  text-shadow: 0 0 24px rgba(201, 167, 106, 0.25);
+}
+
+.cover-rules {
+  border-color: rgba(201, 167, 106, 0.22);
+  color: var(--gold-2);
+}
+
+.cover-stage {
+  position: relative;
+  flex: 1;
+  min-height: 600px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px 0 2px;
+}
+
+.cover-art {
+  position: absolute;
+  inset: 2% 0 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.95;
+}
+
+.cover-art svg {
+  width: min(94%, 1020px);
+  height: auto;
+  max-height: 100%;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 22px 50px rgba(0, 0, 0, 0.5));
+}
+
+.cover-copy {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  text-align: center;
+  padding: 0 10px 4vh;
+  background: linear-gradient(180deg, transparent 0%, rgba(9, 11, 16, 0.18) 30%, rgba(9, 11, 16, 0.76) 100%);
+}
+
+.cover-kicker {
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  margin-bottom: 12px;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9);
+}
+
+.cover-copy h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(64px, 11vw, 128px);
+  line-height: 0.95;
+  letter-spacing: 0.09em;
+  color: var(--parchment);
+  text-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.45),
+    0 0 26px rgba(179, 58, 58, 0.3),
+    0 24px 90px rgba(0, 0, 0, 0.9);
+}
+
+.cover-copy h1::after {
+  content: "";
+  display: block;
+  width: 110px;
+  height: 2px;
+  margin: 22px auto 0;
+  background: linear-gradient(90deg, transparent, rgba(179, 58, 58, 0.95), transparent);
+}
+
+.cover-copy p {
+  margin: 18px auto 0;
+  color: var(--gold-2);
+  font-family: var(--font-display);
+  font-size: clamp(16px, 2.1vw, 22px);
+  letter-spacing: 0.12em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+}
+
+.btn-cover {
+  min-width: 224px;
+  min-height: 56px;
+  margin-top: 32px;
+  padding: 0 34px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  letter-spacing: 0.18em;
+  box-shadow:
+    0 16px 42px rgba(0, 0, 0, 0.35),
+    0 0 36px rgba(201, 167, 106, 0.2);
+}
+
+.cover-note {
+  display: block;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+}
+
+.cover-foot {
+  text-align: center;
+  color: rgba(201, 167, 106, 0.55);
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  padding: 18px 0 2px;
+}
+
+/* Role selection */
+
+.home-choose {
+  max-width: 760px;
+  margin: 0 auto;
+  padding-top: 28px;
+  text-align: center;
+}
+
+.home-back,
+.form-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.home-back:hover,
+.form-back:hover {
+  color: var(--gold-2);
+}
+
+.home-back {
+  margin-bottom: 28px;
+}
+
+.home-choose h1 {
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(36px, 5vw, 58px);
+  letter-spacing: 0.1em;
+  color: var(--parchment);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.4), 0 16px 50px rgba(0, 0, 0, 0.45);
+}
+
+.home-choose .hero-sub {
+  margin: 14px 0 0;
+  color: var(--gold-2);
+  font-family: var(--font-display);
+  font-size: 18px;
+  letter-spacing: 0.08em;
+}
+
+.role-choice-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  max-width: 680px;
+  margin: 38px auto 0;
+}
+
+.role-choice {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-height: 190px;
+  padding: 24px;
+  border: 1px solid rgba(201, 167, 106, 0.22);
+  border-radius: 18px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.045), transparent 54%),
+    rgba(18, 22, 31, 0.92);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18);
+}
+
+.role-choice::after {
+  content: "";
+  position: absolute;
+  right: -28px;
+  bottom: -34px;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 167, 106, 0.12);
+  background: radial-gradient(circle, rgba(201, 167, 106, 0.08), transparent 68%);
+  pointer-events: none;
+}
+
+.role-choice:hover {
+  transform: translateY(-3px);
+  border-color: rgba(201, 167, 106, 0.58);
+  background:
+    linear-gradient(145deg, rgba(201, 167, 106, 0.09), transparent 55%),
+    rgba(18, 22, 31, 0.98);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+}
+
+.role-choice-mark {
+  color: var(--gold-2);
+  font-size: 30px;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.role-choice-title {
+  margin-top: auto;
+  font-family: var(--font-display);
+  font-size: 26px;
+  letter-spacing: 0.1em;
+  color: var(--parchment);
+}
+
+.role-choice-sub {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+
+.role-form {
+  max-width: 520px;
+  margin: 24px auto 0;
+  padding: 28px 30px;
+  border-radius: 18px;
+  text-align: left;
+}
+
+.role-form h2 {
+  margin: 4px 0 6px;
+  font-family: var(--font-display);
+  font-size: 30px;
+  letter-spacing: 0.08em;
+  color: var(--parchment);
+}
+
+.role-form .form-back {
+  margin-bottom: 16px;
+}
+
+.role-form .muted {
+  margin: 0 0 16px;
+  font-size: 11.5px;
+}
+
+.role-form .name-input {
+  min-height: 46px;
+  font-size: 14px;
+}
+
+@media (max-width: 720px) {
+  .cover-screen {
+    padding: 14px 16px 16px;
+  }
+
+  .cover-inner {
+    min-height: calc(100vh - 30px);
+  }
+
+  .cover-top {
+    min-height: 34px;
+  }
+
+  .cover-sigil {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+  }
+
+  .cover-stage {
+    min-height: 0;
+    flex: 1;
+    padding-top: 24px;
+  }
+
+  .cover-art {
+    inset: 0;
+    opacity: 0.72;
+  }
+
+  .cover-art svg {
+    width: 118%;
+    max-width: none;
+  }
+
+  .cover-copy {
+    padding: 0 0 16px;
+  }
+
+  .cover-kicker {
+    font-size: 8px;
+    letter-spacing: 0.18em;
+  }
+
+  .cover-copy h1 {
+    font-size: clamp(52px, 17vw, 78px);
+  }
+
+  .cover-copy h1::after {
+    margin-top: 16px;
+  }
+
+  .cover-copy p {
+    margin-top: 13px;
+    font-size: 15px;
+    letter-spacing: 0.06em;
+  }
+
+  .btn-cover {
+    min-width: 190px;
+    min-height: 50px;
+    margin-top: 24px;
+    font-size: 17px;
+  }
+
+  .cover-note {
+    margin-top: 12px;
+  }
+
+  .cover-foot {
+    padding-top: 10px;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+  }
+
+  .home-choose {
+    padding-top: 18px;
+  }
+
+  .home-back {
+    margin-bottom: 22px;
+  }
+
+  .home-choose h1 {
+    font-size: 38px;
+  }
+
+  .home-choose .hero-sub {
+    font-size: 16px;
+  }
+
+  .role-choice-grid {
+    grid-template-columns: 1fr;
+    margin-top: 26px;
+  }
+
+  .role-choice {
+    min-height: 112px;
+    padding: 18px 20px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 14px;
+  }
+
+  .role-choice-mark {
+    margin: 0;
+    font-size: 28px;
+    order: 0;
+    flex: 0 0 32px;
+  }
+
+  .role-choice-title {
+    margin: 0;
+    flex: 1;
+    font-size: 23px;
+    order: 1;
+  }
+
+  .role-choice-sub {
+    flex: 0 0 100%;
+    padding-left: 46px;
+    order: 2;
+  }
+
+  .role-form {
+    margin-top: 14px;
+    padding: 22px 18px;
+  }
+
+  .role-form h2 {
+    font-size: 26px;
+  }
+}
+
 </style>
 </head>
-<body>
+<body data-view="cover">
   <div class="atmosphere" aria-hidden="true">
     <div class="sky-glow"></div>
     <div class="moon"></div>
@@ -3877,58 +4325,131 @@ body.p2p-mode .home-footer {
     </header>
 
     <main>
-      <!-- ================= HOME ================= -->
-      <section id="homeScreen" class="screen online-home">
-        <div class="online-hero">
-          <div class="eyebrow">ONLINE ROOM · TROUBLE BREWING</div>
-          <h1>血染钟楼</h1>
-          <p class="hero-sub">当钟声敲响，谎言与鲜血一同苏醒。</p>
-        </div>
-
-        <div class="online-home-grid">
-          <div class="panel connect-card">
-            <div class="card-kicker">STORYTELLER</div>
-            <h2>我是说书人</h2>
-            <p class="muted">创建房间，等玩家加入。</p>
-            <label class="field-label" for="stName">你的称呼</label>
-            <input id="stName" class="name-input" maxlength="16" placeholder="说书人" />
-            <button id="createRoomBtn" class="btn btn-primary btn-lg" type="button" style="width:100%;margin-top:14px;">创建房间</button>
-            </div>
-
-          <div class="panel connect-card">
-            <div class="card-kicker">PLAYER</div>
-            <h2>我是玩家</h2>
-            <p class="muted">输入房间码加入。</p>
-            <label class="field-label" for="joinName">你的名字</label>
-            <input id="joinName" class="name-input" maxlength="16" placeholder="玩家" />
-            <label class="field-label" for="joinCode">房间码</label>
-            <input id="joinCode" class="name-input room-code-input" maxlength="8" placeholder="例如 A7K2Q9" autocomplete="off" />
-            <button id="joinRoomBtn" class="btn btn-primary btn-lg" type="button" style="width:100%;margin-top:14px;">加入房间</button>
-            </div>
-        </div>
-
-        <div class="panel mobile-open-card">
-          <div class="mobile-open-copy">
-            <div class="card-kicker">MOBILE</div>
-            <h2>手机上打开</h2>
-            <p class="muted" id="mobileCopy">手机打开同一网址，输入房间码。</p>
-            <div class="mobile-url" id="mobileUrl">正在获取地址…</div>
-            <div class="mobile-open-actions">
-              <button class="btn btn-ghost btn-sm" id="copyMobileBtn" type="button">复制链接</button>
-              <button class="btn btn-primary btn-sm hidden" id="installBtn" type="button">安装到桌面</button>
-            </div>
-            <p class="fineprint" id="mobileHint">微信内打开时，建议点右上角“…”→“在浏览器打开”。</p>
+      <!-- ================= COVER ================= -->
+      <section id="coverScreen" class="screen cover-screen">
+        <div class="cover-inner">
+          <div class="cover-top">
+            <span class="cover-sigil">☽&nbsp;&nbsp;暗流涌动&nbsp;&nbsp;☾</span>
+            <button class="btn btn-ghost btn-sm cover-rules" id="coverRulesBtn" type="button">规则</button>
           </div>
-          <div class="qr-wrap">
-            <img id="qrImage" width="178" height="178" alt="手机打开二维码" />
+
+          <div class="cover-stage">
+            <div class="cover-art" aria-hidden="true">
+              <svg viewBox="0 0 1000 680" role="presentation">
+                <defs>
+                  <radialGradient id="coverMoon" cx="50%" cy="45%" r="55%">
+                    <stop offset="0%" stop-color="#f6e8c8" stop-opacity=".78"/>
+                    <stop offset="38%" stop-color="#d5b77a" stop-opacity=".42"/>
+                    <stop offset="100%" stop-color="#d5b77a" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="coverTower" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#25202a"/>
+                    <stop offset="100%" stop-color="#0a0d15"/>
+                  </linearGradient>
+                  <linearGradient id="coverHill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#111522"/>
+                    <stop offset="100%" stop-color="#06080d"/>
+                  </linearGradient>
+                  <filter id="coverBlur"><feGaussianBlur stdDeviation="14"/></filter>
+                </defs>
+                <circle cx="745" cy="135" r="210" fill="url(#coverMoon)" opacity=".75"/>
+                <circle cx="745" cy="135" r="68" fill="#d8c18b" opacity=".5"/>
+                <circle cx="772" cy="112" r="61" fill="#0b0d14" opacity=".23"/>
+                <path d="M0 612 Q150 545 315 595 T650 576 T1000 602 L1000 680 L0 680Z" fill="url(#coverHill)"/>
+                <path d="M0 646 Q210 584 410 632 T820 617 T1000 638 L1000 680 L0 680Z" fill="#06080d" opacity=".85"/>
+
+                <g opacity=".95">
+                  <path d="M420 598 L420 286 L446 286 L446 598Z" fill="url(#coverTower)"/>
+                  <path d="M554 598 L554 286 L580 286 L580 598Z" fill="url(#coverTower)"/>
+                  <path d="M454 598 L454 248 L546 248 L546 598Z" fill="url(#coverTower)"/>
+                  <path d="M450 252 L500 106 L550 252Z" fill="#22161d"/>
+                  <path d="M500 106 L500 30" stroke="#c9a76a" stroke-width="2" opacity=".4"/>
+                  <path d="M500 44 L500 86 M484 42 L500 76 L516 42" fill="none" stroke="#c9a76a" stroke-width="2" opacity=".35"/>
+                  <path d="M397 300 L397 598 L421 598 L421 310Z" fill="#0d1018"/>
+                  <path d="M579 300 L579 598 L603 598 L603 310Z" fill="#0d1018"/>
+                  <path d="M396 304 L409 274 L422 304Z" fill="#20151b"/>
+                  <path d="M578 304 L591 274 L604 304Z" fill="#20151b"/>
+                  <circle cx="500" cy="368" r="50" fill="#11131c" stroke="#c9a76a" stroke-opacity=".42" stroke-width="2"/>
+                  <circle cx="500" cy="368" r="39" fill="none" stroke="#c9a76a" stroke-opacity=".25" stroke-width="1"/>
+                  <path d="M500 368 L500 338 M500 368 L524 381" fill="none" stroke="#e0c68e" stroke-opacity=".62" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="500" cy="368" r="3" fill="#e0c68e" opacity=".7"/>
+                  <path d="M470 455 Q500 427 530 455 L530 598 L470 598Z" fill="#07090f"/>
+                  <path d="M476 518 Q500 500 524 518 L524 598 L476 598Z" fill="#07090f"/>
+                  <rect x="488" y="410" width="24" height="36" rx="12" fill="#b33a3a" opacity=".45"/>
+                  <rect x="488" y="468" width="24" height="36" rx="12" fill="#b33a3a" opacity=".42"/>
+                  <path d="M454 598 L546 598 L560 616 L440 616Z" fill="#0c0f17"/>
+                </g>
+                <g fill="none" stroke="#c9a76a" stroke-opacity=".16" stroke-width="1">
+                  <path d="M457 248 L457 598 M543 248 L543 598 M454 280 L546 280 M454 328 L546 328 M454 428 L546 428"/>
+                  <path d="M430 286 L430 598 M570 286 L570 598"/>
+                </g>
+                <g fill="#06080d">
+                  <path d="M105 555 Q155 525 208 538 Q165 544 128 576Z"/>
+                  <path d="M740 480 Q790 447 850 460 Q802 468 765 505Z"/>
+                  <path d="M850 540 Q884 515 920 524 Q887 531 864 553Z"/>
+                  <path d="M210 408 Q239 390 270 397 Q242 402 222 421Z"/>
+                </g>
+                <g fill="none" stroke="#c9a76a" stroke-opacity=".18" stroke-width="1.5">
+                  <path d="M110 532 Q152 498 202 516"/>
+                  <path d="M748 460 Q794 428 848 440"/>
+                </g>
+                <ellipse cx="500" cy="642" rx="380" ry="45" fill="#6e5c3c" opacity=".1" filter="url(#coverBlur)"/>
+              </svg>
+            </div>
+
+            <div class="cover-copy">
+              <div class="cover-kicker">A GAME OF LIES &amp; BLOOD</div>
+              <h1>血染钟楼</h1>
+              <p>当钟声敲响，谎言与鲜血一同苏醒。</p>
+              <button class="btn btn-primary btn-cover" id="coverStartBtn" type="button">开始游戏</button>
+              <div class="cover-note">暗流涌动 · 5–12 人 · 说书人主持</div>
+            </div>
+          </div>
+          <div class="cover-foot">每个谎言，都藏在钟声之下。</div>
+        </div>
+      </section>
+
+      <!-- ================= HOME / ROLE ================= -->
+      <section id="homeScreen" class="screen online-home hidden">
+        <div class="home-choose" id="roleSelect">
+          <button class="home-back" id="homeBackBtn" type="button">← 返回</button>
+          <div class="eyebrow">CHOOSE YOUR ROLE</div>
+          <h1>选择你的身份</h1>
+          <p class="hero-sub">你是说书人，还是小镇居民？</p>
+          <div class="role-choice-grid">
+            <button class="role-choice role-choice-player" id="choosePlayerBtn" type="button">
+              <span class="role-choice-mark">♟</span>
+              <span class="role-choice-title">我是玩家</span>
+              <span class="role-choice-sub">输入房间码加入</span>
+            </button>
+            <button class="role-choice role-choice-st" id="chooseStBtn" type="button">
+              <span class="role-choice-mark">◷</span>
+              <span class="role-choice-title">我是说书人</span>
+              <span class="role-choice-sub">创建房间并主持</span>
+            </button>
           </div>
         </div>
 
-        <div class="home-footer">
-          <span>想先自己试玩？</span>
-          <a href="p2p.html">静态 P2P 版（说书人手机当主机）</a>
-          <span>·</span>
-          <a href="/local" id="localLink">打开本地单机演示</a>
+        <div id="stFormCard" class="panel connect-card role-form hidden">
+          <button class="form-back" id="stBackBtn" type="button">← 返回</button>
+          <div class="card-kicker">STORYTELLER</div>
+          <h2>我是说书人</h2>
+          <p class="muted">创建房间，等玩家加入后发牌。</p>
+          <label class="field-label" for="stName">你的称呼</label>
+          <input id="stName" class="name-input" maxlength="16" placeholder="说书人" />
+          <button id="createRoomBtn" class="btn btn-primary btn-lg" type="button" style="width:100%;margin-top:14px;">创建房间</button>
+        </div>
+
+        <div id="playerFormCard" class="panel connect-card role-form hidden">
+          <button class="form-back" id="playerBackBtn" type="button">← 返回</button>
+          <div class="card-kicker">PLAYER</div>
+          <h2>我是玩家</h2>
+          <p class="muted">输入房间码加入。</p>
+          <label class="field-label" for="joinName">你的名字</label>
+          <input id="joinName" class="name-input" maxlength="16" placeholder="玩家" />
+          <label class="field-label" for="joinCode">房间码</label>
+          <input id="joinCode" class="name-input room-code-input" maxlength="8" placeholder="例如 A7K2Q9" autocomplete="off" />
+          <button id="joinRoomBtn" class="btn btn-primary btn-lg" type="button" style="width:100%;margin-top:14px;">加入房间</button>
         </div>
       </section>
 
@@ -6495,6 +7016,7 @@ window.RoomServer = RoomServer;
     scheduleQueue: [],
     schedule: [],
     installPrompt: null,
+    homeStep: "cover",
     voice: {
       joined: false,
       muted: false,
@@ -6552,6 +7074,7 @@ window.RoomServer = RoomServer;
      ============================================================ */
 
   function init() {
+    els.coverScreen = $("#coverScreen");
     els.homeScreen = $("#homeScreen");
     els.lobbyScreen = $("#lobbyScreen");
     els.gameScreen = $("#gameScreen");
@@ -6600,8 +7123,19 @@ window.RoomServer = RoomServer;
     els.copyMobileBtn = $("#copyMobileBtn");
     els.installBtn = $("#installBtn");
     els.mobileHint = $("#mobileHint");
+    els.coverStartBtn = $("#coverStartBtn");
+    els.coverRulesBtn = $("#coverRulesBtn");
+    els.roleSelect = $("#roleSelect");
+    els.stFormCard = $("#stFormCard");
+    els.playerFormCard = $("#playerFormCard");
+    els.homeBackBtn = $("#homeBackBtn");
+    els.stBackBtn = $("#stBackBtn");
+    els.playerBackBtn = $("#playerBackBtn");
+    els.choosePlayerBtn = $("#choosePlayerBtn");
+    els.chooseStBtn = $("#chooseStBtn");
 
     state.roomFromUrl = new URLSearchParams(location.search).get("room") || "";
+    state.homeStep = state.roomFromUrl ? "player" : "cover";
     state.token = localStorage.getItem(SESSION_KEY) || null;
     state.partyRoom = localStorage.getItem(PARTY_ROOM_KEY) || null;
     const savedName = localStorage.getItem(NAME_KEY) || "";
@@ -6623,6 +7157,13 @@ window.RoomServer = RoomServer;
   }
 
   function bindEvents() {
+    els.coverStartBtn.addEventListener("click", () => setHomeStep("choose"));
+    els.coverRulesBtn.addEventListener("click", openRules);
+    els.choosePlayerBtn.addEventListener("click", () => setHomeStep("player"));
+    els.chooseStBtn.addEventListener("click", () => setHomeStep("st"));
+    els.homeBackBtn.addEventListener("click", () => setHomeStep("cover"));
+    els.stBackBtn.addEventListener("click", () => setHomeStep("choose"));
+    els.playerBackBtn.addEventListener("click", () => setHomeStep("choose"));
     els.createRoomBtn.addEventListener("click", () => {
       const name = els.stName.value.trim() || "说书人";
       localStorage.setItem(NAME_KEY, name);
@@ -6656,7 +7197,8 @@ window.RoomServer = RoomServer;
     els.voiceBtn.addEventListener("click", openVoiceRoom);
     els.scheduleBtn.addEventListener("click", openSchedule);
     els.brandBtn.addEventListener("click", () => {
-      if (state.room) showToast("你正在房间中；如需退出，点右上角“离开”。", "gold");
+      if (state.room) return showToast("你正在房间中；如需退出，点右上角“离开”。", "gold");
+      setHomeStep(state.homeStep === "cover" ? "choose" : "cover");
     });
 
     els.lobbyChatForm.addEventListener("submit", (e) => {
@@ -6947,6 +7489,7 @@ function connect() {
         state.game = null;
         state.st = null;
         state.prompt = null;
+        state.homeStep = "cover";
         render();
       }
       return;
@@ -6962,7 +7505,10 @@ function connect() {
     renderConnection();
     renderVoiceButton();
     if (!state.room) {
-      els.homeScreen.classList.remove("hidden");
+      const step = state.homeStep || "cover";
+      document.body.dataset.view = step === "cover" ? "cover" : "home";
+      els.coverScreen.classList.toggle("hidden", step !== "cover");
+      els.homeScreen.classList.toggle("hidden", step === "cover");
       els.lobbyScreen.classList.add("hidden");
       els.gameScreen.classList.add("hidden");
       els.phasePill.textContent = state.connected ? "联机大厅" : "连接中";
@@ -6974,6 +7520,8 @@ function connect() {
     }
 
     if (state.room.phase === "lobby") {
+      document.body.dataset.view = "lobby";
+      els.coverScreen.classList.add("hidden");
       els.homeScreen.classList.add("hidden");
       els.lobbyScreen.classList.remove("hidden");
       els.gameScreen.classList.add("hidden");
@@ -6982,6 +7530,8 @@ function connect() {
     }
 
     els.homeScreen.classList.add("hidden");
+    els.coverScreen.classList.add("hidden");
+    document.body.dataset.view = "game";
     els.lobbyScreen.classList.add("hidden");
     els.gameScreen.classList.remove("hidden");
     renderGame();
@@ -7390,8 +7940,18 @@ function connect() {
   }
 
   function renderHome() {
+    const step = state.homeStep || "cover";
+    els.roleSelect.classList.toggle("hidden", step !== "choose");
+    els.stFormCard.classList.toggle("hidden", step !== "st");
+    els.playerFormCard.classList.toggle("hidden", step !== "player");
     const code = state.roomFromUrl.toUpperCase();
     if (code && !els.joinCode.value) els.joinCode.value = code;
+  }
+
+  function setHomeStep(step) {
+    if (!["cover", "choose", "st", "player"].includes(step)) return;
+    state.homeStep = step;
+    if (!state.room) render();
   }
 
   async function initMobileCard() {
@@ -8010,6 +8570,7 @@ function connect() {
           state.st = null;
           state.prompt = null;
           state.chat = [];
+          state.homeStep = "cover";
           closeModal();
           history.replaceState(null, "", P2P_MODE ? location.pathname : "/");
           render();
