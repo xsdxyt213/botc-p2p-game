@@ -4330,6 +4330,748 @@ body[data-view="game"] .conn-badge.is-online {
   }
 }
 
+/* ============================================================
+   视觉重做：哥特圆桌与说书人魔典
+   ============================================================ */
+
+/* ---------- 圆桌桌面 ---------- */
+
+.town-board {
+  isolation: isolate;
+}
+
+.town-board::before {
+  content: "";
+  position: absolute;
+  inset: 1.5% 4%;
+  z-index: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 167, 106, 0.17);
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(40, 49, 68, 0.52) 0%, rgba(19, 25, 37, 0.7) 46%, rgba(8, 11, 17, 0.92) 76%, rgba(5, 7, 11, 0.98) 100%);
+  box-shadow:
+    0 0 0 8px rgba(3, 5, 8, 0.24),
+    0 0 0 9px rgba(201, 167, 106, 0.07),
+    inset 0 0 60px rgba(0, 0, 0, 0.62),
+    0 26px 56px rgba(0, 0, 0, 0.34);
+  pointer-events: none;
+}
+
+.town-aura {
+  position: absolute;
+  inset: 15%;
+  z-index: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201, 167, 106, 0.10), transparent 68%);
+  filter: blur(12px);
+  pointer-events: none;
+}
+
+.town-ring {
+  inset: 5%;
+  z-index: 1;
+  border: 1px solid rgba(201, 167, 106, 0.25);
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 45.8%, rgba(201, 167, 106, 0.09) 46% 46.5%, transparent 46.7%);
+  box-shadow:
+    inset 0 0 95px rgba(0, 0, 0, 0.5),
+    0 0 55px rgba(201, 167, 106, 0.055);
+  pointer-events: none;
+}
+
+.town-ring::before {
+  inset: 4.2%;
+  border: 1px solid rgba(201, 167, 106, 0.15);
+  box-shadow:
+    0 0 0 4px rgba(3, 5, 8, 0.16),
+    0 0 0 5px rgba(201, 167, 106, 0.06);
+}
+
+.town-ring::after {
+  inset: 1.2%;
+  border: 0;
+  border-radius: 50%;
+  opacity: 0.72;
+  background:
+    repeating-conic-gradient(from 0deg, rgba(201, 167, 106, 0.42) 0deg 0.5deg, transparent 0.5deg 5deg),
+    repeating-conic-gradient(from 0deg, rgba(201, 167, 106, 0.2) 0deg 1deg, transparent 1deg 15deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 68%, #000 69% 73%, transparent 74%);
+  mask: radial-gradient(circle, transparent 0 68%, #000 69% 73%, transparent 74%);
+}
+
+#gameScreen[data-phase="night"] .town-board::before {
+  border-color: rgba(124, 165, 255, 0.2);
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(31, 43, 70, 0.57) 0%, rgba(15, 22, 38, 0.76) 46%, rgba(7, 10, 18, 0.94) 76%, rgba(4, 6, 11, 0.99) 100%);
+}
+
+#gameScreen[data-phase="night"] .town-ring {
+  border-color: rgba(124, 165, 255, 0.23);
+  box-shadow:
+    inset 0 0 95px rgba(0, 0, 0, 0.52),
+    0 0 60px rgba(91, 157, 255, 0.08);
+}
+
+#gameScreen[data-phase="night"] .town-ring::before {
+  border-color: rgba(124, 165, 255, 0.14);
+}
+
+#gameScreen[data-phase="ended"] .town-board::before {
+  border-color: rgba(224, 90, 85, 0.22);
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(54, 34, 42, 0.55) 0%, rgba(30, 20, 27, 0.77) 46%, rgba(12, 8, 13, 0.94) 76%, rgba(6, 5, 8, 0.99) 100%);
+}
+
+#gameScreen[data-phase="ended"] .town-ring {
+  border-color: rgba(224, 90, 85, 0.23);
+  box-shadow:
+    inset 0 0 95px rgba(0, 0, 0, 0.54),
+    0 0 60px rgba(179, 58, 58, 0.1);
+}
+
+/* ---------- 圆桌中央 ---------- */
+
+.town-center {
+  border-color: rgba(201, 167, 106, 0.36);
+  background:
+    radial-gradient(circle at 50% 30%, rgba(201, 167, 106, 0.15), transparent 55%),
+    radial-gradient(circle at 50% 108%, rgba(143, 43, 51, 0.14), transparent 58%),
+    #0b0e16;
+  box-shadow:
+    0 0 0 10px rgba(4, 6, 10, 0.55),
+    0 0 0 11px rgba(201, 167, 106, 0.13),
+    0 0 64px rgba(201, 167, 106, 0.1),
+    inset 0 0 42px rgba(0, 0, 0, 0.4);
+}
+
+.town-center::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 167, 106, 0.15);
+  pointer-events: none;
+}
+
+.town-center::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 0%, rgba(255, 236, 196, 0.09), transparent 44%);
+  pointer-events: none;
+}
+
+.town-center > * {
+  position: relative;
+  z-index: 1;
+}
+
+#gameScreen[data-phase="night"] .town-center::before {
+  border-color: rgba(124, 165, 255, 0.16);
+}
+
+#gameScreen[data-phase="night"] .town-center::after {
+  background: radial-gradient(circle at 50% 0%, rgba(160, 196, 255, 0.13), transparent 46%);
+}
+
+#gameScreen[data-phase="ended"] .town-center::before {
+  border-color: rgba(224, 90, 85, 0.16);
+}
+
+.center-icon {
+  color: var(--gold-2);
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 0.95;
+  text-shadow: 0 0 22px rgba(201, 167, 106, 0.45);
+  filter: drop-shadow(0 0 18px rgba(201, 167, 106, 0.2));
+}
+
+#gameScreen[data-phase="night"] .center-icon {
+  color: #c5d9ff;
+  text-shadow: 0 0 22px rgba(124, 165, 255, 0.55);
+  filter: drop-shadow(0 0 18px rgba(124, 165, 255, 0.24));
+}
+
+#gameScreen[data-phase="ended"] .center-icon {
+  color: #f0b2a8;
+  text-shadow: 0 0 22px rgba(224, 90, 85, 0.45);
+}
+
+.center-label {
+  color: #d2b47f;
+  font-size: 9px;
+  letter-spacing: 0.26em;
+}
+
+.center-title {
+  color: #f6ead6;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- 玩家座位 ---------- */
+
+.token-avatar {
+  border-width: 2px;
+  background:
+    radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.19), transparent 47%),
+    radial-gradient(circle at 50% 112%, rgba(201, 167, 106, 0.12), transparent 68%),
+    #0e121b;
+  box-shadow:
+    0 0 0 3px rgba(5, 7, 11, 0.84),
+    0 0 0 4px rgba(201, 167, 106, 0.16),
+    0 10px 24px rgba(0, 0, 0, 0.45),
+    inset 0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+.token-avatar::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 167, 106, 0.16);
+  pointer-events: none;
+}
+
+.token-seat-badge {
+  position: absolute;
+  top: -5px;
+  right: -7px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgba(231, 203, 146, 0.58);
+  background: #0b0f17;
+  color: var(--gold-2);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.6);
+  z-index: 2;
+}
+
+.token-name {
+  letter-spacing: 0.04em;
+}
+
+.token-role {
+  margin-top: 3px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.player-token.has-role-glyph .token-role {
+  color: var(--role-color, var(--gold));
+  opacity: 0.92;
+}
+
+.player-token.is-me .token-avatar {
+  border-color: var(--role-color, var(--gold-2));
+  box-shadow:
+    0 0 0 3px rgba(5, 7, 11, 0.88),
+    0 0 0 5px rgba(231, 203, 146, 0.62),
+    0 0 30px rgba(231, 203, 146, 0.26),
+    0 10px 24px rgba(0, 0, 0, 0.45),
+    inset 0 0 20px rgba(0, 0, 0, 0.48);
+}
+
+.player-token.is-me .token-avatar::before {
+  border-color: rgba(231, 203, 146, 0.38);
+}
+
+.player-token.is-me .token-name {
+  color: var(--gold-2);
+}
+
+.player-token.is-dead {
+  filter: grayscale(0.82);
+  opacity: 0.72;
+}
+
+.player-token.is-dead .token-avatar {
+  box-shadow:
+    0 0 0 3px rgba(5, 7, 11, 0.8),
+    0 0 0 4px rgba(143, 43, 51, 0.18),
+    0 8px 22px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- 魔典弹窗 ---------- */
+
+.modal.is-grimoire {
+  border-color: rgba(201, 167, 106, 0.25);
+  background:
+    radial-gradient(800px 320px at 50% -14%, rgba(201, 167, 106, 0.13), transparent 64%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 30%),
+    #10131b;
+}
+
+.modal.is-grimoire .modal-head {
+  border-bottom-color: rgba(201, 167, 106, 0.17);
+  background: linear-gradient(180deg, rgba(201, 167, 106, 0.055), transparent);
+}
+
+.modal.is-grimoire .modal-body {
+  padding: 16px 18px 20px;
+}
+
+.modal.is-grimoire .modal-foot {
+  border-top-color: rgba(201, 167, 106, 0.16);
+}
+
+.grimoire {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  min-width: 0;
+}
+
+.grimoire-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  padding: 12px 15px;
+  border: 1px solid rgba(201, 167, 106, 0.19);
+  border-radius: 12px;
+  background:
+    linear-gradient(135deg, rgba(201, 167, 106, 0.08), transparent 42%),
+    rgba(5, 8, 13, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.grimoire-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+
+.grimoire-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 0 15px;
+  border-left: 1px solid rgba(255, 255, 255, 0.075);
+}
+
+.grimoire-stat:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.gs-key {
+  color: var(--muted-2);
+  font-size: 8.5px;
+  letter-spacing: 0.15em;
+  line-height: 1.2;
+}
+
+.gs-val {
+  color: var(--parchment);
+  font-family: var(--font-display);
+  font-size: 23px;
+  line-height: 1;
+}
+
+.gs-val.is-alive { color: #a8dec2; }
+.gs-val.is-dead { color: #d8a3a0; }
+.gs-val.is-impaired { color: #d0b3ff; }
+
+.grimoire-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 12px;
+}
+
+.grimoire-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.grimoire-legend-item i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dot, var(--gold));
+  box-shadow: 0 0 8px var(--dot, var(--gold));
+}
+
+.grimoire-section-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted-2);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+}
+
+.grimoire-section-label i {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(201, 167, 106, 0.24), transparent);
+}
+
+.grimoire-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(208px, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+
+.grimoire-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  padding: 11px 12px 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 2px solid var(--role-color, #3d4354);
+  border-radius: 12px;
+  background:
+    radial-gradient(190px 100px at 100% 0%, rgba(255, 255, 255, 0.035), transparent 70%),
+    linear-gradient(180deg, rgba(28, 34, 48, 0.86), rgba(14, 18, 27, 0.9));
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+}
+
+.grimoire-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 38%;
+  background: linear-gradient(90deg, rgba(201, 167, 106, 0.055), transparent);
+  pointer-events: none;
+}
+
+.grimoire-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.grimoire-card.is-dead {
+  filter: saturate(0.55);
+  background:
+    radial-gradient(190px 100px at 100% 0%, rgba(255, 255, 255, 0.025), transparent 70%),
+    linear-gradient(180deg, rgba(23, 25, 34, 0.9), rgba(12, 14, 21, 0.94));
+  border-left-color: rgba(170, 100, 100, 0.55);
+}
+
+.grimoire-card.is-dead .gc-name {
+  color: var(--muted);
+}
+
+.grimoire-card.is-impaired {
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.18),
+    inset 0 0 24px rgba(143, 107, 255, 0.06);
+}
+
+.grimoire-card.is-protected {
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.18),
+    inset 0 0 24px rgba(85, 192, 138, 0.055);
+}
+
+.gc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.gc-seat {
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  opacity: 0.8;
+}
+
+.gc-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.gc-state::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor;
+}
+
+.gc-state.is-alive {
+  color: #9ddcba;
+  border-color: rgba(85, 192, 138, 0.24);
+  background: rgba(85, 192, 138, 0.08);
+}
+
+.gc-state.is-dead {
+  color: #e0aaa5;
+  border-color: rgba(224, 90, 85, 0.26);
+  background: rgba(179, 58, 58, 0.14);
+}
+
+.gc-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.gc-icon {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--role-color, var(--gold));
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 24%, rgba(255, 255, 255, 0.13), transparent 50%),
+    rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.58);
+  font-size: 21px;
+  line-height: 1;
+}
+
+.gc-ident {
+  min-width: 0;
+}
+
+.gc-name {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gc-role {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  margin-top: 2px;
+  color: var(--role-color, var(--parchment));
+  font-family: var(--font-display);
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+}
+
+.gc-type {
+  padding: 1px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 999px;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 8px;
+  letter-spacing: 0.04em;
+  line-height: 1.55;
+  white-space: nowrap;
+}
+
+.gc-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.grimoire-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  color: var(--muted);
+  background: rgba(0, 0, 0, 0.24);
+  font-size: 8.5px;
+  line-height: 1.5;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.grimoire-chip.is-normal {
+  color: #9ac7b0;
+  border-color: rgba(85, 192, 138, 0.2);
+  background: rgba(85, 192, 138, 0.06);
+}
+
+.grimoire-chip.is-poison {
+  color: #d2b6ff;
+  border-color: rgba(143, 107, 255, 0.3);
+  background: rgba(143, 107, 255, 0.13);
+}
+
+.grimoire-chip.is-protect {
+  color: #a8e4d2;
+  border-color: rgba(85, 192, 170, 0.3);
+  background: rgba(85, 192, 170, 0.1);
+}
+
+.grimoire-chip.is-muted {
+  color: var(--muted-2);
+}
+
+.gc-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.075);
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.grimoire-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.grimoire-note::before {
+  content: "◆";
+  color: var(--gold);
+  font-size: 5px;
+  opacity: 0.8;
+}
+
+.grimoire-note.is-red::before { color: var(--red-2); }
+.grimoire-note.is-demon::before { color: var(--purple); }
+
+@media (max-width: 720px) {
+  .token-avatar::before {
+    inset: -6px;
+  }
+
+  .token-seat-badge {
+    top: -4px;
+    right: -6px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 3px;
+    font-size: 8px;
+  }
+
+  .modal.is-grimoire .modal-body {
+    padding: 14px 12px 16px;
+  }
+
+  .grimoire-banner {
+    gap: 10px 12px;
+    padding: 10px 12px;
+  }
+
+  .grimoire-stat {
+    padding: 0 10px;
+  }
+
+  .grimoire-stat:first-child {
+    padding-left: 0;
+  }
+
+  .gs-val {
+    font-size: 21px;
+  }
+}
+
+@media (max-width: 560px) {
+  .grimoire-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .grimoire-card {
+    gap: 7px;
+    padding: 9px 9px 10px;
+    border-radius: 10px;
+  }
+
+  .gc-main {
+    gap: 7px;
+  }
+
+  .gc-icon {
+    flex-basis: 36px;
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+  }
+
+  .gc-name {
+    font-size: 12px;
+  }
+
+  .gc-role {
+    font-size: 15px;
+    gap: 2px 4px;
+  }
+
+  .gc-type {
+    padding: 0 5px;
+    font-size: 7.5px;
+  }
+
+  .grimoire-chip {
+    padding: 1px 6px;
+    font-size: 8px;
+  }
+
+  .gc-notes {
+    gap: 3px 7px;
+    padding-top: 6px;
+    font-size: 8px;
+  }
+}
+
+@media (max-width: 380px) {
+  .grimoire-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .player-token.is-me .token-role {
+    display: block;
+    margin-top: 1px;
+  }
+
+  .player-token.is-me .token-status {
+    display: flex;
+    margin-top: 2px;
+  }
+}
+
 </style>
 </head>
 <body data-view="cover">

@@ -1179,7 +1179,11 @@ function connect() {
     const room = state.room;
     const players = room.players || [];
     const n = players.length || 1;
-    els.onlineBoard.innerHTML = `<div class="town-ring"></div><div class="town-center" id="onlineCenter"></div>`;
+    const viewerIsSt = !!state.you?.isSt;
+    els.gameScreen.dataset.viewer = viewerIsSt ? "storyteller" : "player";
+    els.onlineBoard.dataset.phase = room.phase;
+    els.onlineBoard.dataset.viewer = viewerIsSt ? "storyteller" : "player";
+    els.onlineBoard.innerHTML = `<div class="town-aura" aria-hidden="true"></div><div class="town-ring" aria-hidden="true"></div><div class="town-center" id="onlineCenter"></div>`;
     const center = els.onlineBoard.querySelector("#onlineCenter");
     const radius = n <= 6 ? 34 : n <= 9 ? 37 : 39;
     const showRoleAll = !!state.you?.isSt || room.phase === "ended";
@@ -1191,24 +1195,28 @@ function connect() {
       const rid = roleOfPublicPlayer(p);
       const role = rid ? ROLES[rid] : null;
       const color = rid ? roleColor(rid) : "#3d4354";
+      const me = p.id === state.you?.id;
+      const showGlyph = !!role && (showRoleAll || me);
       const token = document.createElement("div");
-      token.className = `player-token ${p.alive ? "" : "is-dead"}`;
+      token.className = `player-token ${p.alive ? "" : "is-dead"}${me ? " is-me" : ""}${showGlyph ? " has-role-glyph" : ""}`;
+      token.dataset.seat = p.seat + 1;
+      token.dataset.alive = p.alive ? "true" : "false";
       token.style.left = `${x}%`;
       token.style.top = `${y}%`;
       token.style.setProperty("--role-color", color);
       const roleText = showRoleAll && role
         ? esc(role.name)
-        : p.id === state.you?.id && role
+        : me && role
           ? esc(role.name)
           : p.alive ? "" : "已死亡";
       const chips = [];
-      if (p.id === state.you?.id) chips.push(`<span class="token-chip is-gold">你</span>`);
+      if (me) chips.push(`<span class="token-chip is-gold">你</span>`);
       if (!p.alive) chips.push(`<span class="token-chip is-danger">死亡</span>`);
       if (!p.alive && p.ghostVote) chips.push(`<span class="token-chip is-gold">幽灵票</span>`);
       if (!p.connected) chips.push(`<span class="token-chip is-danger">掉线</span>`);
       token.innerHTML = `
         <span class="token-avatar">
-          ${showRoleAll && role ? `<span class="role-glyph">${role.icon || "?"}</span>` : `<span class="seat-number">${p.seat + 1}</span>`}
+          ${showGlyph ? `<span class="role-glyph">${role.icon || "?"}</span><span class="token-seat-badge">${p.seat + 1}</span>` : `<span class="seat-number">${p.seat + 1}</span>`}
         </span>
         <span class="token-name">${esc(p.name)}</span>
         <span class="token-role">${roleText}</span>
@@ -1219,7 +1227,7 @@ function connect() {
 
     const alive = state.game?.aliveCount ?? players.filter((p) => p.alive).length;
     const dead = players.length - alive;
-    const icon = room.phase === "night" ? "🌙" : room.phase === "day" ? "☀️" : room.phase === "ended" ? "🏁" : "🎴";
+    const icon = room.phase === "night" ? "☾" : room.phase === "day" ? "☼" : room.phase === "ended" ? "✦" : "❖";
     const label = room.phase === "night" ? "NIGHT" : room.phase === "day" ? "DAY" : room.phase === "ended" ? "ENDED" : "REVEAL";
     const title = room.phase === "night" ? `第 ${state.game?.night || 0} 夜` : room.phase === "day" ? `第 ${state.game?.day || 0} 天` : room.phase === "ended" ? "终局" : "发牌";
     const sub = room.phase === "night"
@@ -2136,46 +2144,75 @@ function connect() {
   }
 
   function grimoireTable(entries, isSt) {
+    const list = entries || [];
+    const aliveCount = list.filter((e) => e.alive).length;
+    const impairedCount = list.filter((e) => e.poisoned || e.drunk).length;
+    const legend = Object.entries(TYPES).map(([key, t]) =>
+      `<span class="grimoire-legend-item"><i style="--dot:${t.color}"></i>${esc(t.label)}</span>`
+    ).join("");
+    const cards = list.map((e) => {
+      const role = ROLES[e.roleId] || null;
+      const rid = e.roleId;
+      const roleLabel = e.roleName || (role ? role.name : roleName(rid));
+      const type = (role && role.type) || e.type || roleType(rid);
+      const typeInfo = TYPES[type] || TYPES.townsfolk;
+      const icon = role && role.icon ? role.icon : "?";
+      const status = [];
+      if (e.poisoned) status.push(`<span class="grimoire-chip is-poison">中毒</span>`);
+      if (e.drunk) status.push(`<span class="grimoire-chip is-poison">酒鬼</span>`);
+      if (e.protected) status.push(`<span class="grimoire-chip is-protect">保护</span>`);
+      if (!e.alive && e.ghostVote === false) status.push(`<span class="grimoire-chip is-muted">幽灵票已用</span>`);
+      if (!status.length) status.push(`<span class="grimoire-chip is-normal">正常</span>`);
+      const notes = [];
+      if (e.redHerring) notes.push(`<span class="grimoire-note is-red">红鲱鱼</span>`);
+      if (e.newImp) notes.push(`<span class="grimoire-note is-demon">新恶魔</span>`);
+      if (e.master) notes.push(`<span class="grimoire-note">主人：${esc(e.master)}</span>`);
+      if (e.drunk && e.believedRole) notes.push(`<span class="grimoire-note">假身份：${esc(e.believedRole)}</span>`);
+      if (isSt && e.registerAs && e.registerAs !== "actual") notes.push(`<span class="grimoire-note">登记：${esc(e.registerAs)}</span>`);
+      return `<article class="grimoire-card${e.alive ? "" : " is-dead"}${e.poisoned || e.drunk ? " is-impaired" : ""}${e.protected ? " is-protected" : ""}" role="listitem" data-seat="${e.seat + 1}" data-role-id="${esc(rid)}" data-team="${esc(typeInfo.team)}" style="--role-color:${roleColor(rid)}">
+        <div class="gc-top">
+          <span class="gc-seat">SEAT ${String(e.seat + 1).padStart(2, "0")}</span>
+          <span class="gc-state ${e.alive ? "is-alive" : "is-dead"}">${e.alive ? "存活" : "死亡"}</span>
+        </div>
+        <div class="gc-main">
+          <span class="gc-icon" aria-hidden="true">${icon}</span>
+          <div class="gc-ident">
+            <div class="gc-name">${esc(e.name)}</div>
+            <div class="gc-role"><span>${esc(roleLabel)}</span><span class="gc-type">${esc(typeInfo.label || typeLabel(type))}</span></div>
+          </div>
+        </div>
+        <div class="gc-tags">${status.join("")}</div>
+        ${notes.length ? `<div class="gc-notes">${notes.join("")}</div>` : ""}
+      </article>`;
+    }).join("");
     return `
-      <div class="grimoire-wrap">
-        <table class="grimoire-table">
-          <thead><tr><th>#</th><th>玩家</th><th>角色</th><th>状态</th>${isSt ? "<th>特殊</th>" : ""}</tr></thead>
-          <tbody>
-            ${(entries || []).map((e) => {
-              const status = [];
-              if (!e.alive) status.push("死亡");
-              if (e.poisoned) status.push("中毒");
-              if (e.protected) status.push("保护");
-              if (e.ghostVote === false) status.push("幽灵票已用");
-              const special = [];
-              if (e.redHerring) special.push("红鲱鱼");
-              if (e.master) special.push(`主人：${e.master}`);
-              if (e.drunk) special.push("酒鬼");
-              if (e.believedRole) special.push(`假身份：${e.believedRole}`);
-              if (e.newImp) special.push("新恶魔");
-              if (isSt && e.registerAs && e.registerAs !== "actual") special.push(`登记：${e.registerAs}`);
-              return `<tr>
-                <td class="cell-muted">${e.seat + 1}</td>
-                <td class="${e.alive ? "" : "cell-dead"}">${esc(e.name)}</td>
-                <td class="cell-role" style="color:${roleColor(e.roleId)}">${esc(e.roleName || roleName(e.roleId))}</td>
-                <td class="cell-muted">${status.join(" · ") || "正常"}</td>
-                ${isSt ? `<td class="cell-muted">${special.join(" · ") || "—"}</td>` : ""}
-              </tr>`;
-            }).join("")}
-          </tbody>
-        </table>
+      <div class="grimoire" data-grimoire-view="${isSt ? "storyteller" : "player"}" data-count="${list.length}">
+        <div class="grimoire-banner">
+          <div class="grimoire-stats">
+            <div class="grimoire-stat"><span class="gs-key">在场</span><span class="gs-val">${list.length}</span></div>
+            <div class="grimoire-stat"><span class="gs-key">存活</span><span class="gs-val is-alive">${aliveCount}</span></div>
+            <div class="grimoire-stat"><span class="gs-key">死亡</span><span class="gs-val is-dead">${list.length - aliveCount}</span></div>
+            <div class="grimoire-stat"><span class="gs-key">受干扰</span><span class="gs-val is-impaired">${impairedCount}</span></div>
+          </div>
+          <div class="grimoire-legend" aria-label="角色类型图例">${legend}</div>
+        </div>
+        <div class="grimoire-section-label"><span>暗流涌动</span><i></i><span>${list.length} 名玩家</span></div>
+        <div class="grimoire-grid" role="list">${cards}</div>
       </div>
     `;
   }
 
   function openGrimoire() {
     if (!state.you?.isSt || !state.st) return;
+    const entries = state.st.grimoire || [];
+    const alive = entries.filter((e) => e.alive).length;
     openModal({
+      key: "grimoire",
       title: "魔典",
-      subtitle: "说书人视角 · 全部角色与状态",
-      size: "is-wide",
+      subtitle: `说书人视角 · ${entries.length} 名玩家 · ${alive} 人存活 · 仅你可见`,
+      size: "is-wide is-grimoire",
       dismissible: true,
-      body: grimoireTable(state.st.grimoire, true),
+      body: grimoireTable(entries, true),
       footer: `<button class="btn btn-ghost" type="button" data-action="close">关闭</button>`
     });
   }
