@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  <defs>
+    <g id="crest-spike">
+      <path d="M64 1L68 9H60Z"/>
+    </g>
+    <path id="crest-wing" d="M50 72.5C40 69.5 30 68 19 69C28 71.8 37 75.6 44.5 80.5L50 82.5ZM50 84C40 84 29 86 21.5 90.5C30 89.2 38 90.8 44.5 93.2L51 94ZM51 95C45 96.5 40 99.5 36.5 103.5C42 100.5 46.5 99.2 52 98.8Z"/>
+    <path id="crest-slit" d="M58.4 80.8L60.6 84.7V93H56.2V84.7Z"/>
+  </defs>
+
+  <!-- outer spikes and circular ground -->
+  <g fill="#e3c28a">
+    <use href="#crest-spike"/>
+    <use href="#crest-spike" transform="rotate(45 64 64)"/>
+    <use href="#crest-spike" transform="rotate(90 64 64)"/>
+    <use href="#crest-spike" transform="rotate(135 64 64)"/>
+    <use href="#crest-spike" transform="rotate(180 64 64)"/>
+    <use href="#crest-spike" transform="rotate(225 64 64)"/>
+    <use href="#crest-spike" transform="rotate(270 64 64)"/>
+    <use href="#crest-spike" transform="rotate(315 64 64)"/>
+  </g>
+  <circle cx="64" cy="64" r="58" fill="#0b0d16"/>
+  <circle cx="64" cy="64" r="59" fill="none" stroke="#e3c28a" stroke-width="3.4"/>
+  <circle cx="64" cy="64" r="52.6" fill="none" stroke="#f4dca8" stroke-width="1.3" opacity=".82"/>
+  <circle cx="64" cy="64" r="55.2" fill="none" stroke="#e3c28a" stroke-width="1.2" stroke-dasharray="1 6.55" stroke-linecap="round" opacity=".72"/>
+
+  <!-- crescent moon and evening star -->
+  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" transform="translate(75.3 19.3) scale(.85)" fill="#f4dca8"/>
+  <path d="M39 25C40 29.8 40.2 30 45 31C40.2 32 40 32.2 39 37C38 32.2 37.8 32 33 31C37.8 30 38 29.8 39 25Z" fill="#f4dca8"/>
+
+  <!-- heraldic wings -->
+  <use href="#crest-wing" fill="#e3c28a"/>
+  <use href="#crest-wing" transform="translate(128 0) scale(-1 1)" fill="#e3c28a"/>
+  <path d="M49 75C39 72 30 70.5 23 71M50 87C40 86.8 32 88.4 26 90.5M50 97C45 98.2 41.5 100 39 102" fill="none" stroke="#0b0d16" stroke-width="1.1" opacity=".42"/>
+  <path d="M49 75C39 72 30 70.5 23 71M50 87C40 86.8 32 88.4 26 90.5M50 97C45 98.2 41.5 100 39 102" transform="translate(128 0) scale(-1 1)" fill="none" stroke="#0b0d16" stroke-width="1.1" opacity=".42"/>
+
+  <!-- gothic spire -->
+  <path d="M64 8L66.2 13L64 18L61.8 13Z" fill="#f4dca8"/>
+  <path d="M64 14L47.5 45H64Z" fill="#e3c28a"/>
+  <path d="M64 14L80.5 45H64Z" fill="#f4dca8"/>
+  <path d="M64 14V45" fill="none" stroke="#f4dca8" stroke-width="1" opacity=".55"/>
+  <path d="M60.6 45V37.6C60.6 35.5 62.1 34 64 32.4C65.9 34 67.4 35.5 67.4 37.6V45Z" fill="#0b0d16"/>
+
+  <!-- tower, buttresses, windows and ledges -->
+  <path d="M52 48L46 59H52ZM76 48L82 59H76Z" fill="#e3c28a"/>
+  <path d="M52.5 46H75.5V98H52.5Z" fill="#0b0d16" stroke="#e3c28a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M47 58V96M81 58V96" fill="none" stroke="#e3c28a" stroke-width="2.6" stroke-linecap="round"/>
+  <rect x="47.5" y="43.8" width="33" height="3.8" rx="1.2" fill="#f4dca8"/>
+  <use href="#crest-slit" fill="#f4dca8"/>
+  <use href="#crest-slit" transform="translate(128 0) scale(-1 1)" fill="#f4dca8"/>
+  <path d="M64 79.5L66.6 84.2V94H61.4V84.2Z" fill="#b32733"/>
+  <path d="M63.2 84.8V92.8" fill="none" stroke="#f4dca8" stroke-width="1" stroke-linecap="round" opacity=".75"/>
+  <path d="M51 96H77L80 103H48Z" fill="#e3c28a"/>
+  <rect x="45" y="103" width="38" height="4.2" rx="1.2" fill="#f4dca8"/>
+  <path d="M49 104.6H79" fill="none" stroke="#0b0d16" stroke-width="1" opacity=".25"/>
+
+  <!-- dial -->
+  <circle cx="64" cy="62" r="15.8" fill="#0b0d16" stroke="#f4dca8" stroke-width="2.6"/>
+  <circle cx="64" cy="62" r="12" fill="#e3c28a"/>
+  <circle cx="64" cy="62" r="9.8" fill="none" stroke="#0b0d16" stroke-width="1" opacity=".45"/>
+  <path d="M64 52.2V55.6M73.8 62H70.4M64 71.8V68.4M54.2 62H57.6" fill="none" stroke="#0b0d16" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M64 62L57.4 56.9" fill="none" stroke="#0b0d16" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M64 62L70.8 50.6" fill="none" stroke="#0b0d16" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="64" cy="62" r="2.4" fill="#b32733" stroke="#f4dca8" stroke-width=".8"/>
+</svg>

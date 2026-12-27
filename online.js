@@ -87,6 +87,21 @@
   function roleColor(id) {
     return TYPES[roleType(id)] ? TYPES[roleType(id)].color : "#3d4354";
   }
+  /* 原创角色徽记：来自 art/emblems.js。旧版/无美术资源时回退到原字符。 */
+  function roleIcon(id, fallback) {
+    if (window.BOTC_ART && typeof window.BOTC_ART.icon === "function") {
+      const svg = window.BOTC_ART.icon(id);
+      if (svg) return svg;
+    }
+    return fallback == null ? "?" : fallback;
+  }
+  function centerIconHtml(symbol) {
+    if (window.BOTC_ART && typeof window.BOTC_ART.centerIcon === "function") {
+      const svg = window.BOTC_ART.centerIcon(symbol);
+      if (svg) return svg;
+    }
+    return esc(symbol);
+  }
   function typeLabel(type) {
     return TYPES[type] ? TYPES[type].label : type;
   }
@@ -1216,7 +1231,7 @@ function connect() {
       if (!p.connected) chips.push(`<span class="token-chip is-danger">掉线</span>`);
       token.innerHTML = `
         <span class="token-avatar">
-          ${showGlyph ? `<span class="role-glyph">${role.icon || "?"}</span><span class="token-seat-badge">${p.seat + 1}</span>` : `<span class="seat-number">${p.seat + 1}</span>`}
+          ${showGlyph ? `<span class="role-glyph">${roleIcon(rid, role.icon || "?")}</span><span class="token-seat-badge">${p.seat + 1}</span>` : `<span class="seat-number">${p.seat + 1}</span>`}
         </span>
         <span class="token-name">${esc(p.name)}</span>
         <span class="token-role">${roleText}</span>
@@ -1238,7 +1253,7 @@ function connect() {
           ? (state.game?.winner === "good" ? "好人获胜" : "邪恶获胜")
           : `${room.roleConfirmedCount} / ${room.playerCount} 已确认`;
     center.innerHTML = `
-      <div class="center-icon">${icon}</div>
+      <div class="center-icon">${centerIconHtml(icon)}</div>
       <div class="center-label">${label}</div>
       <div class="center-title">${title}</div>
       <div class="center-sub">${sub}</div>
@@ -1285,7 +1300,7 @@ function connect() {
     els.selfPanel.innerHTML = `
       <div class="panel-title"><h3>你的身份</h3><span class="tiny">${teamLabel(you.team)}</span></div>
       <div class="role-badge" style="--role-color:${roleColor(you.roleId)}">
-        <div class="rb-icon">${role.icon}</div>
+        <div class="rb-icon">${roleIcon(you.roleId, role.icon || "?")}</div>
         <div><div class="rb-name">${esc(role.name)}</div><div class="rb-type">${typeLabel(role.type)} · ${role.en}</div></div>
         <span class="rb-team ${you.team === "evil" ? "evil" : "good"}">${you.team === "evil" ? "邪恶" : "好人"}</span>
       </div>
@@ -1747,7 +1762,7 @@ function connect() {
       <div class="role-card ${opts.compact ? "is-compact" : ""}" style="--role-color:${type.color}">
         <div class="role-card-top">
           <span class="role-type-badge"><span class="dot"></span>${typeLabel(role.type)} · ${teamLabel(type.team)}</span>
-          <span class="role-card-icon">${role.icon || "?"}</span>
+          <span class="role-card-icon">${roleIcon(roleId, role.icon || "?")}</span>
         </div>
         <h2>${esc(role.name)}</h2>
         <div class="role-en">${esc(role.en || "")}</div>
@@ -1869,7 +1884,7 @@ function connect() {
 
     let body = `
       <div class="step-hero">
-        <div class="step-icon">${role?.icon || "🌙"}</div>
+        <div class="step-icon">${roleIcon(step.roleId, role?.icon || "🌙")}</div>
         <div class="step-kicker">${step.mode === "spy" ? "GRIMOIRE" : step.mode === "info" ? "INFORMATION" : "CHOOSE"}</div>
         <h3 class="step-title">${esc(step.roleName)}</h3>
         <p class="step-desc">${esc(step.ability || "")}</p>
@@ -1995,7 +2010,7 @@ function connect() {
             ${a ? `<span class="player-pill"><span class="seat">${a.seat + 1}</span>${esc(a.name)}</span>` : ""}
             ${b ? `<span class="player-pill"><span class="seat">${b.seat + 1}</span>${esc(b.name)}</span>` : ""}
           </div>
-          <p class="result-text">其中一人是 <span class="role-inline" style="color:${roleColor(display.roleId)}">${ROLES[display.roleId]?.icon || ""} ${esc(roleName(display.roleId))}</span>。</p>
+          <p class="result-text">其中一人是 <span class="role-inline" style="color:${roleColor(display.roleId)}">${roleIcon(display.roleId, ROLES[display.roleId]?.icon || "")} ${esc(roleName(display.roleId))}</span>。</p>
         </div>
       `;
     }
@@ -2156,7 +2171,7 @@ function connect() {
       const roleLabel = e.roleName || (role ? role.name : roleName(rid));
       const type = (role && role.type) || e.type || roleType(rid);
       const typeInfo = TYPES[type] || TYPES.townsfolk;
-      const icon = role && role.icon ? role.icon : "?";
+      const icon = roleIcon(e.roleId, role && role.icon ? role.icon : "?");
       const status = [];
       if (e.poisoned) status.push(`<span class="grimoire-chip is-poison">中毒</span>`);
       if (e.drunk) status.push(`<span class="grimoire-chip is-poison">酒鬼</span>`);
@@ -2220,7 +2235,7 @@ function connect() {
   function openRules() {
     const chips = D.ROLE_LIST.map((id) => {
       const role = ROLES[id];
-      return `<button type="button" class="role-chip" data-role-id="${id}"><span class="chip-icon">${role.icon}</span><span class="chip-name">${esc(role.name)}<span class="chip-type">${typeLabel(role.type)}</span></span></button>`;
+      return `<button type="button" class="role-chip" data-role-id="${id}"><span class="chip-icon">${roleIcon(id, role.icon)}</span><span class="chip-name">${esc(role.name)}<span class="chip-type">${typeLabel(role.type)}</span></span></button>`;
     }).join("");
     openModal({
       title: "规则速查",
