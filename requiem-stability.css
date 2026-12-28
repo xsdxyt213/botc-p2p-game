@@ -1,0 +1,76 @@
+/* ==========================================================================
+   BOTC P2P · 房间稳定性反馈
+   Small, self-contained additions to the Requiem visual language:
+   - amber “reconnecting” connection badge (no extra animation)
+   - high-contrast bottom notice while a data channel / seat is recovering
+   Loaded after requiem-liturgy.css by the Pages build.
+   ========================================================================== */
+
+.conn-badge.is-reconnecting {
+  color: #ffe2b5;
+  border-color: rgba(231, 183, 116, 0.48);
+  background: linear-gradient(180deg, rgba(126, 78, 32, 0.34), rgba(52, 32, 18, 0.46));
+  box-shadow: 0 0 16px -6px rgba(231, 170, 92, 0.55);
+}
+
+.conn-badge.is-reconnecting::before {
+  background: #ffd08a;
+  box-shadow: 0 0 10px rgba(255, 190, 102, 0.75);
+}
+
+.p2p-notice {
+  position: fixed;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 120;
+  width: max-content;
+  max-width: min(92vw, 560px);
+  padding: 10px 18px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  border-radius: 999px;
+  border: 1px solid rgba(231, 183, 116, 0.42);
+  color: #fff0da;
+  background:
+    linear-gradient(180deg, rgba(36, 26, 22, 0.94), rgba(15, 13, 17, 0.96));
+  box-shadow:
+    0 16px 40px -18px rgba(0, 0, 0, 0.95),
+    inset 0 1px 0 rgba(255, 236, 204, 0.09);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  font-size: 12px;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.p2p-notice.is-bad {
+  border-color: rgba(229, 101, 112, 0.58);
+  color: #ffe3e0;
+  background:
+    linear-gradient(180deg, rgba(54, 20, 28, 0.95), rgba(19, 11, 17, 0.97));
+  box-shadow:
+    0 16px 40px -18px rgba(0, 0, 0, 0.95),
+    0 0 24px -14px rgba(229, 80, 100, 0.7);
+}
+
+.p2p-notice.hidden {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .p2p-notice {
+    width: auto;
+    max-width: calc(100vw - 28px);
+    padding: 9px 14px;
+    border-radius: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p2p-notice {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

@@ -47,6 +47,12 @@
     impSelected: null,
     mayorSelected: null,
     reconnectTimer: null,
+    // P2P transport state is separate from "connected": MQTT signaling may be
+    // reachable while a guest is temporarily reconnecting its data channel.
+    p2pStatus: "",
+    p2pAttempt: 0,
+    p2pMessage: "",
+    wakeLock: null,
     roomFromUrl: "",
     clientId: getClientId(),
     partyRoom: null,
@@ -455,10 +461,18 @@ function connect() {
     const proto = location.protocol === "https:" ? "wss:" : "ws:";
     const ws = makeSocket(`${proto}//${location.host}`);
     state.ws = ws;
+    if (P2P_MODE && ws && "onstatus" in ws) {
+      ws.onstatus = handleP2PStatus;
+    }
 
     ws.onopen = () => {
       state.connecting = false;
       state.connected = true;
+      if (P2P_MODE) {
+        state.p2pStatus = "";
+        state.p2pAttempt = 0;
+        state.p2pMessage = "";
+      }
       renderConnection();
       if (state.token) send("session:resume", { token: state.token });
       else render();
@@ -471,9 +485,16 @@ function connect() {
     ws.onclose = () => {
       state.connecting = false;
       state.connected = false;
-      renderConnection();
       clearTimeout(state.reconnectTimer);
-      if (P2P_MODE) return;
+      if (P2P_MODE) {
+        if (state.p2pStatus !== "disconnected" && state.p2pStatus !== "expired") {
+          state.p2pStatus = "disconnected";
+        }
+        releaseWakeLock();
+        renderConnection();
+        return;
+      }
+      renderConnection();
       state.reconnectTimer = setTimeout(connect, 1600);
     };
     ws.onerror = () => {
@@ -482,6 +503,14 @@ function connect() {
   }
 
   function send(type, payload = {}) {
+    if (P2P_MODE && (state.p2pStatus === "reconnecting" || state.p2pStatus === "connecting")) {
+      showToast(state.p2pStatus === "connecting" ? "正在恢复房间，请稍候…" : "连接中断，正在自动重连，请稍候…", "error");
+      return false;
+    }
+    if (P2P_MODE && (state.p2pStatus === "disconnected" || state.p2pStatus === "expired")) {
+      showToast("连接已断开，请刷新页面后重新进入。", "error");
+      return false;
+    }
     if (!state.ws || state.ws.readyState !== 1) {
       showToast("连接已断开，正在重连…", "error");
       connect();
@@ -489,6 +518,122 @@ function connect() {
     }
     state.ws.send(JSON.stringify({ type, ...payload }));
     return true;
+  }
+
+  function handleP2PStatus(info) {
+    if (!P2P_MODE || !info) return;
+    const status = info.state;
+    if (status === "reconnecting") {
+      const firstNotice = state.p2pStatus !== "reconnecting";
+      state.p2pStatus = "reconnecting";
+      state.p2pAttempt = info.attempt || state.p2pAttempt;
+      state.p2pMessage = info.message || "连接中断，正在自动重连…";
+      // The signaling transport itself is still alive during a data-channel
+      // recovery; keeping connected=true stops the old WebSocket logic from
+      // trying to create a second transport.
+      state.connected = true;
+      state.connecting = false;
+      if (firstNotice) showToast("连接中断，正在自动重连…", "error");
+      if (state.room && state.room.phase === "lobby") renderLobby();
+      renderConnection();
+      return;
+    }
+    if (status === "connecting") {
+      state.p2pStatus = "connecting";
+      state.p2pMessage = info.message || "";
+      state.connected = false;
+      state.connecting = true;
+      renderConnection();
+      return;
+    }
+    if (status === "connected") {
+      const recovered = info.resume || info.attempt;
+      state.p2pStatus = "";
+      state.p2pAttempt = 0;
+      state.p2pMessage = "";
+      state.connected = true;
+      state.connecting = false;
+      renderConnection();
+      if (recovered) showToast(info.message || "已重新连接房间。", "gold");
+      requestWakeLock();
+      if (state.room && state.room.phase === "lobby") renderLobby();
+      return;
+    }
+    if (status === "disconnected") {
+      state.p2pStatus = "disconnected";
+      state.p2pAttempt = 0;
+      state.p2pMessage = info.message || "";
+      state.connected = false;
+      state.connecting = false;
+      releaseWakeLock();
+      renderConnection();
+      return;
+    }
+    if (status === "expired") {
+      // The transport will close and the server's error message will reset
+      // the screen; only show the correct badge in the meantime.
+      state.p2pStatus = "expired";
+      state.p2pAttempt = 0;
+      state.p2pMessage = info.message || "";
+      renderConnection();
+    }
+  }
+
+  async function requestWakeLock() {
+    if (!P2P_MODE || !state.connected || document.visibilityState !== "visible") return;
+    if (!state.ws || state.ws.mode !== "host") return;
+    if (!navigator.wakeLock || typeof navigator.wakeLock.request !== "function") return;
+    if (state.wakeLock && !state.wakeLock.released) return;
+    try {
+      const sentinel = await navigator.wakeLock.request("screen");
+      if (!state.connected || !state.ws || state.ws.mode !== "host") {
+        try { sentinel.release(); } catch (e) { /* ignore */ }
+        return;
+      }
+      state.wakeLock = sentinel;
+      sentinel.addEventListener("release", () => {
+        if (state.wakeLock === sentinel) state.wakeLock = null;
+      });
+    } catch (e) {
+      // Browsers may refuse without a user gesture or when battery saver is on.
+    }
+  }
+
+  function releaseWakeLock() {
+    const sentinel = state.wakeLock;
+    state.wakeLock = null;
+    if (!sentinel) return;
+    try {
+      const done = sentinel.release();
+      if (done && done.catch) done.catch(() => {});
+    } catch (e) { /* ignore */ }
+  }
+
+  function updateP2PNotice() {
+    if (!P2P_MODE) return;
+    let notice = document.getElementById("p2pNotice");
+    if (!notice) {
+      notice = document.createElement("div");
+      notice.id = "p2pNotice";
+      notice.setAttribute("role", "status");
+      notice.setAttribute("aria-live", "polite");
+      document.body.appendChild(notice);
+    }
+    const status = state.p2pStatus;
+    let text = "";
+    let tone = "";
+    if (status === "reconnecting") {
+      text = state.p2pAttempt > 1 ? `连接中断 · 正在第 ${state.p2pAttempt} 次自动重连…` : "连接中断 · 正在自动重连…";
+      tone = "is-warn";
+    } else if (status === "connecting") {
+      text = "正在恢复房间，请稍候…";
+      tone = "is-warn";
+    } else if (status === "disconnected" || status === "expired") {
+      text = "连接已断开 · 请刷新页面后重新进入";
+      tone = "is-bad";
+    }
+    notice.textContent = text;
+    notice.className = "p2p-notice" + (text ? " " + tone : " hidden");
   }
 
   function handleServerMessage(msg) {
@@ -536,7 +681,8 @@ function connect() {
     }
     if (msg.type === "error") {
       showToast(msg.message || "操作失败。", "error");
-      if (String(msg.message || "").includes("会话已失效")) {
+      const messageText = String(msg.message || "");
+      if (messageText.includes("会话已失效") || messageText.includes("自动重连失败")) {
         if (state.voice.joined) leaveVoice();
         state.token = null;
         localStorage.removeItem(SESSION_KEY);
@@ -545,12 +691,26 @@ function connect() {
           localStorage.removeItem(PARTY_ROOM_KEY);
           try { state.ws?.close(); } catch (e) { /* ignore */ }
         }
+        if (P2P_MODE) {
+          // An invalid/expired seat or a failed reconnect cannot continue on
+          // this transport; return home so the user can refresh and retry.
+          state.connecting = false;
+          state.connected = false;
+          if (state.p2pStatus !== "disconnected") state.p2pStatus = "expired";
+          state.p2pAttempt = 0;
+          state.p2pMessage = messageText;
+          releaseWakeLock();
+          localStorage.removeItem("botc_p2p_room");
+          localStorage.removeItem("botc_p2p_host");
+          clearTimeout(state.reconnectTimer);
+        }
         state.room = null;
         state.you = null;
         state.game = null;
         state.st = null;
         state.prompt = null;
         state.homeStep = "cover";
+        if (P2P_MODE) renderConnection();
         render();
       }
       return;
@@ -600,11 +760,27 @@ function connect() {
 
   function renderConnection() {
     if (!els.connBadge) return;
-    els.connBadge.classList.toggle("is-online", state.connected);
-    els.connBadge.classList.toggle("is-offline", !state.connected && !state.connecting);
-    els.connBadge.textContent = state.connected ? "已连接" : state.connecting ? "连接中" : "重连中";
-    els.createRoomBtn.disabled = !state.connected;
-    els.joinRoomBtn.disabled = !state.connected;
+    const p2pWarn = P2P_MODE && ["reconnecting", "connecting"].includes(state.p2pStatus);
+    const p2pBad = P2P_MODE && ["disconnected", "expired"].includes(state.p2pStatus);
+    els.connBadge.classList.toggle("is-online", state.connected && !p2pWarn && !p2pBad);
+    els.connBadge.classList.toggle("is-offline", (!state.connected || p2pWarn || p2pBad) && !state.connecting);
+    els.connBadge.classList.toggle("is-reconnecting", p2pWarn);
+    let label = state.connected ? "已连接" : state.connecting ? "连接中" : "重连中";
+    if (P2P_MODE) {
+      const transportMode = state.ws && state.ws.mode;
+      if (state.p2pStatus === "reconnecting") label = state.p2pAttempt ? `重连中 ${state.p2pAttempt}` : "重连中…";
+      else if (state.p2pStatus === "connecting") label = "恢复房间…";
+      else if (p2pBad) label = "已断开";
+      else if (state.connected && transportMode === "host") label = "已连接 · 主机";
+    }
+    els.connBadge.textContent = label;
+    const available = state.connected && !p2pWarn && !p2pBad && !state.connecting;
+    els.createRoomBtn.disabled = !available;
+    els.joinRoomBtn.disabled = !available;
+    els.connBadge.title = P2P_MODE && state.ws && state.ws.mode === "host"
+      ? "说书人设备正在托管本局；请保持页面在前台并连接电源"
+      : "";
+    updateP2PNotice();
   }
 
   function renderVoiceButton() {
@@ -1140,13 +1316,19 @@ function connect() {
     }
     els.lobbyPlayerList.innerHTML = rows.join("");
     const missing = Math.max(0, room.minPlayers - room.playerCount);
-    els.lobbyHint.textContent = you.isSt
+    let hint = you.isSt
       ? (missing > 0
           ? `还差 ${missing} 名玩家。`
           : room.canStart
             ? "所有人已准备，可以开始。"
             : "等待所有玩家准备并在线。")
       : (you.ready ? "已准备，等待说书人开始。" : "点“准备”告诉说书人可以开始。");
+    if (P2P_MODE) {
+      hint += you.isSt
+        ? " 说书人设备托管本局：请保持页面在前台并接上电源。"
+        : " 掉线后会自动重连，请尽量不要关闭页面。";
+    }
+    els.lobbyHint.textContent = hint;
     renderChats();
   }
 
@@ -1594,12 +1776,17 @@ function connect() {
               transport.onclose = null;
               transport.onerror = null;
               transport.onopen = null;
+              transport.onstatus = null;
               setTimeout(() => { try { transport.close(); } catch (e) { /* ignore */ } }, 200);
             }
+            releaseWakeLock();
             state.ws = null;
             state.partyRoom = null;
             state.connected = false;
             state.connecting = false;
+            state.p2pStatus = "";
+            state.p2pAttempt = 0;
+            state.p2pMessage = "";
             localStorage.removeItem("botc_p2p_room");
             localStorage.removeItem("botc_p2p_host");
           }
@@ -1620,6 +1807,25 @@ function connect() {
       }
     });
   }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!P2P_MODE || document.visibilityState !== "visible") return;
+    if (state.connected) requestWakeLock();
+    const transport = state.ws;
+    if (transport && typeof transport._checkAfterResume === "function") transport._checkAfterResume();
+  });
+  window.addEventListener("online", () => {
+    if (!P2P_MODE) return;
+    if (state.connected) requestWakeLock();
+    const transport = state.ws;
+    if (transport && typeof transport._checkAfterResume === "function") transport._checkAfterResume();
+  });
+  window.addEventListener("pageshow", () => {
+    if (P2P_MODE && state.connected) requestWakeLock();
+  });
+  window.addEventListener("pagehide", () => {
+    if (P2P_MODE) releaseWakeLock();
+  });
 
   /* ============================================================
      Prompts / modals
