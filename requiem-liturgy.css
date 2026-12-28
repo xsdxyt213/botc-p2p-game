@@ -1,0 +1,772 @@
+/* ==========================================================================
+   REQUIEM · LITURGY & VICTORY — art/requiem-liturgy.css
+   Loaded after requiem-reliquary.css. This layer only dresses three existing
+   dialogs; it doesn't touch layout geometry outside their own boxes:
+
+     .modal.is-rules      — 规则速查 (illuminated codex on the right)
+     .modal.is-gameover   — 游戏结束 .is-good / .is-evil (two different dawns)
+     .modal.is-vigil      — 说书人夜晚行动 (a quiet moonlit oratory)
+
+   All four pictures are the Agnes assets requiem-liturgy-codex.webp,
+   requiem-victory-dawn.webp, requiem-victory-eclipse.webp and
+   requiem-vigil-night.webp, copied flat beside this stylesheet by the build.
+   Desktop puts the art beside/beneath the reading column with a dark scrim;
+   narrow screens move the victory painting into the winner banner itself.
+   No new animation, timer or layout dependency: motion stays in the existing
+   layers and is automatically disabled by the global reduced-motion rules.
+   ========================================================================== */
+
+
+/* ==========================================================================
+   01 · THE RULEBOOK — an illuminated codex, warm ivory on lacquered black
+   ========================================================================== */
+.modal.is-rules {
+  width: min(1080px, 100%);
+  max-height: 92vh;
+  isolation: isolate;
+  border-color: rgba(213, 177, 119, 0.46);
+  background: #07070b;
+  box-shadow:
+    0 34px 110px -30px rgba(0, 0, 0, 0.96),
+    0 0 110px -50px rgba(214, 157, 85, 0.5),
+    inset 0 0 0 1px rgba(255, 235, 195, 0.06);
+}
+
+/* The book pages glow on the right; a soot-black reading scrim protects text. */
+.modal.is-rules::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 1;
+  background:
+    linear-gradient(90deg,
+      rgba(6, 6, 10, 0.985) 0%,
+      rgba(7, 6, 10, 0.985) 38%,
+      rgba(8, 7, 11, 0.955) 51%,
+      rgba(8, 7, 11, 0.76) 63%,
+      rgba(8, 7, 11, 0.3) 78%,
+      rgba(7, 7, 10, 0.14) 100%),
+    linear-gradient(180deg,
+      rgba(5, 5, 9, 0.72) 0%,
+      rgba(8, 7, 11, 0.1) 24%,
+      rgba(8, 7, 11, 0.06) 68%,
+      rgba(4, 4, 8, 0.66) 100%),
+    var(--rq-asset-liturgy, url("requiem-liturgy-codex.webp")) 79% 44% / cover no-repeat #07070b;
+  box-shadow: inset 0 1px 0 rgba(255, 233, 196, 0.42);
+}
+/* Remove the old corner seal so it doesn't sit over the book or the close ×. */
+.modal.is-rules::after { display: none; }
+
+.modal.is-rules > .modal-head {
+  position: relative;
+  z-index: 1;
+  padding-right: 72px;
+  border-bottom-color: rgba(213, 177, 119, 0.24);
+  background: linear-gradient(90deg,
+    rgba(8, 7, 11, 0.95) 0%,
+    rgba(8, 7, 11, 0.88) 42%,
+    rgba(8, 7, 11, 0.4) 68%,
+    rgba(8, 7, 11, 0.12) 100%);
+}
+.modal.is-rules > .modal-body {
+  position: relative;
+  z-index: 1;
+  padding: 20px clamp(28px, 34%, 370px) 24px 28px;
+  background: linear-gradient(90deg, rgba(4, 4, 8, 0.16), rgba(4, 4, 8, 0.04) 70%, transparent);
+}
+.modal.is-rules > .modal-foot {
+  position: relative;
+  z-index: 1;
+  justify-content: flex-start;
+  padding-right: clamp(28px, 34%, 370px);
+  border-top-color: rgba(213, 177, 119, 0.22);
+  background: linear-gradient(90deg,
+    rgba(5, 5, 9, 0.9) 0%,
+    rgba(5, 5, 9, 0.72) 52%,
+    rgba(5, 5, 9, 0.22) 100%);
+}
+
+.modal.is-rules .modal-title {
+  color: #f4e4c5;
+  letter-spacing: 0.08em;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.86), 0 0 28px rgba(217, 163, 94, 0.24);
+}
+.modal.is-rules .modal-sub {
+  color: #dbc8a8;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+}
+
+.modal.is-rules .rules-block {
+  margin-bottom: 12px;
+  padding: 14px 17px 15px;
+  border: 1px solid rgba(214, 180, 127, 0.2);
+  border-left: 3px solid rgba(221, 181, 113, 0.72);
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(22, 18, 18, 0.88), rgba(10, 9, 13, 0.88));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 235, 200, 0.06),
+    0 10px 26px -20px rgba(0, 0, 0, 0.9);
+  color: #dfd3bd;
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+.modal.is-rules .rules-block:last-child { margin-bottom: 0; }
+.modal.is-rules .rules-block h3 {
+  margin-top: 0;
+  color: #f1d7a5;
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 18px rgba(214, 157, 85, 0.22);
+}
+.modal.is-rules .rules-block b,
+.modal.is-rules .rules-block strong { color: #f3e3c5; }
+
+.modal.is-rules .modal-body > h3 {
+  color: #e8c991;
+  letter-spacing: 0.12em;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.9);
+}
+.modal.is-rules .role-chip {
+  border-color: rgba(213, 177, 119, 0.24);
+  background: linear-gradient(160deg, rgba(34, 29, 30, 0.78), rgba(10, 9, 13, 0.86));
+  box-shadow: inset 0 1px 0 rgba(255, 234, 196, 0.045);
+}
+.modal.is-rules .role-chip:hover {
+  border-color: rgba(235, 201, 145, 0.56);
+  background: linear-gradient(160deg, rgba(58, 46, 35, 0.82), rgba(17, 13, 18, 0.9));
+  box-shadow: 0 0 22px -12px rgba(226, 166, 96, 0.62), inset 0 1px 0 rgba(255, 234, 196, 0.08);
+}
+
+/* Close buttons over artwork use a smoked-glass disc, and keep a red hover. */
+.modal.is-rules .modal-close,
+.modal.is-gameover .modal-close,
+.modal.is-vigil .modal-close {
+  border-color: rgba(229, 196, 139, 0.44);
+  background: rgba(6, 6, 10, 0.72);
+  color: #f0d8ac;
+  box-shadow: 0 0 0 4px rgba(4, 4, 8, 0.34), inset 0 1px 0 rgba(255, 236, 204, 0.12);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.modal.is-rules .modal-close:hover,
+.modal.is-gameover .modal-close:hover,
+.modal.is-vigil .modal-close:hover {
+  background: linear-gradient(180deg, #c0283f 0%, #7a1226 100%);
+  border-color: rgba(255, 190, 160, 0.66);
+  color: #fff4ec;
+  box-shadow: 0 0 26px -6px rgba(226, 68, 92, 0.82);
+}
+.modal.is-vigil .modal-close {
+  border-color: rgba(176, 195, 229, 0.36);
+  color: #d6e2fa;
+}
+
+
+/* ==========================================================================
+   02 · TWO VICTORIES — Eos in the west, or the eclipse that swallowed it
+   ========================================================================== */
+.modal.is-gameover {
+  width: min(1120px, 100%);
+  max-height: 92vh;
+  isolation: isolate;
+  border-color: rgba(227, 192, 135, 0.46);
+  background: #07070b;
+  box-shadow:
+    0 34px 110px -30px rgba(0, 0, 0, 0.96),
+    0 0 120px -48px rgba(214, 157, 85, 0.46),
+    inset 0 0 0 1px rgba(255, 235, 195, 0.07);
+}
+.modal.is-gameover.is-evil {
+  border-color: rgba(222, 104, 112, 0.46);
+  box-shadow:
+    0 34px 110px -30px rgba(0, 0, 0, 0.96),
+    0 0 120px -46px rgba(206, 48, 67, 0.56),
+    inset 0 0 0 1px rgba(255, 190, 184, 0.06);
+}
+
+/* Each pseudo layer is a complete painting: dark reading scrim, top/bottom
+   vignette, then the Agnes asset. The whole width of the dialog is the art;
+   content is confined to the left column on desktop. */
+.modal.is-gameover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 1;
+  background-position: 72% center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 1px 0 rgba(255, 235, 200, 0.42);
+}
+.modal.is-gameover.is-good::before {
+  background-image:
+    linear-gradient(90deg,
+      rgba(7, 7, 11, 0.985) 0%,
+      rgba(8, 7, 11, 0.975) 39%,
+      rgba(8, 8, 12, 0.93) 51%,
+      rgba(8, 8, 12, 0.69) 61%,
+      rgba(8, 8, 12, 0.26) 73%,
+      rgba(7, 7, 10, 0.05) 86%,
+      rgba(7, 7, 10, 0.16) 100%),
+    linear-gradient(180deg,
+      rgba(4, 5, 8, 0.64) 0%,
+      rgba(4, 5, 8, 0.06) 22%,
+      rgba(4, 5, 8, 0.04) 72%,
+      rgba(4, 5, 8, 0.6) 100%),
+    var(--rq-asset-victory-dawn, url("requiem-victory-dawn.webp"));
+}
+.modal.is-gameover.is-evil::before {
+  background-image:
+    linear-gradient(90deg,
+      rgba(8, 4, 10, 0.985) 0%,
+      rgba(9, 4, 10, 0.97) 40%,
+      rgba(9, 4, 10, 0.93) 52%,
+      rgba(9, 4, 10, 0.72) 63%,
+      rgba(9, 4, 10, 0.3) 74%,
+      rgba(7, 4, 9, 0.06) 87%,
+      rgba(7, 4, 9, 0.16) 100%),
+    radial-gradient(68% 74% at 88% 16%, rgba(214, 54, 74, 0.08), transparent 72%),
+    linear-gradient(180deg,
+      rgba(4, 2, 6, 0.64) 0%,
+      rgba(4, 2, 6, 0.08) 22%,
+      rgba(4, 2, 6, 0.06) 70%,
+      rgba(4, 2, 6, 0.64) 100%),
+    var(--rq-asset-victory-eclipse, url("requiem-victory-eclipse.webp"));
+}
+.modal.is-gameover::after { display: none; }
+
+.modal.is-gameover > .modal-head {
+  position: relative;
+  z-index: 1;
+  padding-right: 72px;
+  border-bottom-color: rgba(218, 180, 122, 0.22);
+  background: linear-gradient(90deg,
+    rgba(8, 7, 11, 0.94) 0%,
+    rgba(8, 7, 11, 0.78) 42%,
+    rgba(8, 7, 11, 0.22) 68%,
+    rgba(8, 7, 11, 0.04) 100%);
+}
+.modal.is-gameover.is-evil > .modal-head {
+  border-bottom-color: rgba(214, 106, 108, 0.22);
+  background: linear-gradient(90deg,
+    rgba(9, 5, 10, 0.95) 0%,
+    rgba(9, 5, 10, 0.79) 42%,
+    rgba(9, 5, 10, 0.22) 68%,
+    rgba(9, 5, 10, 0.04) 100%);
+}
+.modal.is-gameover > .modal-body {
+  position: relative;
+  z-index: 1;
+  padding: 24px clamp(28px, 38%, 426px) 24px 28px;
+  background: linear-gradient(90deg, rgba(4, 4, 8, 0.2), rgba(4, 4, 8, 0.04) 72%, transparent);
+}
+.modal.is-gameover > .modal-foot {
+  position: relative;
+  z-index: 1;
+  justify-content: flex-start;
+  padding-right: clamp(28px, 38%, 426px);
+  border-top-color: rgba(218, 180, 122, 0.22);
+  background: linear-gradient(90deg,
+    rgba(6, 6, 10, 0.91) 0%,
+    rgba(6, 6, 10, 0.68) 52%,
+    rgba(6, 6, 10, 0.14) 100%);
+}
+.modal.is-gameover.is-evil > .modal-foot {
+  border-top-color: rgba(214, 106, 108, 0.24);
+  background: linear-gradient(90deg,
+    rgba(7, 4, 9, 0.92) 0%,
+    rgba(7, 4, 9, 0.69) 52%,
+    rgba(7, 4, 9, 0.14) 100%);
+}
+
+.modal.is-gameover .modal-title {
+  color: #f5e7ce;
+  letter-spacing: 0.16em;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.9), 0 0 32px rgba(220, 170, 102, 0.28);
+}
+.modal.is-gameover.is-evil .modal-title {
+  color: #ffe5df;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.92), 0 0 32px rgba(214, 62, 82, 0.34);
+}
+.modal.is-gameover .modal-sub {
+  color: #dac6a7;
+  letter-spacing: 0.14em;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.92);
+}
+.modal.is-gameover.is-evil .modal-sub { color: #d9b8ae; }
+
+/* The verdict plaque floats on lacquer rather than being a second opaque art
+   panel. The painting remains the hero on the right half of the desktop. */
+.modal.is-gameover .winner-banner {
+  margin: 0;
+  padding: 25px 22px 24px;
+  min-height: 142px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  border-radius: 16px;
+  border: 1px solid rgba(226, 188, 128, 0.34);
+  background:
+    radial-gradient(90% 140% at 50% 0%, rgba(224, 167, 96, 0.18), transparent 62%),
+    linear-gradient(155deg, rgba(22, 18, 20, 0.8), rgba(8, 7, 12, 0.86));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 204, 0.13),
+    0 22px 44px -28px rgba(0, 0, 0, 0.94),
+    0 0 52px -28px rgba(226, 173, 100, 0.52);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.modal.is-gameover.is-evil .winner-banner {
+  border-color: rgba(222, 112, 120, 0.36);
+  background:
+    radial-gradient(90% 140% at 50% 0%, rgba(200, 48, 68, 0.2), transparent 62%),
+    linear-gradient(155deg, rgba(26, 13, 17, 0.82), rgba(10, 6, 11, 0.88));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 214, 206, 0.1),
+    0 22px 44px -28px rgba(0, 0, 0, 0.94),
+    0 0 52px -26px rgba(208, 46, 68, 0.54);
+}
+.modal.is-gameover .winner-kicker {
+  color: #e1bd83;
+  letter-spacing: 0.42em;
+}
+.modal.is-gameover.is-evil .winner-kicker { color: #f0a39c; }
+.modal.is-gameover .winner-title {
+  margin: 11px 0 9px;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 3.7vw, 48px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.2em;
+  color: #fff3d9;
+  text-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.5),
+    0 0 34px rgba(226, 166, 92, 0.5),
+    0 16px 34px rgba(0, 0, 0, 0.72);
+}
+.modal.is-gameover.is-evil .winner-title {
+  color: #ffe2d8;
+  text-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.55),
+    0 0 34px rgba(210, 52, 76, 0.56),
+    0 16px 34px rgba(0, 0, 0, 0.76);
+}
+.modal.is-gameover .winner-reason {
+  color: #d7cbbb;
+  line-height: 1.75;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+.modal.is-gameover.is-evil .winner-reason { color: #dac7c0; }
+
+/* The reveal ledger sits on a sheet of smoked vellum, over the dark column. */
+.modal.is-gameover .grimoire-wrap {
+  margin-top: 14px;
+  padding: 8px 12px 7px;
+  overflow: hidden;
+  border: 1px solid rgba(213, 176, 119, 0.26);
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(20, 17, 19, 0.88), rgba(8, 8, 12, 0.9));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 204, 0.07),
+    0 16px 34px -28px rgba(0, 0, 0, 0.95);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.modal.is-gameover.is-evil .grimoire-wrap {
+  border-color: rgba(214, 130, 126, 0.26);
+  background: linear-gradient(160deg, rgba(22, 14, 18, 0.89), rgba(9, 6, 11, 0.91));
+}
+.modal.is-gameover .grimoire-wrap:empty { display: none; }
+.modal.is-gameover .reveal-table {
+  margin: 0;
+  font-size: 12.5px;
+}
+.modal.is-gameover .reveal-table th {
+  padding: 10px 9px 8px;
+  border-bottom-color: rgba(214, 176, 116, 0.28);
+  color: #d7b57d;
+  font-size: 9.5px;
+  letter-spacing: 0.15em;
+  white-space: nowrap;
+}
+.modal.is-gameover.is-evil .reveal-table th {
+  border-bottom-color: rgba(210, 120, 118, 0.28);
+  color: #dfa59b;
+}
+.modal.is-gameover .reveal-table td {
+  padding: 10px 9px;
+  border-bottom-color: rgba(214, 176, 116, 0.12);
+  color: #eee4d5;
+  vertical-align: middle;
+  word-break: break-word;
+}
+.modal.is-gameover.is-evil .reveal-table td { border-bottom-color: rgba(210, 120, 118, 0.12); }
+.modal.is-gameover .reveal-table tbody tr:last-child td { border-bottom: 0; }
+.modal.is-gameover .reveal-table tbody tr:nth-child(even) { background: rgba(255, 230, 180, 0.022); }
+.modal.is-gameover .reveal-table td:first-child {
+  color: #b8a281;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+}
+.modal.is-gameover .reveal-table .team-good { color: #bfd5f7; }
+.modal.is-gameover .reveal-table .team-evil { color: #f39aa1; }
+.modal.is-gameover.is-evil .reveal-table .team-evil { color: #ffaaa2; }
+.modal.is-gameover.is-evil .reveal-table .team-good { color: #aac5e9; }
+.modal.is-gameover .winner-banner.is-good + .modal-sub,
+.modal.is-gameover .winner-banner + .modal-sub { color: #cdbfa9; }
+
+
+/* ==========================================================================
+   03 · THE VIGIL — storyteller's night prompt as a moonlit oratory
+   ========================================================================== */
+.modal.is-vigil {
+  width: min(520px, 100%);
+  isolation: isolate;
+  border-color: rgba(212, 178, 128, 0.42);
+  background:
+    linear-gradient(180deg,
+      rgba(5, 7, 14, 0.68) 0%,
+      rgba(5, 7, 15, 0.78) 30%,
+      rgba(5, 7, 14, 0.9) 70%,
+      rgba(4, 5, 11, 0.95) 100%),
+    var(--rq-asset-vigil, url("requiem-vigil-night.webp")) 50% 38% / cover no-repeat #05070e;
+  box-shadow:
+    0 32px 94px -28px rgba(0, 0, 0, 0.95),
+    0 0 100px -44px rgba(212, 164, 98, 0.46),
+    0 0 150px -70px rgba(76, 107, 180, 0.4),
+    inset 0 1px 0 rgba(255, 233, 198, 0.2);
+}
+/* The reliquary seal would be redundant over the painted vigil; replace the
+   corner seal with a thin moon-silver highlight along the top edge. */
+.modal.is-vigil::after { display: none; }
+.modal.is-vigil::before {
+  background: linear-gradient(90deg,
+    transparent 2%,
+    rgba(204, 174, 126, 0.62) 26%,
+    rgba(180, 202, 244, 0.82) 50%,
+    rgba(204, 174, 126, 0.62) 74%,
+    transparent 98%);
+  opacity: 0.85;
+}
+.modal.is-vigil > .modal-head {
+  position: relative;
+  z-index: 1;
+  padding-right: 66px;
+  border-bottom-color: rgba(192, 183, 172, 0.18);
+  background: linear-gradient(180deg,
+    rgba(5, 7, 14, 0.7) 0%,
+    rgba(5, 7, 14, 0.34) 70%,
+    rgba(5, 7, 14, 0.04) 100%);
+}
+.modal.is-vigil .modal-title {
+  color: #e9e3d7;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9), 0 0 26px rgba(198, 181, 151, 0.22);
+}
+.modal.is-vigil .modal-sub {
+  color: #c9c1b4;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+}
+.modal.is-vigil > .modal-body {
+  position: relative;
+  z-index: 1;
+  padding-top: 16px;
+  padding-bottom: 20px;
+  background: radial-gradient(75% 60% at 50% 27%, rgba(7, 10, 20, 0.46), transparent 76%);
+}
+.modal.is-vigil > .modal-foot {
+  position: relative;
+  z-index: 1;
+  border-top-color: rgba(192, 183, 172, 0.18);
+  background: linear-gradient(180deg, rgba(5, 7, 14, 0.36), rgba(4, 6, 12, 0.9));
+}
+
+/* Moon halo behind the step glyph: calm, static, with a warm spark at the top
+   so the painted night reads even behind the short wait/information screens. */
+.modal.is-vigil .step-hero,
+.modal.is-vigil .result-card { position: relative; }
+.modal.is-vigil .step-icon {
+  border-color: rgba(226, 194, 143, 0.68);
+  background:
+    radial-gradient(circle at 50% 28%, rgba(44, 54, 94, 0.92), rgba(8, 11, 24, 0.94) 74%);
+  color: #f3ddb1;
+  box-shadow:
+    inset 0 0 0 4px rgba(3, 5, 12, 0.7),
+    0 0 0 1px rgba(0, 0, 0, 0.64),
+    0 0 32px -5px rgba(215, 165, 98, 0.6),
+    0 0 56px -14px rgba(131, 154, 222, 0.5),
+    0 0 90px -30px rgba(217, 137, 82, 0.42);
+}
+.modal.is-vigil .step-kicker {
+  color: #e1c38e;
+  letter-spacing: 0.4em;
+  text-shadow: 0 0 18px rgba(214, 157, 85, 0.46), 0 1px 10px rgba(0, 0, 0, 0.92);
+}
+.modal.is-vigil .step-title,
+.modal.is-vigil .result-title {
+  color: #f6efdf;
+  text-shadow:
+    0 2px 16px rgba(0, 0, 0, 0.92),
+    0 0 28px rgba(218, 174, 104, 0.28);
+}
+.modal.is-vigil .step-desc,
+.modal.is-vigil .result-text {
+  color: #ddd7c9;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.86);
+}
+.modal.is-vigil .result-number,
+.modal.is-vigil .result-yesno {
+  color: #f4dca9;
+  text-shadow:
+    0 0 34px rgba(226, 170, 98, 0.54),
+    0 0 70px rgba(119, 147, 222, 0.34),
+    0 3px 0 rgba(0, 0, 0, 0.5);
+}
+.modal.is-vigil .rules-block {
+  border-color: rgba(204, 179, 139, 0.24);
+  background: linear-gradient(180deg, rgba(14, 17, 30, 0.78), rgba(7, 9, 19, 0.84));
+  color: #dfd6c4;
+}
+.modal.is-vigil .selection-count {
+  color: #e7cf9f;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.86);
+}
+.modal.is-vigil .target-card,
+.modal.is-vigil .nominee-card {
+  border-color: rgba(200, 173, 128, 0.22);
+  background: linear-gradient(170deg, rgba(26, 29, 48, 0.86), rgba(7, 9, 20, 0.92));
+}
+.modal.is-vigil .target-card:not(.is-selected):not(:disabled):hover,
+.modal.is-vigil .nominee-card:not(.is-selected):not(:disabled):hover {
+  border-color: rgba(226, 190, 132, 0.58);
+  background: linear-gradient(170deg, rgba(36, 35, 54, 0.9), rgba(9, 10, 22, 0.94));
+  box-shadow: 0 0 28px -14px rgba(206, 150, 84, 0.66), inset 0 1px 0 rgba(255, 236, 204, 0.08);
+}
+.modal.is-vigil .target-card.is-selected,
+.modal.is-vigil .nominee-card.is-selected {
+  border-color: rgba(240, 210, 156, 0.88);
+  background: linear-gradient(170deg, rgba(92, 67, 40, 0.64), rgba(21, 15, 24, 0.93));
+  box-shadow:
+    0 0 0 2px rgba(226, 186, 120, 0.24),
+    0 0 30px -10px rgba(214, 150, 80, 0.7),
+    inset 0 0 28px -12px rgba(170, 40, 52, 0.5);
+}
+
+
+/* ==========================================================================
+   04 · TABLETS & PHONES — let the paintings do the talking
+   ========================================================================== */
+@media (max-width: 860px) {
+  /* Rulebook: picture fades into the top-right corner, reading layer stays
+     legible; the warm candle glow is strongest above the heading. */
+  .modal.is-rules {
+    width: min(720px, 100%);
+  }
+  .modal.is-rules::before {
+    background:
+      linear-gradient(180deg,
+        rgba(6, 6, 10, 0.8) 0%,
+        rgba(6, 6, 10, 0.9) 27%,
+        rgba(6, 6, 10, 0.94) 100%),
+      radial-gradient(100% 70% at 88% 0%, rgba(224, 165, 86, 0.14), transparent 68%),
+      var(--rq-asset-liturgy, url("requiem-liturgy-codex.webp")) 79% 32% / cover no-repeat #07070b;
+  }
+  .modal.is-rules > .modal-head {
+    background: linear-gradient(180deg, rgba(7, 6, 10, 0.86), rgba(7, 6, 10, 0.32));
+  }
+  .modal.is-rules > .modal-body {
+    padding: 18px 22px 22px;
+    background: linear-gradient(180deg, rgba(5, 5, 9, 0.16), rgba(5, 5, 9, 0.1));
+  }
+  .modal.is-rules > .modal-foot {
+    justify-content: flex-end;
+    padding-right: 22px;
+    background: linear-gradient(180deg, rgba(5, 5, 9, 0.36), rgba(5, 5, 9, 0.78));
+  }
+
+  /* Victory: one full-width painting per side in the header plaque. The form
+     keeps its compact dialog width; body and ledger use the full width. */
+  .modal.is-gameover {
+    width: min(820px, 100%);
+    background: #07070b;
+  }
+  .modal.is-gameover.is-good {
+    background: linear-gradient(165deg, #17130f 0%, #09080c 52%, #05060a 100%);
+  }
+  .modal.is-gameover.is-evil {
+    background: linear-gradient(165deg, #1c0d12 0%, #0c070c 55%, #05060a 100%);
+  }
+  .modal.is-gameover::before {
+    background-image: linear-gradient(165deg, rgba(255, 229, 186, 0.04), transparent 38%, rgba(0, 0, 0, 0.22));
+  }
+  .modal.is-gameover.is-evil::before {
+    background-image: linear-gradient(165deg, rgba(255, 160, 154, 0.04), transparent 38%, rgba(0, 0, 0, 0.25));
+  }
+  .modal.is-gameover > .modal-head {
+    background: linear-gradient(180deg, rgba(8, 7, 11, 0.52), rgba(8, 7, 11, 0.04));
+  }
+  .modal.is-gameover.is-evil > .modal-head {
+    background: linear-gradient(180deg, rgba(9, 5, 10, 0.52), rgba(9, 5, 10, 0.04));
+  }
+  .modal.is-gameover > .modal-body {
+    padding: 14px 20px 20px;
+    background: transparent;
+  }
+  .modal.is-gameover > .modal-foot {
+    justify-content: flex-end;
+    padding-right: 20px;
+    background: rgba(4, 4, 8, 0.34);
+  }
+  .modal.is-gameover .winner-banner {
+    position: relative;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 178px;
+    padding: 24px 22px;
+    text-align: left;
+    background-position: 72% 48%;
+    background-size: cover;
+    background-repeat: no-repeat;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .modal.is-gameover .winner-banner.is-good {
+    background-image:
+      linear-gradient(90deg,
+        rgba(10, 9, 11, 0.975) 0%,
+        rgba(10, 9, 11, 0.95) 38%,
+        rgba(10, 9, 11, 0.76) 55%,
+        rgba(10, 9, 11, 0.32) 75%,
+        rgba(10, 9, 11, 0.1) 100%),
+      linear-gradient(180deg,
+        rgba(8, 7, 10, 0.28) 0%,
+        transparent 28%,
+        transparent 70%,
+        rgba(6, 6, 9, 0.48) 100%),
+      var(--rq-asset-victory-dawn, url("requiem-victory-dawn.webp"));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 236, 204, 0.14),
+      0 22px 44px -28px rgba(0, 0, 0, 0.94),
+      0 0 58px -28px rgba(226, 173, 100, 0.5);
+  }
+  .modal.is-gameover .winner-banner.is-evil {
+    background-image:
+      linear-gradient(90deg,
+        rgba(9, 5, 10, 0.98) 0%,
+        rgba(9, 5, 10, 0.955) 40%,
+        rgba(9, 5, 10, 0.81) 56%,
+        rgba(9, 5, 10, 0.34) 76%,
+        rgba(9, 5, 10, 0.08) 100%),
+      linear-gradient(180deg,
+        rgba(8, 4, 9, 0.26) 0%,
+        transparent 28%,
+        transparent 70%,
+        rgba(6, 3, 8, 0.5) 100%),
+      var(--rq-asset-victory-eclipse, url("requiem-victory-eclipse.webp"));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 214, 206, 0.1),
+      0 22px 44px -28px rgba(0, 0, 0, 0.94),
+      0 0 58px -26px rgba(208, 46, 68, 0.54);
+  }
+  .modal.is-gameover .winner-kicker {
+    position: relative;
+    z-index: 1;
+    max-width: 66%;
+  }
+  .modal.is-gameover .winner-title {
+    position: relative;
+    z-index: 1;
+    max-width: 76%;
+    margin: 10px 0 8px;
+    font-size: clamp(31px, 8vw, 42px);
+    letter-spacing: 0.15em;
+    line-height: 1.22;
+  }
+  .modal.is-gameover .winner-reason {
+    position: relative;
+    z-index: 1;
+    max-width: 64%;
+    margin-left: 0;
+    margin-right: 0;
+    color: #eee0ca;
+    font-size: 13px;
+    line-height: 1.72;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.96);
+  }
+  .modal.is-gameover .winner-reason:empty { display: none; }
+  .modal.is-gameover .grimoire-wrap {
+    margin-top: 12px;
+    padding: 7px 8px 5px;
+  }
+}
+
+@media (max-width: 720px) {
+  .modal.is-rules > .modal-head,
+  .modal.is-gameover > .modal-head { padding-left: 20px; padding-right: 66px; }
+  .modal.is-rules > .modal-body { padding: 16px 16px 20px; }
+  .modal.is-rules > .modal-foot { padding-left: 16px; padding-right: 16px; padding-bottom: 16px; }
+  .modal.is-rules .rules-block { padding: 12px 14px 13px; margin-bottom: 10px; }
+  .modal.is-rules .modal-title,
+  .modal.is-gameover .modal-title { letter-spacing: 0.08em; }
+  .modal.is-rules .modal-sub,
+  .modal.is-gameover .modal-sub { font-size: 12px; letter-spacing: 0.04em; }
+
+  .modal.is-gameover > .modal-body { padding: 10px 14px 16px; }
+  .modal.is-gameover > .modal-foot { padding: 13px 14px 15px; }
+  .modal.is-gameover .winner-banner {
+    min-height: 164px;
+    padding: 20px 18px;
+    border-radius: 15px;
+  }
+  .modal.is-gameover .winner-title { margin: 8px 0 7px; }
+
+  .modal.is-vigil > .modal-head { padding-left: 20px; padding-right: 64px; }
+  .modal.is-vigil > .modal-body { padding-left: 18px; padding-right: 18px; }
+  .modal.is-vigil > .modal-foot { padding-left: 18px; padding-right: 18px; }
+}
+
+@media (max-width: 420px) {
+  .modal.is-rules .modal-body > h3 { font-size: 15px; }
+  .modal.is-rules .role-chip { padding-left: 8px; padding-right: 9px; }
+  .modal.is-gameover .winner-banner {
+    min-height: 158px;
+    padding: 19px 16px;
+    background-position: 73% 48%;
+  }
+  .modal.is-gameover .winner-kicker { font-size: 9px; letter-spacing: 0.34em; }
+  .modal.is-gameover .winner-title { font-size: 32px; letter-spacing: 0.12em; }
+  .modal.is-gameover .winner-reason { max-width: 62%; font-size: 12.5px; line-height: 1.68; }
+  .modal.is-gameover .reveal-table { font-size: 11px; }
+  .modal.is-gameover .reveal-table th { padding: 9px 5px 7px; font-size: 9px; letter-spacing: 0.08em; }
+  .modal.is-gameover .reveal-table td { padding: 9px 5px; }
+  .modal.is-gameover .reveal-table td:first-child { font-size: 10px; }
+  .modal.is-vigil .step-title { letter-spacing: 0.09em; }
+  .modal.is-vigil .step-desc { font-size: 13px; line-height: 1.78; }
+}
+
+/* Short landscape phones (e.g. 667×375) and very short desktop windows keep
+   the modal scrollable; nothing relies on a fixed height. */
+@media (max-height: 540px) {
+  .modal.is-rules,
+  .modal.is-gameover { max-height: 96vh; }
+  .modal.is-gameover .winner-banner { min-height: 128px; padding-top: 16px; padding-bottom: 16px; }
+  .modal.is-gameover .winner-title { font-size: 30px; margin: 6px 0 5px; }
+  .modal.is-vigil .step-icon { width: 66px; height: 66px; }
+  .modal.is-vigil .step-icon .em-icon { width: 38px; height: 38px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* This layer is static by design; no extra animation rules to switch off. */
+  .modal.is-rules,
+  .modal.is-gameover,
+  .modal.is-vigil { scroll-behavior: auto; }
+}

@@ -1841,7 +1841,7 @@ function connect() {
       auto: true,
       title: `第 ${state.game?.night || ""} 夜 · ${step.roleName}`,
       subtitle: "你的行动只对你的设备可见",
-      size: "is-narrow",
+      size: "is-narrow is-vigil",
       dismissible: true,
       body: nightBody(step, max),
       footer: nightFooter(step, max, isInfo),
@@ -2130,7 +2130,7 @@ function connect() {
       auto: true,
       title: "游戏结束",
       subtitle: "全部角色揭示",
-      size: "is-wide",
+      size: `is-wide is-gameover ${isGood ? "is-good" : "is-evil"}`,
       dismissible: true,
       body: `
         <div class="winner-banner ${isGood ? "is-good" : "is-evil"}">
@@ -2240,7 +2240,7 @@ function connect() {
     openModal({
       title: "规则速查",
       subtitle: "《暗流涌动》· 联机版",
-      size: "is-wide",
+      size: "is-wide is-rules",
       dismissible: true,
       body: `
         <div class="rules-block"><h3>四句话</h3><ol><li>好人要处决恶魔；邪恶要活到最后。</li><li>白天讨论、提名、投票；晚上闭眼行动。</li><li>死了还能说话，但只能再投一次票，不能提名。</li><li>说书人可能给你假信息——你可能醉了、被毒了，或被“登记”骗了。</li></ol></div>
