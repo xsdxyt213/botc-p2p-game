@@ -1,0 +1,464 @@
+/* ==========================================================================
+   ECLIPSE RITE · art/abyss.css
+   Atmosphere layer for the Crimson Vigil web table (血染钟楼).
+   Load AFTER art/theme.css, art/motion.css and art/obsidian.css.
+   --------------------------------------------------------------------------
+   - Purely decorative: every layer is pointer-events:none, aria-hidden and
+     sits at z-index:0 below .app-shell / main (z-index:2).
+   - Adds exactly TWO infinite CSS animations: .abyss-mist (slow drift) and
+     .abyss-moon (blood-eclipse breathing). Stars, aurora, glow, rose windows
+     (motion.css), light shafts, embers (canvas, eclipse.js) and grain are
+     static layers or driven by the shared rAF loop.
+   - Self-sufficient: the base .abyss rules are re-declared here so the layer
+     still works if it is ever loaded without theme.css.
+   ========================================================================== */
+
+:root {
+  /* Film-grain tile: self-contained SVG fractal noise, generated locally.
+     No network requests, no external images. */
+  --ab-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+
+/* --------------------------------------------------------------------------
+   Root backdrop
+   -------------------------------------------------------------------------- */
+.abyss {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+  contain: layout paint;
+  background:
+    radial-gradient(92% 72% at 78% -12%, rgba(172, 36, 54, 0.22), transparent 58%),
+    radial-gradient(70% 62% at 6% 6%, rgba(44, 62, 112, 0.34), transparent 64%),
+    linear-gradient(180deg, #060912 0%, #080b17 44%, #04060c 100%);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* The cover hero is its own scene. Keep the rule even if theme.css is absent. */
+body[data-view="cover"] .abyss { display: none; }
+
+.abyss > * {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Deep vignette + bottom fade, above all abyss children. */
+.abyss::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 50% 40%, transparent 45%, rgba(2, 3, 7, 0.62) 100%),
+    linear-gradient(180deg, rgba(4, 6, 12, 0.25), transparent 18%, transparent 78%, rgba(3, 4, 9, 0.65));
+}
+
+/* --------------------------------------------------------------------------
+   Stars (three static parallax depths, cold silver-blue with a few embers)
+   -------------------------------------------------------------------------- */
+.abyss-stars {
+  inset: -12%;
+  opacity: 0.8;
+  background-image:
+    radial-gradient(1.5px 1.5px at 22px 34px, rgba(226, 236, 255, 0.78) 40%, transparent 60%),
+    radial-gradient(1px 1px at 118px 82px, rgba(176, 196, 240, 0.6) 40%, transparent 60%),
+    radial-gradient(1.2px 1.2px at 286px 54px, rgba(255, 224, 190, 0.5) 40%, transparent 60%),
+    radial-gradient(1.3px 1.3px at 402px 188px, rgba(255, 150, 138, 0.48) 40%, transparent 60%),
+    radial-gradient(1px 1px at 62px 262px, rgba(214, 226, 255, 0.42) 40%, transparent 60%),
+    radial-gradient(1px 1px at 332px 248px, rgba(196, 210, 246, 0.4) 40%, transparent 60%),
+    radial-gradient(2px 2px at 178px 148px, rgba(228, 238, 255, 0.34) 40%, transparent 62%),
+    radial-gradient(1.2px 1.2px at 254px 302px, rgba(255, 170, 150, 0.34) 40%, transparent 60%);
+  background-size: 420px 300px;
+  background-repeat: repeat;
+  -webkit-mask-image: radial-gradient(120% 88% at 60% 8%, #000 0%, rgba(0, 0, 0, 0.6) 48%, transparent 88%);
+  mask-image: radial-gradient(120% 88% at 60% 8%, #000 0%, rgba(0, 0, 0, 0.6) 48%, transparent 88%);
+  opacity: 0.82;
+}
+.abyss-stars::before,
+.abyss-stars::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.abyss-stars::before {
+  background-image:
+    radial-gradient(1px 1px at 40px 22px, rgba(214, 228, 255, 0.6) 40%, transparent 60%),
+    radial-gradient(1.4px 1.4px at 180px 90px, rgba(255, 214, 178, 0.42) 40%, transparent 60%),
+    radial-gradient(1px 1px at 310px 150px, rgba(190, 208, 250, 0.4) 40%, transparent 60%),
+    radial-gradient(1px 1px at 80px 170px, rgba(255, 168, 150, 0.36) 40%, transparent 60%);
+  background-size: 340px 220px;
+  background-position: 40px 30px;
+  background-repeat: repeat;
+  opacity: 0.7;
+}
+.abyss-stars::after {
+  background-image:
+    radial-gradient(1.1px 1.1px at 60px 60px, rgba(232, 240, 255, 0.5) 40%, transparent 60%),
+    radial-gradient(1px 1px at 260px 120px, rgba(190, 208, 250, 0.34) 40%, transparent 60%),
+    radial-gradient(1.3px 1.3px at 400px 40px, rgba(255, 200, 170, 0.3) 40%, transparent 60%);
+  background-size: 520px 380px;
+  background-position: 130px 70px;
+  background-repeat: repeat;
+  opacity: 0.6;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.4) 55%, transparent 92%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.4) 55%, transparent 92%);
+}
+
+/* --------------------------------------------------------------------------
+   Aurora: cold violet-indigo haze with a blood-red smoulder (static layer)
+   -------------------------------------------------------------------------- */
+.abyss-aurora {
+  inset: -22% -14% -8%;
+  background:
+    radial-gradient(46% 38% at 20% 26%, rgba(86, 70, 170, 0.34), transparent 70%),
+    radial-gradient(40% 34% at 46% 16%, rgba(56, 86, 156, 0.24), transparent 72%),
+    radial-gradient(44% 36% at 74% 24%, rgba(170, 40, 62, 0.24), transparent 72%),
+    radial-gradient(38% 40% at 92% 52%, rgba(92, 40, 128, 0.2), transparent 74%),
+    radial-gradient(46% 42% at 38% 66%, rgba(38, 58, 112, 0.16), transparent 76%);
+  filter: blur(38px);
+  opacity: 0.85;
+  mix-blend-mode: screen;
+}
+
+/* --------------------------------------------------------------------------
+   Blood glow rising from the lower edge (static layer)
+   -------------------------------------------------------------------------- */
+.abyss-glow {
+  left: 50%;
+  bottom: -42vh;
+  width: 136vw;
+  height: 88vh;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(38% 46% at 50% 48%, rgba(190, 38, 54, 0.3), rgba(112, 18, 38, 0.12) 46%, transparent 72%),
+    radial-gradient(20% 28% at 50% 46%, rgba(255, 124, 96, 0.1), transparent 70%);
+  filter: blur(40px);
+  opacity: 0.95;
+}
+
+/* --------------------------------------------------------------------------
+   Eclipse moon: a dark blood-red disk in a thin burning corona
+   (infinite CSS animation #1 of 2 — opacity + scale only)
+   -------------------------------------------------------------------------- */
+.abyss-moon {
+  top: clamp(74px, 10vh, 132px);
+  right: clamp(-36px, 6vw, 104px);
+  width: clamp(160px, 21vw, 320px);
+  aspect-ratio: 1 / 1;
+  opacity: 0.8;
+  transform-origin: 50% 50%;
+  animation: ab-moon-breathe 24s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+.abyss-moon::before {
+  content: "";
+  position: absolute;
+  inset: 16.5%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 27%, rgba(255, 174, 150, 0.34) 0%, rgba(214, 86, 86, 0.15) 15%, transparent 34%),
+    radial-gradient(circle at 44% 40%, #3d111c 0%, #260a14 32%, #10060c 64%, #070409 100%);
+  border: 1px solid rgba(230, 118, 104, 0.22);
+  box-shadow:
+    inset -16px -14px 34px rgba(0, 0, 0, 0.82),
+    inset 8px 8px 22px rgba(196, 64, 66, 0.1),
+    0 0 22px 2px rgba(198, 52, 58, 0.26),
+    0 0 68px 16px rgba(128, 24, 42, 0.2);
+}
+.abyss-moon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 31.6%, rgba(244, 146, 124, 0.3) 33.3%, rgba(178, 52, 62, 0.16) 35.2%, rgba(110, 28, 48, 0.07) 42%, transparent 58%),
+    linear-gradient(115deg, transparent 42%, rgba(214, 80, 86, 0.07) 50%, transparent 58%);
+  filter: blur(1.5px);
+}
+
+/* --------------------------------------------------------------------------
+   Drifting low mist (infinite CSS animation #2 of 2 — translate only)
+   -------------------------------------------------------------------------- */
+.abyss-mist {
+  left: -30%;
+  right: -30%;
+  bottom: -18%;
+  top: auto;
+  height: 66vh;
+  background:
+    radial-gradient(36% 44% at 22% 74%, rgba(128, 152, 204, 0.13), transparent 70%),
+    radial-gradient(33% 42% at 60% 62%, rgba(172, 70, 98, 0.1), transparent 72%),
+    radial-gradient(42% 48% at 84% 82%, rgba(82, 100, 156, 0.11), transparent 74%),
+    radial-gradient(32% 36% at 42% 90%, rgba(204, 152, 112, 0.06), transparent 75%);
+  filter: blur(14px);
+  opacity: 0.95;
+  transform: translate3d(-2.4%, 0.4%, 0) scale(1.1);
+  animation: ab-mist-drift 68s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes ab-mist-drift {
+  from { transform: translate3d(-2.6%, 0.4%, 0) scale(1.1); }
+  to   { transform: translate3d(2.6%, -1.6%, 0) scale(1.1); }
+}
+@keyframes ab-moon-breathe {
+  0%, 100% { opacity: 0.66; transform: scale(0.985); }
+  50%      { opacity: 0.92; transform: scale(1.03); }
+}
+
+/* --------------------------------------------------------------------------
+   Rose-window watermarks (motion.css spins these very slowly)
+   -------------------------------------------------------------------------- */
+.abyss-rose {
+  position: absolute;
+  color: var(--gold, #d4ad6d);
+  pointer-events: none;
+}
+.abyss-rose svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.abyss-rose.is-empty { display: none; }
+
+.abyss-rose-a {
+  width: 560px;
+  height: 560px;
+  right: -170px;
+  top: 30px;
+  opacity: 0.085;
+  transform: rotate(8deg);
+  filter: drop-shadow(0 0 22px rgba(212, 173, 109, 0.08));
+}
+.abyss-rose-b {
+  width: 520px;
+  height: 520px;
+  left: -200px;
+  bottom: -180px;
+  opacity: 0.07;
+  color: var(--crimson-2, #e26058);
+  transform: rotate(-14deg);
+  filter: drop-shadow(0 0 26px rgba(226, 96, 88, 0.08));
+}
+
+/* --------------------------------------------------------------------------
+   Verses: cold stained-glass light shafts + hanging threads
+   -------------------------------------------------------------------------- */
+.abyss-verses {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0.9;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.55) 46%, rgba(0, 0, 0, 0) 92%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.55) 46%, rgba(0, 0, 0, 0) 92%);
+}
+.abyss-verses::before {
+  content: "";
+  position: absolute;
+  inset: -4% -4% 0 -4%;
+  background:
+    radial-gradient(44% 70% at 50% 0%, rgba(96, 60, 140, 0.1), transparent 70%),
+    linear-gradient(103deg, transparent 40%, rgba(140, 164, 216, 0.075) 48%, transparent 56%),
+    linear-gradient(99deg, transparent 58%, rgba(214, 72, 82, 0.065) 65%, transparent 72%),
+    linear-gradient(107deg, transparent 73%, rgba(150, 168, 220, 0.055) 80%, transparent 87%),
+    linear-gradient(112deg, transparent 87%, rgba(214, 72, 82, 0.05) 93%, transparent 100%);
+  filter: blur(9px);
+}
+.abyss-verses::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.75;
+  background:
+    radial-gradient(1.4px 1.4px at 12% 6%, rgba(230, 236, 255, 0.45) 40%, transparent 65%),
+    radial-gradient(1.2px 1.2px at 31% 15%, rgba(255, 190, 160, 0.36) 40%, transparent 65%),
+    radial-gradient(1.4px 1.4px at 57% 4%, rgba(226, 236, 255, 0.4) 40%, transparent 65%),
+    radial-gradient(1.2px 1.2px at 72% 11%, rgba(255, 170, 150, 0.34) 40%, transparent 65%),
+    radial-gradient(1.3px 1.3px at 88% 7%, rgba(214, 228, 255, 0.4) 40%, transparent 65%),
+    linear-gradient(180deg, rgba(226, 96, 88, 0) 0%, rgba(226, 96, 88, 0.26) 30%, rgba(226, 96, 88, 0) 100%) 11% 0 / 1px 30vh no-repeat,
+    linear-gradient(180deg, rgba(226, 96, 88, 0) 0%, rgba(226, 96, 88, 0.2) 42%, rgba(226, 96, 88, 0) 100%) 26% 0 / 1px 22vh no-repeat,
+    linear-gradient(180deg, rgba(212, 173, 109, 0) 0%, rgba(212, 173, 109, 0.2) 36%, rgba(212, 173, 109, 0) 100%) 58% 0 / 1px 32vh no-repeat,
+    linear-gradient(180deg, rgba(160, 182, 226, 0) 0%, rgba(160, 182, 226, 0.18) 32%, rgba(160, 182, 226, 0) 100%) 79% 0 / 1px 26vh no-repeat,
+    linear-gradient(180deg, rgba(160, 182, 226, 0) 0%, rgba(160, 182, 226, 0.14) 44%, rgba(160, 182, 226, 0) 100%) 92% 0 / 1px 20vh no-repeat;
+}
+
+/* --------------------------------------------------------------------------
+   Embers canvas (eclipse.js) + film grain
+   -------------------------------------------------------------------------- */
+.abyss-embers {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.abyss-grain {
+  position: absolute;
+  inset: 0;
+  background-image: var(--ab-grain);
+  background-size: 160px 160px;
+  background-repeat: repeat;
+  opacity: 0.075;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Cover hero FX (injected by eclipse.js inside .cover-hero)
+   -------------------------------------------------------------------------- */
+.cover-hero > .hero-aura,
+.cover-hero > .hero-mist,
+.cover-hero > .hero-grain {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+.cover-hero > .hero-aura {
+  z-index: 1;
+  background:
+    radial-gradient(30% 40% at var(--hero-moon-x, 56.8%) var(--hero-moon-y, 23.7%), rgba(255, 188, 150, 0.16) 0%, rgba(228, 100, 90, 0.08) 38%, transparent 70%),
+    radial-gradient(58% 66% at var(--hero-moon-x, 56.8%) var(--hero-moon-y, 23.7%), rgba(132, 26, 48, 0.28) 0%, rgba(96, 20, 44, 0.1) 45%, transparent 74%),
+    radial-gradient(42% 48% at 10% 74%, rgba(44, 62, 112, 0.22) 0%, transparent 74%);
+  mix-blend-mode: screen;
+}
+.cover-hero > .hero-mist {
+  z-index: 1;
+  background:
+    radial-gradient(62% 30% at 50% 94%, rgba(140, 34, 54, 0.3) 0%, transparent 72%),
+    radial-gradient(46% 24% at 16% 82%, rgba(96, 116, 162, 0.16) 0%, transparent 74%),
+    radial-gradient(44% 22% at 86% 80%, rgba(96, 108, 158, 0.14) 0%, transparent 74%);
+  filter: blur(16px);
+  opacity: 0.92;
+}
+.cover-hero > .hero-embers {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.cover-hero > .hero-grain {
+  z-index: 3;
+  background-image: var(--ab-grain);
+  background-size: 160px 160px;
+  background-repeat: repeat;
+  opacity: 0.06;
+  mix-blend-mode: screen;
+}
+
+/* Small ornamental bits completed by eclipse.js (harmless if already styled). */
+.brand-crest {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive tuning (320px wide and short landscape viewports included)
+   -------------------------------------------------------------------------- */
+@media (max-width: 720px) {
+  .abyss-rose-a {
+    width: 360px;
+    height: 360px;
+    right: -170px;
+    top: 44px;
+    opacity: 0.075;
+  }
+  .abyss-rose-b {
+    width: 340px;
+    height: 340px;
+    left: -170px;
+    bottom: -120px;
+    opacity: 0.06;
+  }
+  .abyss-moon {
+    top: clamp(62px, 9vh, 92px);
+    right: -22px;
+    width: clamp(140px, 38vw, 200px);
+    opacity: 0.72;
+  }
+  .abyss-mist {
+    height: 58vh;
+    bottom: -14%;
+  }
+  .abyss-aurora {
+    inset: -16% -30% -6%;
+    opacity: 0.78;
+  }
+  .abyss-rose-a,
+  .abyss-rose-b {
+    filter: none;
+  }
+  .cover-hero > .hero-mist {
+    filter: blur(10px);
+  }
+}
+
+@media (max-width: 380px) {
+  .abyss-moon {
+    top: 64px;
+    right: -18px;
+    width: 132px;
+  }
+  .abyss-rose-a {
+    width: 300px;
+    height: 300px;
+    right: -150px;
+  }
+  .abyss-rose-b {
+    width: 290px;
+    height: 290px;
+    left: -150px;
+  }
+}
+
+@media (max-height: 620px) {
+  .abyss-moon {
+    top: 56px;
+    width: clamp(120px, 28vh, 190px);
+  }
+  .abyss-mist {
+    height: 52vh;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Reduced motion: no infinite animation, no breathing, no drift, no will-change.
+   (eclipse.js also never starts its rAF loop while this media query matches.)
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .abyss-mist,
+  .abyss-moon,
+  .abyss-rose-a,
+  .abyss-rose-b {
+    animation: none !important;
+  }
+  .abyss-mist {
+    transform: translate3d(-1.2%, 0.2%, 0) scale(1.1);
+    will-change: auto;
+  }
+  .abyss-moon {
+    transform: none;
+    opacity: 0.8;
+    will-change: auto;
+  }
+  .abyss-rose-a { transform: rotate(8deg) !important; }
+  .abyss-rose-b { transform: rotate(-14deg) !important; }
+  .abyss-aurora { will-change: auto; }
+  .abyss-stars::before,
+  .abyss-stars::after { opacity: 0.7; }
+}
