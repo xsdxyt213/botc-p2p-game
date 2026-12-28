@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="theme-color" content="#0b0d12" />
+  <meta name="theme-color" content="#05060c" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -6856,6 +6856,2054 @@ body:not([data-view="cover"]) .topbar { animation: cv-topbar-in 0.55s cubic-bezi
   .player-token:hover .token-avatar { transform: none !important; }
 }
 
+/* ==========================================================================
+   ECLIPSE RITE · 血蚀夜祷 — OBSIDIAN LAYER for 血染钟楼 / Blood on the Clocktower
+   --------------------------------------------------------------------------
+   Loaded LAST:
+     styles.css → online.css → art/fonts.css → art/theme.css → art/motion.css
+     → art/obsidian.css
+   Pure override layer: delete this one file to roll back to CRIMSON VIGIL.
+   No existing file is touched, no build step, no external request — every
+   ornament below is an inline `data:image/svg+xml` URI.
+
+   PALETTE — "a blood moon rising over an obsidian clocktower"
+     void / obsidian   #02030a → #0b0f22   (deepest blue-black glass)
+     moonlit silver    #cfe0ff / #a9c2f5   (cold rim-light, labels, ghost glass)
+     venous crimson    #d5374f / #7a1226   (bottom heat, eclipse rim, danger)
+     ember gold        #efd8aa / #c8a773   (kept SMALL: seals, crest, headings)
+
+   GEOMETRY — hairline double frames, pointed-arch tracery, diamond-cut stars.
+   MOTION BUDGET — exactly ONE new infinite animation: `.brand-mark::before`
+   (crest aurora, 22s linear). The existing cover scene (7 hero animations) and
+   CTA ring (1) are left untouched, so the running total stays ≤ 9. Everything
+   new is disabled again under prefers-reduced-motion at the bottom of the file.
+
+   TABLE OF CONTENTS
+     01 Design tokens          08 Panels · lobby · chat
+     02 Night field            09 Game board · round table · tokens
+     03 Top bar & crest        10 Sidebar consoles
+     04 Seals (buttons)        11 Modals · rules · role card
+     05 Wells (inputs)         12 Night steps · votes · results
+     06 Cover                  13 Grimoire
+     07 Role choice gates      14 Toasts · misc · responsive · reduced motion
+   ========================================================================== */
+
+
+/* ==========================================================================
+   01 · DESIGN TOKENS
+   theme.css variables are re-pointed to colder, deeper values. Text tokens
+   stay bright enough for ≥ 4.5:1 on every solid obsidian surface (checked:
+   --text 15.4:1, --muted 8.7:1, --muted-2 6.6:1 on #0a0d1c). Gold is no longer
+   the default border/label colour; it survives only as a deliberate accent.
+   ========================================================================== */
+:root {
+  /* night */
+  --abyss: #02030a;
+  --abyss-2: #05070f;
+  --bg: #03040b;
+  --bg-2: #070a15;
+  --panel: #090c1a;
+  --panel-2: #0f1326;
+  --panel-3: #171c34;
+
+  /* hairlines: cold metal replaces warm gold */
+  --line: rgba(160, 184, 240, 0.12);
+  --line-strong: rgba(182, 204, 255, 0.28);
+  --gold-soft: rgba(200, 167, 115, 0.1);
+
+  /* type */
+  --text: #eef1fb;
+  --text-2: #d3d9ec;
+  --muted: #a9b3d0;
+  --muted-2: #8f9abb;
+  --parchment: #f4f1e9;
+  --parchment-2: #e3dfd2;
+
+  /* metals & blood (gold compressed to an accent) */
+  --gold: #c8a773;
+  --gold-2: #efd8aa;
+  --crimson: #b81c34;
+  --crimson-2: #ef5567;
+  --wine: #3d0916;
+  --red: #c43a4c;
+  --red-2: #ee5c6b;
+  --green: #6fd3b0;
+  --blue: #8fb0ff;
+  --purple: #b9a2ff;
+
+  /* eclipse-specific tokens (only used by this layer) */
+  --ecl-moon: #cfe0ff;          /* brightest moon-silver text / rims       */
+  --ecl-moon-soft: #b9cdf5;     /* cool label tint                          */
+  --ecl-moon-deep: #7f9be6;     /* blue-violet light inside glass           */
+  --ecl-blood: #e0445a;         /* active crimson                          */
+  --ecl-blood-deep: #7a1226;    /* shaded wine, never used for text         */
+  --ecl-ink: #04060f;
+  --ecl-line: rgba(168, 192, 250, 0.18);
+  --ecl-line-soft: rgba(168, 192, 250, 0.1);
+  --ecl-shadow: 0 30px 70px -32px rgba(0, 0, 0, 0.96);
+
+  /* inline ornaments (no network) */
+  --ecl-arch-moon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 220' fill='none'%3E%3Cpath d='M16 220V100C16 86 48 64 160 8C272 64 304 86 304 100V220' stroke='%23b9cdf5' stroke-opacity='.55'/%3E%3Cpath d='M28 220V104C28 92 58 72 160 22C262 72 292 92 292 104V220' stroke='%23b9cdf5' stroke-opacity='.26'/%3E%3Ccircle cx='160' cy='86' r='15' stroke='%23cfe0ff' stroke-opacity='.4'/%3E%3Ccircle cx='160' cy='86' r='4.5' stroke='%23e6f0ff' stroke-opacity='.6'/%3E%3Cpath d='M160 71v30M145 86h30' stroke='%23cfe0ff' stroke-opacity='.32'/%3E%3Cpath d='M160 34l3.4 6.8 7.4.9-5.4 5.2 1.3 7.4-6.7-3.5-6.7 3.5 1.3-7.4-5.4-5.2 7.4-.9z' fill='%23e6f0ff' fill-opacity='.7'/%3E%3Cpath d='M16 206h11M293 206h11M16 176h6M298 176h6' stroke='%23b9cdf5' stroke-opacity='.5'/%3E%3C/svg%3E");
+  --ecl-arch-ember: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 220' fill='none'%3E%3Cpath d='M16 220V100C16 86 48 64 160 8C272 64 304 86 304 100V220' stroke='%23f0a58e' stroke-opacity='.55'/%3E%3Cpath d='M28 220V104C28 92 58 72 160 22C262 72 292 92 292 104V220' stroke='%23f0a58e' stroke-opacity='.26'/%3E%3Ccircle cx='160' cy='86' r='15' stroke='%23ffcf9e' stroke-opacity='.4'/%3E%3Ccircle cx='160' cy='86' r='4.5' stroke='%23ffe3bd' stroke-opacity='.6'/%3E%3Cpath d='M160 71v30M145 86h30' stroke='%23ffcf9e' stroke-opacity='.32'/%3E%3Cpath d='M160 34l3.4 6.8 7.4.9-5.4 5.2 1.3 7.4-6.7-3.5-6.7 3.5 1.3-7.4-5.4-5.2 7.4-.9z' fill='%23ffd9a8' fill-opacity='.75'/%3E%3Cpath d='M16 206h11M293 206h11M16 176h6M298 176h6' stroke='%23f0a58e' stroke-opacity='.5'/%3E%3C/svg%3E");
+  --ecl-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+}
+
+
+/* ==========================================================================
+   02 · NIGHT FIELD — hand-built eclipse backdrop for every interior view
+   art.js never inserts `.abyss` into the live page, so the atmosphere for
+   home / lobby / game is painted here with the two body pseudo-elements.
+   body::before (z0) = stars + cold moon glow + blood horizon + grain
+   body::after  (z1) = black eclipse disc with a burning rim, then vignette.
+   .app-shell sits at z2, so everything stays clickable behind the UI.
+   ========================================================================== */
+body {
+  background-color: var(--abyss);
+  color: var(--text);
+}
+body:not([data-view="cover"]) {
+  background-color: #02030a;
+  background-image:
+    radial-gradient(70% 55% at 84% -6%, rgba(196, 46, 74, 0.2), transparent 60%),
+    radial-gradient(60% 55% at 4% 0%, rgba(58, 88, 180, 0.24), transparent 64%),
+    linear-gradient(180deg, #050716 0%, #03040d 48%, #020308 100%);
+  background-attachment: fixed;
+}
+
+/* Star field + moon light. Overrides the old grid overlay from styles.css. */
+body:not([data-view="cover"])::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1.3px 1.3px at 42px 64px, rgba(220, 232, 255, 0.78) 50%, transparent 52%),
+    radial-gradient(1px 1px at 168px 128px, rgba(188, 208, 255, 0.5) 50%, transparent 52%),
+    radial-gradient(1.4px 1.4px at 262px 38px, rgba(255, 214, 212, 0.62) 50%, transparent 52%),
+    radial-gradient(1px 1px at 342px 186px, rgba(190, 210, 255, 0.46) 50%, transparent 52%),
+    radial-gradient(1.6px 1.6px at 112px 244px, rgba(206, 222, 255, 0.4) 50%, transparent 52%),
+    radial-gradient(1px 1px at 24px 196px, rgba(255, 226, 206, 0.34) 50%, transparent 52%),
+    radial-gradient(62% 52% at 82% -8%, rgba(110, 140, 236, 0.22), transparent 62%),
+    radial-gradient(46% 42% at 2% 0%, rgba(190, 42, 70, 0.18), transparent 64%),
+    radial-gradient(70% 60% at 50% 112%, rgba(70, 24, 58, 0.3), transparent 70%);
+  background-size: 420px 300px, 420px 300px, 420px 300px, 420px 300px, 420px 300px, 420px 300px, auto, auto, auto;
+  background-repeat: repeat, repeat, repeat, repeat, repeat, repeat, no-repeat, no-repeat, no-repeat;
+  -webkit-mask-image: none;
+  mask-image: none;
+  opacity: 1;
+}
+
+/* Eclipse disc, crimson corona, vignette and a whisper of film grain. */
+body:not([data-view="cover"])::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    var(--ecl-noise),
+    radial-gradient(circle at 88% 9%, rgba(2, 3, 8, 0.96) 0 52px, rgba(255, 132, 126, 0.5) 54px, rgba(214, 54, 84, 0.26) 60px, rgba(190, 40, 70, 0.07) 86px, transparent 132px),
+    radial-gradient(120% 95% at 50% 42%, transparent 44%, rgba(1, 2, 7, 0.62) 100%);
+  background-size: 180px 180px, auto, auto;
+  background-repeat: repeat, no-repeat, no-repeat;
+  background-position: 0 0, 88% 9%, center;
+}
+
+/* Cover carries its own scene — keep the field clean underneath. */
+body[data-view="cover"]::before,
+body[data-view="cover"]::after { display: none; }
+
+::selection { background: rgba(190, 36, 60, 0.62); color: #fff6f2; }
+
+/* Focus ring: silver moonlight instead of old gold. */
+.btn:focus-visible, .role-choice:focus-visible, .home-back:focus-visible, .form-back:focus-visible,
+.name-input:focus-visible, .select:focus-visible, .chat-input:focus-visible, .room-code-input:focus-visible,
+.role-chip:focus-visible, .target-card:focus-visible, .nominee-card:focus-visible, .vote-btn:focus-visible,
+.modal-close:focus-visible, .count-btn:focus-visible, .brand:focus-visible {
+  outline: 2px solid var(--ecl-moon);
+  outline-offset: 3px;
+}
+
+
+/* ==========================================================================
+   03 · TOP BAR & CREST
+   Obsidian glass, cold top sheen, a blood-red hairline under the bar and a
+   slowly revolving aurora inside the crest ring (the single new animation).
+   ========================================================================== */
+.topbar {
+  background:
+    linear-gradient(180deg, rgba(4, 6, 16, 0.95) 0%, rgba(6, 9, 21, 0.84) 58%, rgba(8, 10, 24, 0.7) 100%);
+  border-bottom: 1px solid rgba(152, 178, 244, 0.16);
+  -webkit-backdrop-filter: blur(20px) saturate(1.35);
+  backdrop-filter: blur(20px) saturate(1.35);
+  box-shadow:
+    0 18px 54px -28px rgba(0, 0, 0, 0.95),
+    0 10px 34px -22px rgba(206, 48, 74, 0.5),
+    inset 0 1px 0 rgba(204, 222, 255, 0.06);
+}
+.topbar::after {
+  background: linear-gradient(90deg, transparent 2%, rgba(126, 158, 240, 0.5) 24%, rgba(239, 208, 170, 0.72) 46%, rgba(232, 74, 96, 0.86) 58%, rgba(126, 158, 240, 0.45) 78%, transparent 98%);
+  opacity: 0.7;
+}
+
+.brand-mark {
+  position: relative;
+  border-color: rgba(176, 200, 252, 0.46);
+  background: radial-gradient(circle at 50% 28%, #18223f 0%, #0a0e1e 56%, #03050c 100%);
+  box-shadow:
+    inset 0 0 0 3px rgba(2, 4, 10, 0.74),
+    0 0 0 1px rgba(0, 0, 0, 0.62),
+    0 0 24px -6px rgba(124, 158, 255, 0.6),
+    0 0 34px -12px rgba(224, 54, 82, 0.75);
+}
+/* Revolving aurora ring: crimson ember on one shoulder, moon-silver on the other. */
+.brand-mark::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  z-index: 0;
+  background: conic-gradient(from 0deg,
+    transparent 0 14%,
+    rgba(232, 68, 92, 0.95) 24%,
+    rgba(255, 206, 158, 0.9) 34%,
+    transparent 46% 68%,
+    rgba(136, 170, 255, 0.8) 82%,
+    transparent 96% 100%);
+  -webkit-mask: radial-gradient(circle, transparent 61%, #000 63% 71%, transparent 73%);
+  mask: radial-gradient(circle, transparent 61%, #000 63% 71%, transparent 73%);
+  animation: orb-crest-revolve 22s linear infinite;
+  pointer-events: none;
+}
+.brand-mark img, .brand-mark .brand-crest {
+  position: relative;
+  z-index: 1;
+  filter: hue-rotate(-14deg) saturate(1.1) drop-shadow(0 0 6px rgba(255, 148, 120, 0.38));
+}
+.brand-text strong {
+  color: #f2f3fc;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.7), 0 0 24px rgba(136, 166, 255, 0.32);
+}
+.brand-text small {
+  color: #d6b98c;
+  text-shadow: 0 0 14px rgba(206, 52, 78, 0.45);
+}
+.top-center .phase-pill {
+  color: #d3e0ff;
+  border-color: rgba(168, 194, 255, 0.3);
+  background: linear-gradient(180deg, rgba(114, 144, 238, 0.16), rgba(60, 80, 160, 0.08));
+  box-shadow: inset 0 0 14px rgba(110, 140, 240, 0.16), 0 0 18px -10px rgba(120, 150, 255, 0.6);
+  text-shadow: 0 0 12px rgba(130, 160, 255, 0.45);
+}
+
+@keyframes orb-crest-revolve { to { transform: rotate(360deg); } }
+
+
+/* ==========================================================================
+   04 · SEALS — buttons
+   .btn-primary = molten gold molten INTO blood: bright struck-gold face,
+   copper-to-crimson lower rim, obsidian keyline and a warm halo.
+   .btn-ghost   = smoke-glass shard with a moon-silver edge.
+   ========================================================================== */
+.btn-primary {
+  background:
+    linear-gradient(180deg, rgba(255, 248, 230, 0.7) 0%, rgba(255, 248, 230, 0) 42%),
+    linear-gradient(180deg, #f8d79a 0%, #ecb66f 38%, #d58a4c 66%, #a53f36 100%);
+  color: #1b0b07;
+  border-color: rgba(255, 224, 170, 0.82);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 236, 0.88),
+    inset 0 -2px 0 rgba(72, 12, 16, 0.42),
+    inset 0 0 0 1px rgba(60, 20, 10, 0.12),
+    0 0 0 1px rgba(0, 0, 0, 0.52),
+    0 12px 26px -12px rgba(198, 76, 48, 0.78),
+    0 0 26px -12px rgba(232, 66, 92, 0.68);
+  text-shadow: 0 1px 0 rgba(255, 236, 204, 0.38);
+}
+.btn-primary:hover {
+  background:
+    linear-gradient(180deg, rgba(255, 250, 236, 0.8) 0%, rgba(255, 250, 236, 0) 44%),
+    linear-gradient(180deg, #ffe3ab 0%, #f3c07a 38%, #dc9350 64%, #b0443a 100%);
+  color: #180906;
+  border-color: rgba(255, 232, 186, 0.95);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 242, 0.92),
+    inset 0 -2px 0 rgba(72, 12, 16, 0.36),
+    0 0 0 1px rgba(0, 0, 0, 0.55),
+    0 16px 32px -12px rgba(204, 82, 52, 0.82),
+    0 0 38px -10px rgba(238, 72, 96, 0.8),
+    0 0 0 4px rgba(200, 60, 80, 0.1);
+  transform: translateY(-1px);
+  filter: none;
+}
+.btn-primary:active {
+  transform: translateY(0);
+  filter: brightness(0.95) saturate(1.05);
+}
+
+.btn-ghost {
+  background:
+    linear-gradient(180deg, rgba(186, 206, 255, 0.09) 0%, rgba(110, 134, 208, 0.035) 52%, rgba(20, 28, 60, 0.05) 100%);
+  border-color: rgba(168, 192, 250, 0.22);
+  color: #d6dcf1;
+  box-shadow: inset 0 1px 0 rgba(214, 228, 255, 0.08), 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+.btn-ghost:hover {
+  background:
+    linear-gradient(180deg, rgba(186, 208, 255, 0.18) 0%, rgba(108, 136, 230, 0.1) 60%, rgba(30, 40, 82, 0.1) 100%);
+  border-color: rgba(186, 208, 255, 0.62);
+  color: #f4f7ff;
+  box-shadow:
+    inset 0 1px 0 rgba(226, 236, 255, 0.2),
+    0 0 0 1px rgba(126, 156, 255, 0.14),
+    0 10px 24px -14px rgba(0, 0, 0, 0.9),
+    0 0 26px -10px rgba(118, 150, 255, 0.66);
+  transform: translateY(-1px);
+}
+
+.btn-danger {
+  background:
+    linear-gradient(180deg, rgba(255, 226, 216, 0.26) 0%, rgba(255, 226, 216, 0) 46%),
+    linear-gradient(180deg, #b82c42 0%, #8a1729 48%, #4f0b19 100%);
+  border-color: rgba(244, 120, 118, 0.58);
+  color: #ffe9e4;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 208, 196, 0.28),
+    0 0 0 1px rgba(0, 0, 0, 0.55),
+    0 12px 26px -14px rgba(200, 34, 58, 0.8),
+    0 0 26px -14px rgba(236, 70, 90, 0.65);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+}
+.btn-danger:hover {
+  filter: brightness(1.1) saturate(1.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 214, 204, 0.34),
+    0 0 0 1px rgba(0, 0, 0, 0.55),
+    0 14px 30px -14px rgba(206, 36, 60, 0.86),
+    0 0 34px -12px rgba(238, 72, 92, 0.78);
+}
+.btn[disabled], .btn.is-disabled, .btn:disabled {
+  opacity: 0.46;
+  filter: saturate(0.4) brightness(0.86);
+  box-shadow: none;
+  text-shadow: none;
+}
+
+/* Every small action (top bar, chat send, ST console, centre medallion, voice
+   and schedule rows) must clear the 36px touch target. Layout padding/size is
+   otherwise left to theme.css / online.css. */
+.btn-sm { min-height: 36px; }
+.voice-actions .btn, .schedule-actions .btn { min-height: 36px; }
+.center-action .btn { min-height: 36px; }
+
+
+/* ==========================================================================
+   05 · WELLS — inputs & selects
+   Recessed obsidian pools: dark inner shadow, moon-silver edge, cold focus
+   ring with a faint blue bloom. Text stays near-white (#f2f4fd).
+   ========================================================================== */
+.field-label {
+  color: #b8c8ec;
+  letter-spacing: 0.18em;
+  text-shadow: 0 0 14px rgba(112, 144, 240, 0.25);
+}
+.name-input, .select, .chat-input, .room-code-input, select.select, textarea {
+  color: #f2f4fd;
+  background:
+    linear-gradient(180deg, rgba(128, 156, 244, 0.07) 0%, rgba(128, 156, 244, 0) 22%),
+    linear-gradient(180deg, #04060e 0%, #080b18 100%);
+  border-color: rgba(160, 184, 246, 0.24);
+  box-shadow:
+    inset 0 2px 9px rgba(0, 0, 0, 0.72),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 1px 0 rgba(200, 220, 255, 0.05);
+  caret-color: var(--ecl-moon);
+}
+.name-input::placeholder, .chat-input::placeholder, textarea::placeholder {
+  color: rgba(196, 206, 230, 0.62);
+}
+.name-input:focus, .select:focus, .chat-input:focus, .room-code-input:focus,
+.name-input:focus-visible, .chat-input:focus-visible, .room-code-input:focus-visible {
+  outline: none;
+  border-color: rgba(190, 212, 255, 0.78);
+  background:
+    linear-gradient(180deg, rgba(128, 156, 244, 0.1) 0%, rgba(128, 156, 244, 0) 26%),
+    linear-gradient(180deg, #050812 0%, #0a0f1f 100%);
+  box-shadow:
+    inset 0 2px 9px rgba(0, 0, 0, 0.68),
+    0 0 0 3px rgba(120, 152, 255, 0.18),
+    0 0 24px -8px rgba(110, 146, 255, 0.62);
+}
+.room-code-input {
+  color: #e7eeff;
+  letter-spacing: 0.24em;
+  text-shadow: 0 0 18px rgba(124, 158, 255, 0.4);
+}
+.select { color-scheme: dark; }
+
+
+/* ==========================================================================
+   06 · COVER — the blood moon clocktower
+   The inline hero scene keeps its composition; a moderate hue rotation turns
+   the amber moon copper-red and the night sky teal-indigo, then two light
+   washes (cold moonbeam + crimson horizon) bind it to the title and CTA.
+   Only colour/filter/background are touched — never the cover layout.
+   ========================================================================== */
+.cover-screen { background: #02030a; }
+
+.cover-hero {
+  background:
+    radial-gradient(46% 38% at 58% 24%, rgba(255, 120, 96, 0.4), transparent 64%),
+    radial-gradient(64% 58% at 18% 4%, rgba(58, 84, 172, 0.42), transparent 66%),
+    linear-gradient(180deg, #030512 0%, #0b0a20 46%, #07040c 100%);
+}
+.cover-hero > svg, .cover-art svg {
+  filter: hue-rotate(-32deg) saturate(1.18) brightness(0.94) contrast(1.05);
+}
+/* cold moonbeam from the upper-left, ember bloom at the horizon */
+.cover-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(34% 30% at 58% 24%, rgba(255, 154, 132, 0.22), transparent 70%),
+    linear-gradient(118deg, transparent 24%, rgba(136, 172, 255, 0.12) 43%, rgba(136, 172, 255, 0.02) 52%, transparent 64%),
+    radial-gradient(86% 58% at 50% 108%, rgba(150, 22, 52, 0.5), transparent 70%),
+    radial-gradient(50% 36% at 10% 0%, rgba(120, 156, 255, 0.16), transparent 72%);
+  mix-blend-mode: screen;
+  z-index: 1;
+}
+.cover-shade {
+  background:
+    radial-gradient(115% 88% at 50% 40%, transparent 40%, rgba(1, 2, 8, 0.68) 100%),
+    linear-gradient(180deg, rgba(2, 4, 12, 0.8) 0%, rgba(2, 4, 12, 0.2) 13%, transparent 30%, rgba(10, 3, 12, 0.12) 50%, rgba(8, 2, 10, 0.66) 72%, rgba(4, 1, 8, 0.94) 90%, #02030a 100%);
+}
+.cover-sigil {
+  color: #c6d6fa;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.92), 0 0 20px rgba(108, 142, 255, 0.4);
+}
+.cover-sigil .sig-mark { color: #a9c2f5; opacity: 1; filter: drop-shadow(0 0 6px rgba(120, 150, 255, 0.6)); }
+.cover-top .cover-rules {
+  color: #dbe6ff;
+  border-color: rgba(172, 198, 255, 0.4);
+  background: linear-gradient(180deg, rgba(16, 22, 48, 0.74) 0%, rgba(6, 9, 22, 0.62) 100%);
+  box-shadow: inset 0 1px 0 rgba(200, 220, 255, 0.16), 0 10px 26px -16px rgba(0, 0, 0, 0.9), 0 0 22px -12px rgba(112, 146, 255, 0.7);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.cover-top .cover-rules:hover {
+  color: #ffffff;
+  border-color: rgba(198, 218, 255, 0.72);
+  background: linear-gradient(180deg, rgba(40, 56, 108, 0.84) 0%, rgba(12, 18, 40, 0.72) 100%);
+  box-shadow: inset 0 1px 0 rgba(214, 228, 255, 0.24), 0 0 28px -10px rgba(112, 146, 255, 0.75);
+}
+
+.cover-kicker {
+  color: #bcd0fa;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92), 0 0 22px rgba(108, 142, 255, 0.42);
+}
+.cover-kicker .k-line { background: linear-gradient(90deg, transparent, rgba(186, 208, 255, 0.82)); }
+.cover-copy h1 {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f4ff 30%, #d3dcf6 54%, #c8b3c4 74%, #c98d97 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter:
+    drop-shadow(0 4px 0 rgba(0, 0, 0, 0.55))
+    drop-shadow(0 12px 30px rgba(0, 0, 0, 0.76))
+    drop-shadow(0 0 56px rgba(214, 54, 80, 0.42))
+    drop-shadow(0 0 90px rgba(104, 136, 255, 0.25));
+}
+.cover-rule {
+  color: #b9c9ee;
+  opacity: 0.82;
+  filter: hue-rotate(-26deg) saturate(0.9) drop-shadow(0 2px 10px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 16px rgba(108, 142, 255, 0.35));
+}
+.cover-copy p {
+  color: #e4e7f6;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.92), 0 0 30px rgba(206, 48, 78, 0.42), 0 0 44px rgba(96, 128, 235, 0.2);
+}
+.cover-note {
+  color: rgba(216, 224, 244, 0.88);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92), 0 0 18px rgba(106, 140, 236, 0.28);
+}
+.cover-foot { color: rgba(176, 190, 228, 0.76); }
+
+/* CTA: a molten-gold seal with blood pooling at its lower arc */
+.btn-cover {
+  background:
+    radial-gradient(120% 100% at 50% 118%, rgba(255, 96, 92, 0.6) 0%, rgba(180, 40, 50, 0.26) 38%, transparent 62%),
+    linear-gradient(180deg, rgba(255, 250, 236, 0.72) 0%, rgba(255, 250, 236, 0) 40%),
+    linear-gradient(180deg, #ffe6b4 0%, #f4c47c 34%, #dc9552 64%, #a9443a 100%);
+  color: #1b0b07;
+  border-color: rgba(255, 226, 176, 0.86);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 242, 0.92),
+    inset 0 -2px 0 rgba(74, 12, 16, 0.5),
+    inset 0 0 22px rgba(255, 190, 120, 0.22),
+    0 0 0 1px rgba(0, 0, 0, 0.55),
+    0 14px 34px -14px rgba(0, 0, 0, 0.95),
+    0 0 40px -10px rgba(224, 66, 92, 0.62),
+    0 0 70px -24px rgba(120, 150, 255, 0.55);
+  text-shadow: 0 1px 0 rgba(255, 236, 206, 0.42);
+}
+.btn-cover:hover {
+  color: #150805;
+  border-color: rgba(255, 236, 196, 0.98);
+  background:
+    radial-gradient(120% 100% at 50% 118%, rgba(255, 112, 102, 0.66) 0%, rgba(190, 44, 54, 0.3) 38%, transparent 62%),
+    linear-gradient(180deg, rgba(255, 250, 236, 0.8) 0%, rgba(255, 250, 236, 0) 42%),
+    linear-gradient(180deg, #ffedc0 0%, #f8cf8a 34%, #e3a05a 64%, #b34c3e 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 253, 246, 0.95),
+    inset 0 -2px 0 rgba(74, 12, 16, 0.44),
+    inset 0 0 26px rgba(255, 200, 130, 0.3),
+    0 0 0 1px rgba(0, 0, 0, 0.58),
+    0 16px 38px -14px rgba(0, 0, 0, 0.95),
+    0 0 52px -8px rgba(236, 80, 96, 0.8),
+    0 0 90px -20px rgba(120, 150, 255, 0.65);
+}
+.btn-cover::before {
+  border-color: rgba(255, 216, 172, 0.4);
+  box-shadow: 0 0 18px -6px rgba(236, 120, 96, 0.55), inset 0 0 14px rgba(236, 130, 96, 0.18);
+}
+.btn-cover::after {
+  background: radial-gradient(closest-side, rgba(214, 62, 86, 0.48) 0%, rgba(150, 44, 96, 0.16) 52%, transparent 76%);
+  opacity: 0.82;
+}
+
+
+/* ==========================================================================
+   07 · ROLE CHOICE — two obsidian ritual gates / stained-glass doors
+   PLAYER   : moonlit silver-blue.  Pointed arch with a cold rose window,
+              silver moonstone gem on the medallion.
+   STORYTELLER: blood & ember gold.  Ember arch, crimson pool at the base,
+              gold-cored bloodstone gem.
+   Both keep theme's grid/flex sizing; only paint, glow and the hover
+   background (online.css hard-codes a gold hover!) are redefined.
+   ========================================================================== */
+.home-choose .eyebrow, .eyebrow {
+  color: #a9c2f5;
+  text-shadow: 0 0 18px rgba(108, 142, 255, 0.35);
+}
+.home-choose h1 {
+  background: linear-gradient(180deg, #ffffff 0%, #edf1ff 40%, #cdd7f2 66%, #b9a9bd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.55)) drop-shadow(0 12px 34px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 42px rgba(196, 44, 72, 0.32));
+}
+.home-choose .hero-sub {
+  color: #c9d7f7;
+  text-shadow: 0 0 24px rgba(108, 142, 255, 0.35), 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+.home-back, .form-back { color: #a9c2f5; }
+.home-back:hover, .form-back:hover { color: #f2f6ff; background: rgba(118, 150, 255, 0.12); }
+.orn-divider {
+  color: #b3c6f0;
+  opacity: 0.8;
+  filter: hue-rotate(-24deg) saturate(0.85) drop-shadow(0 0 12px rgba(110, 144, 255, 0.35));
+}
+
+.role-choice {
+  border-color: rgba(162, 188, 250, 0.3);
+  border-radius: 22px 22px 20px 20px;
+  background:
+    radial-gradient(60% 52% at 50% -6%, rgba(190, 214, 255, 0.3), transparent 62%),
+    radial-gradient(56% 46% at 50% 108%, rgba(64, 98, 214, 0.3), transparent 68%),
+    linear-gradient(165deg, #0d1428 0%, #090e1e 42%, #04060e 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(224, 236, 255, 0.2),
+    inset 0 0 0 1px rgba(2, 4, 10, 0.55),
+    inset 0 -30px 54px -32px rgba(210, 46, 72, 0.45),
+    0 30px 60px -32px rgba(0, 0, 0, 0.96),
+    0 0 46px -20px rgba(112, 146, 255, 0.55);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.3s ease, box-shadow 0.35s ease, background-color 0.3s ease;
+}
+.role-choice-st {
+  border-color: rgba(240, 150, 128, 0.32);
+  background:
+    radial-gradient(58% 50% at 50% -6%, rgba(255, 200, 152, 0.24), transparent 62%),
+    radial-gradient(64% 52% at 50% 108%, rgba(212, 32, 58, 0.46), transparent 68%),
+    linear-gradient(165deg, #1d0f1c 0%, #120a16 42%, #06030a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 228, 204, 0.2),
+    inset 0 0 0 1px rgba(4, 2, 6, 0.55),
+    inset 0 -30px 56px -30px rgba(232, 48, 74, 0.42),
+    0 30px 60px -32px rgba(0, 0, 0, 0.96),
+    0 0 46px -18px rgba(224, 62, 86, 0.56);
+}
+
+/* diagonal light sweep (existing hover mechanic, recoloured) */
+.role-choice::before {
+  background: linear-gradient(118deg, transparent 24%, rgba(204, 224, 255, 0.15) 44%, rgba(244, 232, 226, 0.07) 52%, transparent 64%);
+}
+.role-choice-st::before {
+  background: linear-gradient(118deg, transparent 24%, rgba(255, 206, 184, 0.17) 44%, rgba(255, 228, 190, 0.09) 52%, transparent 64%);
+}
+
+/* pointed-arch tracery as a painted SVG veil (replaces the old bottom hairline) */
+.role-choice::after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  top: 9px;
+  bottom: auto;
+  width: auto;
+  height: auto;
+  aspect-ratio: 320 / 220;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  background-image: var(--ecl-arch-moon);
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: 100% 100%;
+  opacity: 0.62;
+  z-index: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.role-choice-st::after { background-image: var(--ecl-arch-ember); opacity: 0.58; }
+
+.role-choice-mark {
+  border-color: rgba(180, 206, 255, 0.55);
+  color: #dfe9ff;
+  background:
+    radial-gradient(circle at 50% 26%, rgba(206, 226, 255, 0.32), transparent 52%),
+    radial-gradient(circle at 50% 42%, #1b2850 0%, #0a1024 58%, #04060e 100%);
+  box-shadow:
+    inset 0 0 0 4px rgba(3, 5, 12, 0.7),
+    inset 0 0 20px rgba(108, 146, 255, 0.35),
+    0 0 0 1px rgba(0, 0, 0, 0.65),
+    0 10px 24px -8px rgba(0, 0, 0, 0.9),
+    0 0 28px -6px rgba(112, 148, 255, 0.65);
+}
+.role-choice-mark::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1px solid rgba(176, 202, 255, 0.22);
+  pointer-events: none;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+.role-choice-mark::after {
+  content: "";
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #ffffff 0%, #bfe0ff 24%, #5b88e8 54%, #1b2c66 100%);
+  box-shadow: 0 0 0 2px rgba(3, 5, 12, 0.85), 0 0 10px rgba(126, 164, 255, 0.95);
+  pointer-events: none;
+}
+.role-choice-mark svg { filter: drop-shadow(0 0 6px rgba(150, 180, 255, 0.6)); }
+.role-choice-st .role-choice-mark {
+  border-color: rgba(244, 170, 140, 0.55);
+  color: #ffe0b4;
+  background:
+    radial-gradient(circle at 50% 26%, rgba(255, 190, 160, 0.28), transparent 52%),
+    radial-gradient(circle at 50% 42%, #3a1824 0%, #190b16 58%, #07040a 100%);
+  box-shadow:
+    inset 0 0 0 4px rgba(6, 3, 8, 0.7),
+    inset 0 0 22px rgba(214, 50, 76, 0.4),
+    0 0 0 1px rgba(0, 0, 0, 0.65),
+    0 10px 24px -8px rgba(0, 0, 0, 0.9),
+    0 0 30px -6px rgba(224, 62, 88, 0.68);
+}
+.role-choice-st .role-choice-mark::before { border-color: rgba(255, 190, 150, 0.26); }
+.role-choice-st .role-choice-mark::after {
+  background: radial-gradient(circle at 34% 30%, #fff2e2 0%, #ffb08a 24%, #e23a52 56%, #6a0d1e 100%);
+  box-shadow: 0 0 0 2px rgba(8, 3, 8, 0.85), 0 0 11px rgba(236, 64, 86, 0.95);
+}
+.role-choice-st .role-choice-mark svg { filter: drop-shadow(0 0 6px rgba(255, 150, 110, 0.62)); }
+
+.role-choice-kicker { color: #a9c5f7; opacity: 1; text-shadow: 0 0 16px rgba(110, 144, 255, 0.45); }
+.role-choice-st .role-choice-kicker { color: #f2c48f; opacity: 1; text-shadow: 0 0 16px rgba(226, 70, 92, 0.45); }
+.role-choice-title {
+  color: #f5f7ff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.78), 0 0 26px rgba(108, 142, 255, 0.42);
+}
+.role-choice-st .role-choice-title {
+  color: #fff1e6;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.82), 0 0 28px rgba(226, 66, 90, 0.45);
+}
+.role-choice-sub { color: #c3cde8; }
+.role-choice-st .role-choice-sub { color: #e5cfc6; }
+
+.role-choice-watermark {
+  color: #bcd0fb;
+  opacity: 0.15;
+  filter: drop-shadow(0 0 20px rgba(110, 146, 255, 0.45));
+}
+.role-choice-st .role-choice-watermark {
+  color: #ffb58c;
+  opacity: 0.14;
+  filter: drop-shadow(0 0 22px rgba(224, 66, 90, 0.5));
+}
+
+@media (hover: hover) {
+  .role-choice-player:hover {
+    border-color: rgba(186, 210, 255, 0.72);
+    background:
+      radial-gradient(62% 54% at 50% -6%, rgba(200, 222, 255, 0.4), transparent 62%),
+      radial-gradient(58% 48% at 50% 108%, rgba(74, 112, 236, 0.36), transparent 68%),
+      linear-gradient(165deg, #111b35 0%, #0b1126 42%, #050811 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(232, 240, 255, 0.28),
+      inset 0 0 0 1px rgba(2, 4, 10, 0.55),
+      inset 0 0 60px -10px rgba(96, 136, 255, 0.28),
+      inset 0 -30px 54px -32px rgba(210, 46, 72, 0.4),
+      0 34px 64px -30px rgba(0, 0, 0, 0.98),
+      0 0 56px -14px rgba(108, 146, 255, 0.68);
+  }
+  .role-choice-st:hover {
+    border-color: rgba(255, 176, 148, 0.72);
+    background:
+      radial-gradient(62% 54% at 50% -6%, rgba(255, 206, 158, 0.3), transparent 62%),
+      radial-gradient(62% 52% at 50% 108%, rgba(232, 44, 68, 0.48), transparent 68%),
+      linear-gradient(165deg, #26111f 0%, #170b18 42%, #08040c 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 230, 208, 0.26),
+      inset 0 0 0 1px rgba(4, 2, 6, 0.55),
+      inset 0 0 64px -10px rgba(220, 48, 74, 0.32),
+      inset 0 -30px 56px -30px rgba(232, 48, 74, 0.42),
+      0 34px 64px -30px rgba(0, 0, 0, 0.98),
+      0 0 58px -14px rgba(228, 62, 86, 0.7);
+  }
+  .role-choice-player:hover::after { opacity: 0.88; }
+  .role-choice-st:hover::after { opacity: 0.82; }
+  .role-choice:hover .role-choice-mark::before {
+    border-color: rgba(198, 218, 255, 0.55);
+    box-shadow: 0 0 18px -6px rgba(120, 154, 255, 0.75);
+  }
+  .role-choice-st:hover .role-choice-mark::before {
+    border-color: rgba(255, 200, 170, 0.55);
+    box-shadow: 0 0 18px -6px rgba(236, 80, 100, 0.8);
+  }
+  .role-choice:hover .role-choice-watermark { opacity: 0.24; }
+  .role-choice-st:hover .role-choice-watermark { opacity: 0.22; }
+}
+.role-choice:active { filter: brightness(0.96); }
+
+
+/* ==========================================================================
+   08a · FORMS — the storyteller's / player's charter on obsidian
+   A seated rose-bloom, a corner lancet window, a silver→gold→blood hairline
+   on the crown, and a recessed crimson pool at the lower right.
+   ========================================================================== */
+.role-form {
+  border-color: rgba(162, 188, 250, 0.24);
+  border-top-color: rgba(206, 222, 255, 0.38);
+  border-radius: 26px 26px 22px 22px;
+  background:
+    radial-gradient(110% 70% at 50% -8%, rgba(108, 140, 236, 0.28), transparent 58%),
+    radial-gradient(110% 80% at 100% 108%, rgba(182, 30, 58, 0.24), transparent 62%),
+    linear-gradient(180deg, #0d1226 0%, #090d1c 55%, #05070f 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(214, 228, 255, 0.14),
+    inset 0 0 0 1px rgba(2, 4, 10, 0.5),
+    inset 0 0 70px -30px rgba(96, 128, 232, 0.4),
+    0 30px 74px -30px rgba(0, 0, 0, 0.96),
+    0 0 60px -32px rgba(108, 142, 255, 0.5);
+}
+.role-form::before {
+  content: "";
+  position: absolute;
+  right: 14px;
+  top: 10px;
+  width: 108px;
+  height: 64px;
+  z-index: 0;
+  background: var(--ecl-arch-moon) center top / 100% auto no-repeat;
+  opacity: 0.42;
+  pointer-events: none;
+}
+.role-form::after {
+  background: linear-gradient(90deg, transparent 4%, rgba(168, 196, 255, 0.72) 30%, rgba(240, 208, 160, 0.85) 50%, rgba(230, 68, 94, 0.82) 70%, transparent 96%);
+  height: 1px;
+  opacity: 0.9;
+}
+.form-rose {
+  color: #a9c4ff;
+  opacity: 0.13;
+  filter: drop-shadow(0 0 26px rgba(222, 60, 88, 0.45));
+}
+.card-kicker {
+  color: #e7c894;
+  text-shadow: 0 0 16px rgba(220, 62, 86, 0.4);
+}
+.role-form h2, .connect-card h2 {
+  color: #f3f4fc;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.62), 0 0 30px rgba(108, 142, 255, 0.28);
+}
+.role-form > .muted, .connect-card > .muted { color: #aab4d2; }
+
+
+/* ==========================================================================
+   08b · PANELS · LOBBY · CHAT
+   Shared obsidian glass: blue light leaking from the top-right corner, a
+   venous red pool at the bottom-left, cold crown hairline, inner vignette.
+   ========================================================================== */
+.panel {
+  border-color: var(--ecl-line);
+  border-top-color: rgba(196, 214, 255, 0.24);
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(96, 126, 226, 0.14), transparent 56%),
+    radial-gradient(90% 70% at 0% 108%, rgba(170, 28, 54, 0.16), transparent 60%),
+    linear-gradient(180deg, rgba(17, 21, 42, 0.92) 0%, rgba(10, 13, 28, 0.94) 52%, rgba(6, 8, 19, 0.96) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(214, 228, 255, 0.09),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.4),
+    inset 0 0 70px -34px rgba(96, 128, 232, 0.36),
+    var(--shadow-soft);
+}
+.panel::after {
+  background: linear-gradient(90deg, transparent 2%, rgba(166, 194, 255, 0.6) 26%, rgba(239, 208, 170, 0.72) 50%, rgba(230, 70, 94, 0.55) 72%, transparent 98%);
+  opacity: 0.8;
+}
+.panel-title h3 { color: #f1f3fc; }
+.panel-title h3::before {
+  color: #cfdbfa;
+  text-shadow: 0 0 10px rgba(118, 150, 255, 0.7);
+  opacity: 0.95;
+}
+.tiny { color: var(--muted-2); }
+.fineprint { color: var(--muted-2); }
+
+/* ---- Lobby header: a blood-eclipse sigil behind the room code ---- */
+.lobby-head {
+  border-color: rgba(160, 186, 248, 0.22);
+  border-top-color: rgba(204, 222, 255, 0.34);
+  background:
+    radial-gradient(88% 150% at 0% 0%, rgba(196, 36, 62, 0.3), transparent 56%),
+    radial-gradient(52% 120% at 100% 0%, rgba(88, 122, 230, 0.2), transparent 62%),
+    linear-gradient(180deg, #0d1226 0%, #080b18 60%, #050710 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(214, 228, 255, 0.1),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 26px 60px -30px rgba(0, 0, 0, 0.95),
+    0 0 60px -34px rgba(206, 50, 76, 0.5);
+}
+.lobby-head::after {
+  content: "";
+  position: absolute;
+  right: -72px;
+  top: -96px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(3, 5, 12, 0.92) 0 52%, rgba(255, 150, 138, 0.55) 54.5%, rgba(214, 54, 84, 0.3) 59%, rgba(140, 30, 76, 0.1) 68%, transparent 76%);
+  box-shadow: 0 0 90px 12px rgba(214, 54, 84, 0.18), inset 0 0 30px rgba(255, 150, 130, 0.25);
+  opacity: 0.8;
+}
+.lobby-crest {
+  color: #c6d6fa;
+  opacity: 0.1;
+  filter: drop-shadow(0 0 24px rgba(214, 56, 84, 0.5));
+}
+.lobby-head .eyebrow { color: #a9c2f5; text-shadow: 0 0 18px rgba(108, 142, 255, 0.35); }
+.lobby-code {
+  background: linear-gradient(180deg, #ffffff 0%, #eef2ff 30%, #dad4e8 56%, #e9bbb2 78%, #d67a84 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 5px 16px rgba(0, 0, 0, 0.68)) drop-shadow(0 0 30px rgba(214, 56, 84, 0.3)) drop-shadow(0 0 44px rgba(100, 134, 240, 0.25));
+}
+.lobby-head .muted { color: #c6d0e9; }
+
+/* ---- Player roster rows ---- */
+.player-row {
+  border-color: rgba(152, 178, 242, 0.13);
+  background: linear-gradient(90deg, rgba(132, 160, 236, 0.085) 0%, rgba(110, 132, 200, 0.025) 55%, transparent 100%);
+  box-shadow: inset 2px 0 0 rgba(160, 188, 255, 0.16);
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.player-row:hover {
+  border-color: rgba(176, 202, 255, 0.36);
+  background: linear-gradient(90deg, rgba(132, 164, 246, 0.14) 0%, rgba(110, 132, 200, 0.04) 55%, transparent 100%);
+  box-shadow: inset 2px 0 0 rgba(232, 74, 96, 0.75), 0 0 24px -14px rgba(112, 146, 255, 0.6);
+}
+.player-seat {
+  border-color: rgba(176, 200, 255, 0.42);
+  background: radial-gradient(circle at 50% 30%, #1d2848, #070a16 75%);
+  color: #dbe6ff;
+  box-shadow: inset 0 0 0 2px rgba(3, 5, 12, 0.62), 0 0 14px -8px rgba(112, 146, 255, 0.6);
+}
+.player-tag { border-color: rgba(158, 184, 248, 0.22); color: #a9b5d3; }
+.player-tag.is-ready { color: #a8e6cd; border-color: rgba(110, 211, 176, 0.42); background: rgba(80, 190, 156, 0.12); }
+.player-tag.is-st { color: #f0d4a0; border-color: rgba(224, 190, 140, 0.44); background: rgba(200, 160, 100, 0.13); }
+.player-tag.is-offline { color: #ffc0bc; border-color: rgba(236, 90, 110, 0.42); background: rgba(176, 32, 58, 0.16); }
+.lobby-hint, #lobbyHint { border-top-color: rgba(152, 178, 242, 0.12); }
+
+/* ---- Chat transcript: slate-tinted bubbles, moon-silver speaker names ---- */
+.chat-msg { background: rgba(128, 154, 232, 0.06); border-color: rgba(152, 178, 242, 0.08); }
+.chat-msg .chat-name { color: #b9cdf8; }
+.chat-msg.is-st .chat-name { color: #ffd3a2; }
+.chat-msg .chat-text { color: #d3d9ec; }
+.chat-msg.is-system { background: transparent; border-color: transparent; }
+.chat-msg.is-system .chat-text, .chat-msg.is-system .chat-text * { color: #93a0c2; }
+.chat-form { border-top-color: rgba(152, 178, 242, 0.12); }
+
+
+/* ==========================================================================
+   09 · GAME BOARD · ROUND TABLE · TOKENS
+   The board is repainted as a moonlit apse: cold blue light pooling at its
+   heart, a venous red bleed at the base, silver crown hairline. The town
+   ring becomes a lunar dial (blue-silver spokes, a wide crimson ellipse at
+   the rim) while the centre becomes a blood-moon eye.
+   Layout invariants: .town-board / .town-center / .player-token keep every
+   dimension and position property from online.css & theme.css — only
+   colour, gradient, shadow and border tones are redefined here.
+   ========================================================================== */
+.online-board-card {
+  border-color: rgba(162, 188, 248, 0.24);
+  border-top-color: rgba(206, 224, 255, 0.4);
+  background:
+    radial-gradient(62% 46% at 50% 42%, rgba(74, 100, 190, 0.3) 0%, rgba(26, 34, 70, 0.26) 44%, transparent 72%),
+    radial-gradient(70% 50% at 50% 104%, rgba(170, 28, 56, 0.28), transparent 68%),
+    linear-gradient(180deg, #0b1024 0%, #070a1c 50%, #03040d 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(216, 230, 255, 0.12),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.5),
+    inset 0 0 110px -40px rgba(88, 120, 226, 0.5),
+    0 34px 80px -34px rgba(0, 0, 0, 0.97),
+    0 0 70px -36px rgba(208, 48, 78, 0.5);
+}
+.online-board-card::after {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 3%, rgba(160, 190, 255, 0.7) 28%, rgba(240, 212, 170, 0.8) 50%, rgba(232, 70, 96, 0.8) 70%, transparent 97%);
+  opacity: 0.9;
+}
+.board-rose {
+  color: #cfdbfb;
+  opacity: 0.075;
+  filter: drop-shadow(0 0 40px rgba(110, 148, 255, 0.5));
+}
+.board-kicker { color: #a9c2f5; text-shadow: 0 0 16px rgba(108, 142, 255, 0.4); }
+.board-head h2 {
+  color: #f3f5fd;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65), 0 0 30px rgba(206, 48, 76, 0.28);
+}
+.board-meta > * {
+  border-color: rgba(164, 190, 250, 0.26);
+  background: linear-gradient(180deg, rgba(20, 28, 56, 0.72), rgba(7, 10, 22, 0.6));
+  color: #d3dffa;
+  box-shadow: inset 0 1px 0 rgba(206, 222, 255, 0.1);
+}
+.board-meta > :first-child::before { background: #ff5a6e; box-shadow: 0 0 9px 1px rgba(255, 84, 104, 0.85); }
+
+/* ---- The lunar dial: obsidian inlay, silver spokes, blood tide ---- */
+.town-board::before {
+  border-color: rgba(176, 200, 255, 0.3);
+  background:
+    radial-gradient(circle at 50% 42%, rgba(186, 212, 255, 0.08) 0%, transparent 46%),
+    repeating-conic-gradient(from 0deg, rgba(176, 202, 255, 0.1) 0deg 0.28deg, transparent 0.28deg 4deg),
+    radial-gradient(circle, transparent 0 38.5%, rgba(176, 202, 255, 0.16) 38.6% 38.9%, transparent 39% 46.5%, rgba(214, 54, 84, 0.42) 47% 52%, rgba(62, 12, 30, 0.55) 52.3% 55%, transparent 55.4%),
+    radial-gradient(circle at 50% 46%, #141c3a 0%, #0c1230 44%, #070a1c 74%, #03040c 100%);
+  box-shadow:
+    0 0 0 7px #04060f,
+    0 0 0 8px rgba(176, 202, 255, 0.28),
+    0 0 0 22px rgba(150, 178, 255, 0.04),
+    0 0 0 23px rgba(214, 54, 84, 0.22),
+    0 0 60px -8px rgba(88, 118, 226, 0.18),
+    0 0 120px -30px rgba(216, 52, 82, 0.3),
+    0 34px 80px -24px rgba(0, 0, 0, 0.96),
+    inset 0 0 120px rgba(0, 0, 0, 0.78);
+}
+.town-aura {
+  background: radial-gradient(circle, rgba(120, 156, 255, 0.26) 0%, rgba(214, 62, 92, 0.16) 46%, transparent 70%);
+  opacity: 0.9;
+  filter: blur(26px);
+}
+.town-ring {
+  border-color: rgba(186, 208, 255, 0.36);
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.55), 0 0 46px rgba(112, 146, 255, 0.12), inset 0 0 2px rgba(200, 220, 255, 0.2);
+}
+.town-ring::before { border-color: rgba(186, 208, 255, 0.26); }
+.town-ring::after { border-color: rgba(224, 70, 96, 0.34); }
+
+/* ---- The blood-moon eye at the centre of the dial ---- */
+.town-center {
+  border-color: rgba(196, 216, 255, 0.55);
+  background:
+    radial-gradient(circle at 50% 26%, rgba(196, 218, 255, 0.2), transparent 54%),
+    radial-gradient(circle at 50% 112%, rgba(196, 34, 62, 0.34), transparent 64%),
+    radial-gradient(circle at 50% 42%, #1a2450 0%, #0d1230 54%, #04060f 100%);
+  box-shadow:
+    0 0 0 7px #04060f,
+    0 0 0 8px rgba(186, 208, 255, 0.5),
+    0 0 0 17px rgba(160, 186, 255, 0.06),
+    0 0 0 18px rgba(214, 54, 84, 0.34),
+    0 0 70px rgba(108, 142, 255, 0.34),
+    0 0 120px -20px rgba(216, 52, 82, 0.4),
+    0 24px 44px -12px rgba(0, 0, 0, 0.9),
+    inset 0 0 38px rgba(0, 0, 0, 0.78);
+}
+.town-center::before { border-color: rgba(190, 212, 255, 0.28); }
+.town-center::after { background: radial-gradient(circle at 50% 0%, rgba(206, 222, 255, 0.16), transparent 46%); }
+.center-label { color: #b9cdf5; text-shadow: 0 0 12px rgba(108, 142, 255, 0.4); }
+.center-title {
+  color: #f2f5ff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7), 0 0 24px rgba(108, 142, 255, 0.35);
+}
+.center-icon {
+  color: #dbe6ff;
+  text-shadow: 0 0 18px rgba(120, 152, 255, 0.75);
+  filter: drop-shadow(0 0 10px rgba(108, 142, 255, 0.55));
+}
+.center-sub { color: #aab6d4; }
+.center-action .muted { color: #93a0c2; }
+
+/* ---- Phase: NIGHT — pure moon-silver, no warm tones at all ---- */
+#gameScreen[data-phase="night"] .town-board::before {
+  border-color: rgba(150, 184, 255, 0.36);
+  background:
+    radial-gradient(circle at 50% 42%, rgba(176, 208, 255, 0.12) 0%, transparent 48%),
+    repeating-conic-gradient(from 0deg, rgba(160, 194, 255, 0.12) 0deg 0.28deg, transparent 0.28deg 4deg),
+    radial-gradient(circle, transparent 0 38.5%, rgba(160, 194, 255, 0.2) 38.6% 38.9%, transparent 39% 46.5%, rgba(96, 140, 255, 0.36) 47% 52%, rgba(20, 30, 72, 0.6) 52.3% 55%, transparent 55.4%),
+    radial-gradient(circle at 50% 46%, #0f1838 0%, #091026 46%, #050817 76%, #02030a 100%);
+  box-shadow:
+    0 0 0 7px #02030c,
+    0 0 0 8px rgba(160, 192, 255, 0.34),
+    0 0 0 22px rgba(120, 160, 255, 0.05),
+    0 0 0 23px rgba(96, 140, 255, 0.24),
+    0 0 70px -6px rgba(96, 140, 255, 0.22),
+    0 34px 80px -24px rgba(0, 0, 0, 0.96),
+    inset 0 0 120px rgba(0, 0, 0, 0.76);
+}
+#gameScreen[data-phase="night"] .town-ring {
+  border-color: rgba(170, 202, 255, 0.4);
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.55), 0 0 50px rgba(96, 140, 255, 0.18);
+}
+#gameScreen[data-phase="night"] .town-ring::before { border-color: rgba(176, 206, 255, 0.28); }
+#gameScreen[data-phase="night"] .town-center {
+  border-color: rgba(190, 216, 255, 0.62);
+  background:
+    radial-gradient(circle at 50% 26%, rgba(204, 224, 255, 0.22), transparent 54%),
+    radial-gradient(circle at 50% 112%, rgba(96, 140, 255, 0.3), transparent 64%),
+    radial-gradient(circle at 50% 42%, #1b2854 0%, #0c1434 54%, #03050f 100%);
+  box-shadow:
+    0 0 0 7px #03050f,
+    0 0 0 8px rgba(190, 216, 255, 0.55),
+    0 0 0 17px rgba(150, 184, 255, 0.07),
+    0 0 0 18px rgba(96, 140, 255, 0.34),
+    0 0 70px rgba(110, 156, 255, 0.42),
+    0 0 130px -18px rgba(110, 156, 255, 0.42),
+    0 24px 44px -12px rgba(0, 0, 0, 0.9),
+    inset 0 0 38px rgba(0, 0, 0, 0.78);
+}
+#gameScreen[data-phase="night"] .town-center::before { border-color: rgba(190, 214, 255, 0.3); }
+#gameScreen[data-phase="night"] .town-center::after { background: radial-gradient(circle at 50% 0%, rgba(196, 220, 255, 0.18), transparent 46%); }
+#gameScreen[data-phase="night"] .center-label { color: #b9cdf5; }
+#gameScreen[data-phase="night"] .center-title { color: #eef3ff; }
+#gameScreen[data-phase="night"] .center-icon { color: #d3e0ff; text-shadow: 0 0 20px rgba(110, 156, 255, 0.9); }
+#gameScreen[data-phase="night"] .center-sub { color: #a9bae0; }
+
+/* ---- Phase: ENDED — the eclipse goes total, everything bleeds red ---- */
+#gameScreen[data-phase="ended"] .town-board::before {
+  border-color: rgba(240, 128, 138, 0.4);
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 150, 140, 0.1) 0%, transparent 48%),
+    repeating-conic-gradient(from 0deg, rgba(236, 120, 132, 0.1) 0deg 0.28deg, transparent 0.28deg 4deg),
+    radial-gradient(circle, transparent 0 38.5%, rgba(236, 110, 122, 0.18) 38.6% 38.9%, transparent 39% 46.5%, rgba(232, 52, 76, 0.46) 47% 52%, rgba(84, 12, 26, 0.62) 52.3% 55%, transparent 55.4%),
+    radial-gradient(circle at 50% 46%, #1e1028 0%, #140a18 46%, #0a040c 76%, #040206 100%);
+  box-shadow:
+    0 0 0 7px #060308,
+    0 0 0 8px rgba(236, 110, 122, 0.34),
+    0 0 0 22px rgba(214, 54, 84, 0.06),
+    0 0 0 23px rgba(226, 60, 86, 0.3),
+    0 0 80px -6px rgba(206, 44, 70, 0.3),
+    0 34px 80px -24px rgba(0, 0, 0, 0.96),
+    inset 0 0 120px rgba(0, 0, 0, 0.8);
+}
+#gameScreen[data-phase="ended"] .town-ring {
+  border-color: rgba(236, 120, 132, 0.42);
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.55), 0 0 50px rgba(214, 54, 84, 0.22);
+}
+#gameScreen[data-phase="ended"] .town-center {
+  border-color: rgba(248, 170, 158, 0.6);
+  background:
+    radial-gradient(circle at 50% 26%, rgba(255, 196, 176, 0.2), transparent 54%),
+    radial-gradient(circle at 50% 112%, rgba(214, 40, 66, 0.38), transparent 64%),
+    radial-gradient(circle at 50% 42%, #2e1426 0%, #170a16 54%, #05030a 100%);
+  box-shadow:
+    0 0 0 7px #060308,
+    0 0 0 8px rgba(244, 150, 140, 0.55),
+    0 0 0 17px rgba(236, 110, 122, 0.07),
+    0 0 0 18px rgba(232, 60, 86, 0.38),
+    0 0 70px rgba(214, 54, 84, 0.44),
+    0 0 130px -18px rgba(226, 60, 86, 0.5),
+    0 24px 44px -12px rgba(0, 0, 0, 0.9),
+    inset 0 0 38px rgba(0, 0, 0, 0.8);
+}
+#gameScreen[data-phase="ended"] .center-label { color: #ffb7a8; }
+#gameScreen[data-phase="ended"] .center-title { color: #fff0e8; }
+#gameScreen[data-phase="ended"] .center-icon { color: #ffc4b0; text-shadow: 0 0 20px rgba(236, 84, 100, 0.8); }
+#gameScreen[data-phase="ended"] .center-sub { color: #dba9a6; }
+
+/* ---- Player tokens: the role colour still drives the rim; the halo,
+   the secondary ring and the name stay moon-silver so text never relies
+   on a possibly dark role colour. ---- */
+.token-avatar {
+  border-color: var(--role-color, rgba(186, 208, 255, 0.4));
+  background:
+    radial-gradient(circle at 32% 24%, rgba(226, 236, 255, 0.2), transparent 46%),
+    radial-gradient(circle at 50% 112%, rgba(120, 150, 255, 0.2), transparent 68%),
+    #0a0e1e;
+  box-shadow:
+    0 0 0 3px rgba(3, 5, 12, 0.92),
+    0 0 0 4px rgba(178, 204, 255, 0.3),
+    0 10px 24px rgba(0, 0, 0, 0.7),
+    0 0 26px -8px rgba(120, 150, 255, 0.5),
+    inset 0 0 20px rgba(0, 0, 0, 0.6);
+  background:
+    radial-gradient(circle at 32% 24%, rgba(226, 236, 255, 0.2), transparent 46%),
+    radial-gradient(circle at 50% 112%, color-mix(in srgb, var(--role-color, #8f86b0) 24%, transparent), transparent 68%),
+    #0a0e1e;
+  box-shadow:
+    0 0 0 3px rgba(3, 5, 12, 0.92),
+    0 0 0 4px rgba(178, 204, 255, 0.3),
+    0 10px 24px rgba(0, 0, 0, 0.7),
+    0 0 26px -8px color-mix(in srgb, var(--role-color, #7f9be6) 62%, transparent),
+    inset 0 0 20px rgba(0, 0, 0, 0.6);
+}
+.token-avatar::before { border-color: rgba(186, 208, 255, 0.22); }
+.role-glyph { color: var(--role-color, #e2ebff); }
+.token-name {
+  color: #edf0fa;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92), 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+.token-role { color: #a7b2cf; }
+.has-role-glyph .token-role { color: var(--role-color, #b9cdf5); }
+.has-role-glyph .token-role { color: color-mix(in srgb, var(--role-color, #b9cdf5) 72%, #ffffff); }
+.seat-number { color: #f1e3c6; }
+.token-seat-badge {
+  border-color: rgba(196, 210, 240, 0.6);
+  background: #05070f;
+  color: #e6ecfb;
+  box-shadow: 0 0 10px -2px rgba(110, 142, 255, 0.5);
+}
+.token-chip {
+  border-color: rgba(164, 190, 250, 0.26);
+  background: rgba(4, 7, 16, 0.82);
+  color: #ccd5ea;
+}
+.token-chip.is-gold { color: #f5deb4; border-color: rgba(224, 190, 140, 0.5); background: rgba(150, 116, 68, 0.22); }
+.token-chip.is-danger { color: #ffc4bf; border-color: rgba(240, 96, 116, 0.5); background: rgba(140, 26, 48, 0.45); }
+
+.player-token.is-me .token-avatar {
+  border-color: var(--role-color, #e2ebff);
+  box-shadow:
+    0 0 0 3px rgba(3, 5, 12, 0.94),
+    0 0 0 5px rgba(198, 218, 255, 0.72),
+    0 0 32px rgba(108, 146, 255, 0.5),
+    0 0 54px -10px rgba(222, 60, 86, 0.5),
+    0 10px 24px rgba(0, 0, 0, 0.55),
+    inset 0 0 20px rgba(0, 0, 0, 0.5);
+}
+.player-token.is-me .token-name { color: #eef4ff; }
+.player-token.is-dead .token-avatar { filter: saturate(0.55) brightness(0.86); }
+.player-token.is-dead .token-name { color: #98a3c0; }
+
+.action-bar { border-top-color: rgba(152, 178, 242, 0.14); }
+
+
+
+/* ==========================================================================
+   10 · SIDEBAR CONSOLES — role badge, ability, storyteller console
+   ========================================================================== */
+.role-badge {
+  border-color: rgba(170, 196, 255, 0.26);
+  background:
+    radial-gradient(110% 130% at 0% 0%, rgba(200, 38, 64, 0.26), transparent 56%),
+    radial-gradient(90% 100% at 100% 100%, rgba(82, 112, 220, 0.22), transparent 60%),
+    linear-gradient(135deg, rgba(18, 24, 48, 0.9), rgba(6, 8, 18, 0.78));
+  box-shadow: inset 0 1px 0 rgba(210, 226, 255, 0.09), 0 18px 40px -28px rgba(0, 0, 0, 0.9);
+}
+.role-badge .rb-icon {
+  border-color: var(--role-color, #b9cdf5);
+  background: radial-gradient(circle at 50% 28%, #1e2a52, #060915 74%);
+  color: var(--role-color, #e2ebff);
+  box-shadow: inset 0 0 0 3px rgba(2, 4, 10, 0.6), 0 0 24px -6px rgba(108, 142, 255, 0.6);
+  box-shadow: inset 0 0 0 3px rgba(2, 4, 10, 0.6), 0 0 24px -6px color-mix(in srgb, var(--role-color, #7f9be6) 72%, transparent);
+}
+.role-badge .rb-name { color: #f2f4fc; }
+.role-badge .rb-type { color: #9aa6c6; }
+.self-ability { color: #cbd3e8; }
+.action-title { color: #f2f4fc !important; }
+.action-copy { color: #a9b3d0 !important; }
+
+.st-console {
+  border-color: rgba(160, 186, 248, 0.2);
+  background: linear-gradient(180deg, rgba(10, 14, 30, 0.72), rgba(4, 6, 15, 0.6));
+  box-shadow: inset 0 1px 0 rgba(200, 220, 255, 0.07);
+}
+.st-console .st-line { border-bottom-color: rgba(152, 178, 242, 0.1); }
+.st-console .k { color: #98a4c4; }
+.st-console .v { color: #e4e8f5; }
+
+
+/* ==========================================================================
+   11 · MODALS · RULES · ROLE CARD
+   Dialogs are obsidian reliquaries: a silver→ember→blood hairline on the
+   crown, blue light falling from above, red heat rising from below and a
+   cold outer ring. The role card deliberately stays on parchment for
+   legibility and contrast — it is framed instead by stacked obsidian,
+   ember-gold and crimson rings, like a relic sealed in black metal.
+   ========================================================================== */
+.modal-overlay {
+  background:
+    radial-gradient(circle at 50% 32%, rgba(64, 20, 44, 0.62), rgba(2, 3, 9, 0.9) 72%);
+}
+.modal {
+  border-color: rgba(172, 198, 252, 0.34);
+  background:
+    radial-gradient(110% 70% at 50% 0%, rgba(108, 140, 236, 0.26), transparent 56%),
+    radial-gradient(90% 60% at 50% 108%, rgba(176, 28, 56, 0.22), transparent 62%),
+    linear-gradient(180deg, #0e1328 0%, #080b1a 46%, #04060f 100%);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.65),
+    0 0 0 2px rgba(186, 208, 255, 0.06),
+    0 48px 120px -24px rgba(0, 0, 0, 0.96),
+    0 0 80px -30px rgba(208, 50, 80, 0.55),
+    inset 0 1px 0 rgba(222, 232, 255, 0.13);
+}
+.modal::before {
+  background: linear-gradient(90deg, transparent 2%, rgba(166, 194, 255, 0.7) 28%, rgba(240, 212, 170, 0.85) 50%, rgba(232, 70, 96, 0.82) 70%, transparent 98%);
+}
+.modal-head {
+  border-bottom-color: rgba(152, 178, 242, 0.16);
+  background: linear-gradient(180deg, rgba(108, 140, 236, 0.12), transparent);
+}
+.modal-title { color: #f3f5fd; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6); }
+.modal-sub, .modal-subtitle, .modal-head .muted { color: #a9b5d2; line-height: 1.65; letter-spacing: 0.03em; }
+.modal-close {
+  border-color: rgba(176, 202, 255, 0.3);
+  background: rgba(108, 140, 236, 0.1);
+  color: #dbe6ff;
+}
+.modal-close:hover {
+  background: linear-gradient(180deg, #c0283f 0%, #7a1226 100%);
+  border-color: rgba(255, 180, 160, 0.6);
+  color: #fff4ec;
+  box-shadow: 0 0 24px -6px rgba(226, 68, 92, 0.8);
+}
+.modal-foot { border-top-color: rgba(152, 178, 242, 0.14); background: rgba(0, 0, 0, 0.24); }
+
+/* ---- Rules ---- */
+.rules-block {
+  border-color: rgba(152, 178, 242, 0.14);
+  background: linear-gradient(180deg, rgba(10, 14, 30, 0.66), rgba(5, 7, 16, 0.6));
+}
+.rules-block h3, .modal-body > h3 { color: #ecd6ab; }
+
+/* ---- Role index chips ---- */
+.role-chip {
+  border-color: rgba(152, 178, 242, 0.14);
+  background: linear-gradient(160deg, rgba(128, 156, 238, 0.08), rgba(66, 80, 140, 0.025));
+}
+.role-chip:hover {
+  border-color: rgba(186, 210, 255, 0.55);
+  background: linear-gradient(160deg, rgba(128, 156, 238, 0.18), rgba(128, 90, 130, 0.08));
+  box-shadow: 0 10px 24px -16px rgba(0, 0, 0, 0.9), 0 0 22px -12px rgba(108, 142, 255, 0.7);
+}
+.chip-icon {
+  border-color: rgba(168, 194, 250, 0.28);
+  color: #dbe6ff;
+  background: radial-gradient(circle at 50% 28%, #1c2750, #070a18 75%);
+}
+.chip-name { color: #eef1fb; }
+.chip-type { color: #96a2c2; }
+
+/* ---- Role card: parchment kept, sealed in an obsidian reliquary ---- */
+.role-card {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 246, 226, 0.6),
+    inset 0 0 0 7px rgba(30, 18, 12, 0.055),
+    inset 0 0 70px rgba(84, 50, 20, 0.24),
+    0 0 0 1px rgba(168, 192, 250, 0.22),
+    0 0 0 5px rgba(5, 7, 16, 0.94),
+    0 0 0 6px rgba(200, 167, 115, 0.32),
+    0 30px 70px -22px rgba(0, 0, 0, 0.95),
+    0 0 70px -26px rgba(214, 54, 84, 0.6);
+}
+.role-card::before { border-color: rgba(74, 42, 20, 0.3); }
+.role-card::after { color: rgba(94, 28, 22, 0.1); }
+.role-card .role-card-icon {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 3px 8px rgba(70, 40, 10, 0.35), 0 0 0 3px rgba(255, 246, 226, 0.35);
+}
+
+
+/* ==========================================================================
+   12 · NIGHT STEPS · TARGETS · VOTES · RESULTS
+   Ritual icons are cold moonstone medallions; target / nominee cards are
+   slate glass that turns moonlit when chosen; the "yes" vote is molten
+   gold, "no" is venous crimson; the winner banner is half eclipse, half
+   sunrise, and flips fully red when evil wins.
+   ========================================================================== */
+.step-icon {
+  border-color: rgba(188, 212, 255, 0.55);
+  color: #e2ecff;
+  background: radial-gradient(circle at 50% 28%, #1e2b54, #060916 74%);
+  box-shadow:
+    inset 0 0 0 4px rgba(3, 5, 12, 0.65),
+    0 0 0 1px rgba(0, 0, 0, 0.55),
+    0 0 38px -8px rgba(108, 146, 255, 0.65),
+    0 0 60px -24px rgba(222, 60, 86, 0.6);
+}
+.step-icon::before, .step-icon::after { pointer-events: none; }
+.step-kicker, .result-kicker, .pass-kicker {
+  color: #a9c2f5;
+  text-shadow: 0 0 16px rgba(108, 142, 255, 0.4);
+}
+.step-title, .result-title { color: #f3f5fd; text-shadow: 0 2px 16px rgba(0, 0, 0, 0.65); }
+.step-desc, .result-text { color: #c6cfe6; }
+.result-number {
+  color: #f1dcb6;
+  text-shadow: 0 0 30px rgba(222, 64, 88, 0.55), 0 0 60px rgba(108, 142, 255, 0.35);
+}
+
+.player-pill {
+  border-color: rgba(160, 186, 248, 0.3);
+  background: linear-gradient(180deg, rgba(18, 25, 52, 0.72), rgba(5, 8, 18, 0.62));
+  color: #e9edf8;
+}
+
+.target-card, .nominee-card {
+  border-color: rgba(156, 182, 246, 0.18);
+  background: linear-gradient(170deg, rgba(24, 34, 68, 0.78), rgba(7, 10, 22, 0.9));
+}
+.target-card:hover, .nominee-card:hover {
+  border-color: rgba(186, 210, 255, 0.5);
+  background: linear-gradient(170deg, rgba(30, 44, 88, 0.85), rgba(8, 11, 24, 0.92));
+  box-shadow: 0 0 26px -12px rgba(108, 142, 255, 0.65);
+}
+.target-card.is-selected, .nominee-card.is-selected {
+  border-color: rgba(196, 216, 255, 0.8);
+  background: linear-gradient(170deg, rgba(74, 92, 150, 0.62), rgba(18, 16, 32, 0.9));
+  box-shadow:
+    0 0 0 2px rgba(186, 208, 255, 0.22),
+    0 0 28px -8px rgba(116, 150, 255, 0.65),
+    inset 0 0 26px -12px rgba(222, 60, 86, 0.5);
+}
+
+.vote-head .title, .online-vote-head .title { color: #f2f4fc; }
+.vote-note, .threshold { color: #a9b3d0; }
+.vote-btn {
+  border-color: rgba(160, 186, 248, 0.24);
+  background: linear-gradient(180deg, rgba(24, 34, 68, 0.72), rgba(7, 10, 22, 0.6));
+  color: #d6ddf0;
+}
+.vote-btn:hover {
+  border-color: rgba(186, 210, 255, 0.55);
+  background: linear-gradient(180deg, rgba(34, 48, 94, 0.82), rgba(10, 14, 30, 0.7));
+}
+.vote-btn.is-yes {
+  border-color: rgba(255, 226, 176, 0.8);
+  background:
+    radial-gradient(120% 100% at 50% 118%, rgba(255, 100, 96, 0.42) 0%, rgba(170, 40, 52, 0.18) 42%, transparent 66%),
+    linear-gradient(180deg, #ffe6b4 0%, #f0c484 40%, #cf9155 100%);
+  color: #1b0b07;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 236, 0.85),
+    0 8px 22px -12px rgba(212, 140, 72, 0.8),
+    0 0 26px -10px rgba(222, 66, 92, 0.6);
+  text-shadow: 0 1px 0 rgba(255, 236, 206, 0.4);
+}
+.vote-btn.is-no {
+  border-color: rgba(240, 120, 136, 0.55);
+  background: linear-gradient(180deg, #b82a40 0%, #8a1930 55%, #5a0e20 100%);
+  color: #ffe9e2;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 170, 170, 0.28),
+    0 8px 22px -12px rgba(180, 28, 52, 0.85),
+    0 0 26px -10px rgba(222, 66, 92, 0.6);
+}
+.vote-btn.is-abstain { background: rgba(132, 150, 210, 0.12); color: #ccd6ee; }
+
+.winner-banner {
+  border-color: rgba(190, 210, 255, 0.34);
+  background:
+    radial-gradient(90% 120% at 50% 0%, rgba(116, 150, 255, 0.26), transparent 60%),
+    radial-gradient(80% 80% at 50% 110%, rgba(214, 54, 84, 0.3), transparent 66%),
+    linear-gradient(180deg, #101632 0%, #060916 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(210, 226, 255, 0.12),
+    0 26px 60px -30px rgba(0, 0, 0, 0.96),
+    0 0 60px -28px rgba(108, 142, 255, 0.55);
+}
+.winner-banner.is-evil {
+  border-color: rgba(240, 110, 126, 0.46);
+  background:
+    radial-gradient(90% 120% at 50% 0%, rgba(222, 54, 84, 0.36), transparent 62%),
+    radial-gradient(80% 80% at 50% 110%, rgba(120, 14, 40, 0.5), transparent 66%),
+    linear-gradient(180deg, #1a0a18 0%, #08040e 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 190, 180, 0.16),
+    0 26px 60px -30px rgba(0, 0, 0, 0.96),
+    0 0 64px -24px rgba(226, 60, 86, 0.66);
+}
+.winner-title { color: #f4f5fd; text-shadow: 0 2px 20px rgba(0, 0, 0, 0.7), 0 0 34px rgba(108, 142, 255, 0.35); }
+.winner-banner.is-evil .winner-title { text-shadow: 0 2px 20px rgba(0, 0, 0, 0.72), 0 0 34px rgba(226, 60, 86, 0.5); }
+.winner-reason { color: #bcc5dd; }
+
+.team-box {
+  border-color: rgba(152, 178, 242, 0.16);
+  background: linear-gradient(180deg, rgba(9, 12, 28, 0.62), rgba(4, 6, 15, 0.55));
+}
+.team-box h4 { color: #ecd6ab; }
+.reveal-table th { color: #dcc79e; }
+
+.pass-title { color: #f3f5fd; }
+.pass-sub, .pass-note { color: #a9b3d0; }
+
+
+/* ==========================================================================
+   13 · GRIMOIRE — the storyteller's ledger
+   Cards glow with their role colour from the top-right corner and bleed a
+   faint crimson from the base; seat numbers are cold silver, role names
+   are lightened toward white via color-mix so even dark role colours stay
+   legible on the near-black card. Dead cards lose the glow and go slate.
+   ========================================================================== */
+.modal.is-grimoire {
+  border-color: rgba(168, 194, 252, 0.36);
+  background:
+    radial-gradient(900px 360px at 50% -16%, rgba(108, 140, 236, 0.24), transparent 64%),
+    radial-gradient(700px 300px at 50% 112%, rgba(176, 28, 56, 0.22), transparent 66%),
+    linear-gradient(180deg, #0c1126 0%, #070a1a 52%, #03050d 100%);
+}
+.modal.is-grimoire .modal-head {
+  background: linear-gradient(180deg, rgba(108, 140, 236, 0.14), transparent);
+  border-bottom-color: rgba(152, 178, 242, 0.18);
+}
+.grimoire-banner {
+  border-color: rgba(166, 192, 250, 0.26);
+  background:
+    radial-gradient(100% 140% at 0% 0%, rgba(206, 40, 66, 0.32), transparent 56%),
+    linear-gradient(180deg, rgba(22, 30, 62, 0.85), rgba(6, 9, 20, 0.8));
+  box-shadow: inset 0 1px 0 rgba(210, 226, 255, 0.1);
+}
+.grimoire-stat { border-left-color: rgba(166, 192, 250, 0.24); }
+.gs-key { color: #9aa6c6; }
+.gs-val { color: #f0dcb6; }
+.grimoire-legend-item { color: #96a2c2; }
+.grimoire-section-label { color: #e9d4ac; }
+.grimoire-section-label i { background: linear-gradient(90deg, rgba(168, 196, 255, 0.4), transparent); }
+
+.grimoire-card {
+  border-color: rgba(156, 182, 246, 0.16);
+  border-left-color: var(--role-color, #b9cdf5);
+  background:
+    radial-gradient(80% 70% at 0% 100%, rgba(190, 32, 58, 0.22), transparent 62%),
+    linear-gradient(165deg, #0f1630 0%, #080c1e 62%, #04060f 100%);
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--role-color, #7f9be6) 22%, transparent), transparent 58%),
+    radial-gradient(80% 70% at 0% 100%, rgba(190, 32, 58, 0.22), transparent 62%),
+    linear-gradient(165deg, #0f1630 0%, #080c1e 62%, #04060f 100%);
+  box-shadow: inset 0 1px 0 rgba(210, 224, 255, 0.09), 0 14px 28px -20px rgba(0, 0, 0, 0.95);
+}
+.grimoire-card::before { background: linear-gradient(180deg, rgba(168, 196, 255, 0.5), transparent); }
+.grimoire-card:hover { border-color: rgba(186, 210, 255, 0.42); border-left-color: var(--role-color, #b9cdf5); }
+.grimoire-card.is-dead {
+  border-color: rgba(126, 138, 170, 0.16);
+  border-left-color: var(--role-color, #59647e);
+  background: linear-gradient(165deg, #10131f 0%, #0b0d17 62%, #05060c 100%);
+  box-shadow: inset 0 1px 0 rgba(190, 200, 225, 0.05);
+}
+.grimoire-card.is-dead .gc-icon { filter: grayscale(0.75) brightness(0.9); }
+.grimoire-card.is-dead .gc-name { color: #9aa5c0; }
+
+.gc-seat { color: #a9c2f5; }
+.gc-name { color: #eef1fb; }
+.gc-role { color: var(--role-color, #e2ebff); }
+.gc-role { color: color-mix(in srgb, var(--role-color, #cfe0ff) 74%, #ffffff); }
+.gc-icon {
+  border-color: rgba(186, 208, 255, 0.5);
+  background: radial-gradient(circle at 50% 28%, #1a2550, #050813 74%);
+  color: var(--role-color, #e2ebff);
+  color: color-mix(in srgb, var(--role-color, #cfe0ff) 68%, #ffffff);
+  box-shadow: inset 0 0 0 3px rgba(2, 4, 10, 0.55), 0 0 24px -8px rgba(108, 142, 255, 0.55);
+  box-shadow: inset 0 0 0 3px rgba(2, 4, 10, 0.55), 0 0 24px -8px color-mix(in srgb, var(--role-color, #7f9be6) 70%, transparent);
+}
+.grimoire-card.is-dead .gc-icon { color: #b9c1d6; border-color: rgba(150, 160, 186, 0.4); }
+.gc-type {
+  border-color: rgba(160, 186, 248, 0.24);
+  background: rgba(4, 7, 16, 0.66);
+  color: #a9b3d0;
+}
+.grimoire-chip {
+  border-color: rgba(160, 186, 248, 0.18);
+  background: rgba(128, 150, 220, 0.08);
+  color: #c3cde6;
+}
+.gc-notes { border-top-color: rgba(152, 178, 242, 0.14); color: #98a4c4; }
+.grimoire-note::before { color: #a9c2f5; }
+
+
+/* ==========================================================================
+   14 · TOASTS · VOICE · SCHEDULE · SCROLLBARS · RESPONSIVE · REDUCED MOTION
+   ========================================================================== */
+.toast {
+  border-color: rgba(168, 194, 252, 0.4);
+  background: linear-gradient(180deg, #121a36 0%, #070b1a 100%);
+  color: #eef1fb;
+  box-shadow:
+    0 18px 44px -14px rgba(0, 0, 0, 0.94),
+    0 0 34px -16px rgba(108, 142, 255, 0.6),
+    inset 0 1px 0 rgba(210, 226, 255, 0.12);
+}
+.toast.is-error {
+  border-color: rgba(244, 112, 128, 0.6);
+  background: linear-gradient(180deg, #2a1020 0%, #12060f 100%);
+  color: #ffd8d2;
+  box-shadow: 0 18px 44px -14px rgba(0, 0, 0, 0.94), 0 0 34px -14px rgba(226, 60, 86, 0.65), inset 0 1px 0 rgba(255, 180, 176, 0.14);
+}
+.toast.is-gold { border-color: rgba(240, 212, 170, 0.6); color: #f6e2ba; }
+
+.voice-member, .schedule-card {
+  border-color: rgba(152, 178, 242, 0.16);
+  background: linear-gradient(180deg, rgba(10, 14, 30, 0.66), rgba(4, 6, 15, 0.55));
+}
+.voice-note, .schedule-meta, .schedule-empty { color: #96a2c2; }
+.schedule-card.is-mine {
+  border-color: rgba(240, 200, 150, 0.36);
+  background: linear-gradient(180deg, rgba(150, 112, 60, 0.18), rgba(10, 10, 22, 0.6));
+}
+.schedule-time { color: #f0dbb4; }
+.schedule-note { color: #c3cbe0; }
+
+.chat-list, .modal-body, .player-list, .online-sidebar { scrollbar-color: rgba(150, 176, 240, 0.36) transparent; }
+.chat-list::-webkit-scrollbar-thumb,
+.modal-body::-webkit-scrollbar-thumb,
+.player-list::-webkit-scrollbar-thumb,
+.online-sidebar::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(176, 202, 255, 0.5), rgba(122, 150, 230, 0.3));
+  border-radius: 99px;
+}
+
+/* ---- Small screens: keep the atmosphere, drop the heaviest paint ---- */
+@media (max-width: 720px) {
+  .role-choice { border-radius: 18px; }
+  .role-choice::after { left: 7px; right: 7px; top: 7px; opacity: 0.5; }
+  .role-choice-watermark, .role-choice-st .role-choice-watermark { opacity: 0.09; }
+  .role-choice-st::after { opacity: 0.46; }
+  .role-form::before { width: 82px; height: 48px; right: 10px; top: 8px; opacity: 0.36; }
+  .form-rose { opacity: 0.1; }
+  .lobby-head::after { width: 210px; height: 210px; right: -70px; top: -84px; opacity: 0.62; }
+  .board-rose { opacity: 0.06; filter: none; }
+  .cover-hero::after { opacity: 0.78; }
+  .town-aura { filter: blur(18px); }
+  .role-badge { box-shadow: none; }
+}
+
+/* ---- Reduced motion: the crest aurora and every new transition stop ---- */
+@media (prefers-reduced-motion: reduce) {
+  .brand-mark::before { animation: none !important; }
+  .role-choice,
+  .role-choice::before,
+  .role-choice::after,
+  .role-choice-watermark,
+  .role-choice-mark::before,
+  .player-row,
+  .role-chip,
+  .vote-btn,
+  .target-card,
+  .nominee-card,
+  .grimoire-card,
+  .modal-close,
+  .btn-primary,
+  .btn-ghost,
+  .btn-danger,
+  .btn-cover {
+    transition: none !important;
+  }
+  .role-choice:hover .role-choice-watermark,
+  .role-choice-watermark { transform: none !important; }
+  .role-choice:active { filter: none; }
+}
+
+/* ==========================================================================
+   END · ECLIPSE RITE · 血蚀夜祷
+   ========================================================================== */
+
+/* ==========================================================================
+   ECLIPSE RITE · art/abyss.css
+   Atmosphere layer for the Crimson Vigil web table (血染钟楼).
+   Load AFTER art/theme.css, art/motion.css and art/obsidian.css.
+   --------------------------------------------------------------------------
+   - Purely decorative: every layer is pointer-events:none, aria-hidden and
+     sits at z-index:0 below .app-shell / main (z-index:2).
+   - Adds exactly TWO infinite CSS animations: .abyss-mist (slow drift) and
+     .abyss-moon (blood-eclipse breathing). Stars, aurora, glow, rose windows
+     (motion.css), light shafts, embers (canvas, eclipse.js) and grain are
+     static layers or driven by the shared rAF loop.
+   - Self-sufficient: the base .abyss rules are re-declared here so the layer
+     still works if it is ever loaded without theme.css.
+   ========================================================================== */
+
+:root {
+  /* Film-grain tile: self-contained SVG fractal noise, generated locally.
+     No network requests, no external images. */
+  --ab-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+
+/* --------------------------------------------------------------------------
+   Root backdrop
+   -------------------------------------------------------------------------- */
+.abyss {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+  contain: layout paint;
+  background:
+    radial-gradient(92% 72% at 78% -12%, rgba(172, 36, 54, 0.22), transparent 58%),
+    radial-gradient(70% 62% at 6% 6%, rgba(44, 62, 112, 0.34), transparent 64%),
+    linear-gradient(180deg, #060912 0%, #080b17 44%, #04060c 100%);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* The cover hero is its own scene. Keep the rule even if theme.css is absent. */
+body[data-view="cover"] .abyss { display: none; }
+
+.abyss > * {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Deep vignette + bottom fade, above all abyss children. */
+.abyss::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 50% 40%, transparent 45%, rgba(2, 3, 7, 0.62) 100%),
+    linear-gradient(180deg, rgba(4, 6, 12, 0.25), transparent 18%, transparent 78%, rgba(3, 4, 9, 0.65));
+}
+
+/* --------------------------------------------------------------------------
+   Stars (three static parallax depths, cold silver-blue with a few embers)
+   -------------------------------------------------------------------------- */
+.abyss-stars {
+  inset: -12%;
+  opacity: 0.8;
+  background-image:
+    radial-gradient(1.5px 1.5px at 22px 34px, rgba(226, 236, 255, 0.78) 40%, transparent 60%),
+    radial-gradient(1px 1px at 118px 82px, rgba(176, 196, 240, 0.6) 40%, transparent 60%),
+    radial-gradient(1.2px 1.2px at 286px 54px, rgba(255, 224, 190, 0.5) 40%, transparent 60%),
+    radial-gradient(1.3px 1.3px at 402px 188px, rgba(255, 150, 138, 0.48) 40%, transparent 60%),
+    radial-gradient(1px 1px at 62px 262px, rgba(214, 226, 255, 0.42) 40%, transparent 60%),
+    radial-gradient(1px 1px at 332px 248px, rgba(196, 210, 246, 0.4) 40%, transparent 60%),
+    radial-gradient(2px 2px at 178px 148px, rgba(228, 238, 255, 0.34) 40%, transparent 62%),
+    radial-gradient(1.2px 1.2px at 254px 302px, rgba(255, 170, 150, 0.34) 40%, transparent 60%);
+  background-size: 420px 300px;
+  background-repeat: repeat;
+  -webkit-mask-image: radial-gradient(120% 88% at 60% 8%, #000 0%, rgba(0, 0, 0, 0.6) 48%, transparent 88%);
+  mask-image: radial-gradient(120% 88% at 60% 8%, #000 0%, rgba(0, 0, 0, 0.6) 48%, transparent 88%);
+  opacity: 0.82;
+}
+.abyss-stars::before,
+.abyss-stars::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.abyss-stars::before {
+  background-image:
+    radial-gradient(1px 1px at 40px 22px, rgba(214, 228, 255, 0.6) 40%, transparent 60%),
+    radial-gradient(1.4px 1.4px at 180px 90px, rgba(255, 214, 178, 0.42) 40%, transparent 60%),
+    radial-gradient(1px 1px at 310px 150px, rgba(190, 208, 250, 0.4) 40%, transparent 60%),
+    radial-gradient(1px 1px at 80px 170px, rgba(255, 168, 150, 0.36) 40%, transparent 60%);
+  background-size: 340px 220px;
+  background-position: 40px 30px;
+  background-repeat: repeat;
+  opacity: 0.7;
+}
+.abyss-stars::after {
+  background-image:
+    radial-gradient(1.1px 1.1px at 60px 60px, rgba(232, 240, 255, 0.5) 40%, transparent 60%),
+    radial-gradient(1px 1px at 260px 120px, rgba(190, 208, 250, 0.34) 40%, transparent 60%),
+    radial-gradient(1.3px 1.3px at 400px 40px, rgba(255, 200, 170, 0.3) 40%, transparent 60%);
+  background-size: 520px 380px;
+  background-position: 130px 70px;
+  background-repeat: repeat;
+  opacity: 0.6;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.4) 55%, transparent 92%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.4) 55%, transparent 92%);
+}
+
+/* --------------------------------------------------------------------------
+   Aurora: cold violet-indigo haze with a blood-red smoulder (static layer)
+   -------------------------------------------------------------------------- */
+.abyss-aurora {
+  inset: -22% -14% -8%;
+  background:
+    radial-gradient(46% 38% at 20% 26%, rgba(86, 70, 170, 0.34), transparent 70%),
+    radial-gradient(40% 34% at 46% 16%, rgba(56, 86, 156, 0.24), transparent 72%),
+    radial-gradient(44% 36% at 74% 24%, rgba(170, 40, 62, 0.24), transparent 72%),
+    radial-gradient(38% 40% at 92% 52%, rgba(92, 40, 128, 0.2), transparent 74%),
+    radial-gradient(46% 42% at 38% 66%, rgba(38, 58, 112, 0.16), transparent 76%);
+  filter: blur(38px);
+  opacity: 0.85;
+  mix-blend-mode: screen;
+}
+
+/* --------------------------------------------------------------------------
+   Blood glow rising from the lower edge (static layer)
+   -------------------------------------------------------------------------- */
+.abyss-glow {
+  left: 50%;
+  bottom: -42vh;
+  width: 136vw;
+  height: 88vh;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(38% 46% at 50% 48%, rgba(190, 38, 54, 0.3), rgba(112, 18, 38, 0.12) 46%, transparent 72%),
+    radial-gradient(20% 28% at 50% 46%, rgba(255, 124, 96, 0.1), transparent 70%);
+  filter: blur(40px);
+  opacity: 0.95;
+}
+
+/* --------------------------------------------------------------------------
+   Eclipse moon: a dark blood-red disk in a thin burning corona
+   (infinite CSS animation #1 of 2 — opacity + scale only)
+   -------------------------------------------------------------------------- */
+.abyss-moon {
+  top: clamp(74px, 10vh, 132px);
+  right: clamp(-36px, 6vw, 104px);
+  width: clamp(160px, 21vw, 320px);
+  aspect-ratio: 1 / 1;
+  opacity: 0.8;
+  transform-origin: 50% 50%;
+  animation: ab-moon-breathe 24s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+.abyss-moon::before {
+  content: "";
+  position: absolute;
+  inset: 16.5%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 27%, rgba(255, 174, 150, 0.34) 0%, rgba(214, 86, 86, 0.15) 15%, transparent 34%),
+    radial-gradient(circle at 44% 40%, #3d111c 0%, #260a14 32%, #10060c 64%, #070409 100%);
+  border: 1px solid rgba(230, 118, 104, 0.22);
+  box-shadow:
+    inset -16px -14px 34px rgba(0, 0, 0, 0.82),
+    inset 8px 8px 22px rgba(196, 64, 66, 0.1),
+    0 0 22px 2px rgba(198, 52, 58, 0.26),
+    0 0 68px 16px rgba(128, 24, 42, 0.2);
+}
+.abyss-moon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 31.6%, rgba(244, 146, 124, 0.3) 33.3%, rgba(178, 52, 62, 0.16) 35.2%, rgba(110, 28, 48, 0.07) 42%, transparent 58%),
+    linear-gradient(115deg, transparent 42%, rgba(214, 80, 86, 0.07) 50%, transparent 58%);
+  filter: blur(1.5px);
+}
+
+/* --------------------------------------------------------------------------
+   Drifting low mist (infinite CSS animation #2 of 2 — translate only)
+   -------------------------------------------------------------------------- */
+.abyss-mist {
+  left: -30%;
+  right: -30%;
+  bottom: -18%;
+  top: auto;
+  height: 66vh;
+  background:
+    radial-gradient(36% 44% at 22% 74%, rgba(128, 152, 204, 0.13), transparent 70%),
+    radial-gradient(33% 42% at 60% 62%, rgba(172, 70, 98, 0.1), transparent 72%),
+    radial-gradient(42% 48% at 84% 82%, rgba(82, 100, 156, 0.11), transparent 74%),
+    radial-gradient(32% 36% at 42% 90%, rgba(204, 152, 112, 0.06), transparent 75%);
+  filter: blur(14px);
+  opacity: 0.95;
+  transform: translate3d(-2.4%, 0.4%, 0) scale(1.1);
+  animation: ab-mist-drift 68s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes ab-mist-drift {
+  from { transform: translate3d(-2.6%, 0.4%, 0) scale(1.1); }
+  to   { transform: translate3d(2.6%, -1.6%, 0) scale(1.1); }
+}
+@keyframes ab-moon-breathe {
+  0%, 100% { opacity: 0.66; transform: scale(0.985); }
+  50%      { opacity: 0.92; transform: scale(1.03); }
+}
+
+/* --------------------------------------------------------------------------
+   Rose-window watermarks (motion.css spins these very slowly)
+   -------------------------------------------------------------------------- */
+.abyss-rose {
+  position: absolute;
+  color: var(--gold, #d4ad6d);
+  pointer-events: none;
+}
+.abyss-rose svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.abyss-rose.is-empty { display: none; }
+
+.abyss-rose-a {
+  width: 560px;
+  height: 560px;
+  right: -170px;
+  top: 30px;
+  opacity: 0.085;
+  transform: rotate(8deg);
+  filter: drop-shadow(0 0 22px rgba(212, 173, 109, 0.08));
+}
+.abyss-rose-b {
+  width: 520px;
+  height: 520px;
+  left: -200px;
+  bottom: -180px;
+  opacity: 0.07;
+  color: var(--crimson-2, #e26058);
+  transform: rotate(-14deg);
+  filter: drop-shadow(0 0 26px rgba(226, 96, 88, 0.08));
+}
+
+/* --------------------------------------------------------------------------
+   Verses: cold stained-glass light shafts + hanging threads
+   -------------------------------------------------------------------------- */
+.abyss-verses {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0.9;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.55) 46%, rgba(0, 0, 0, 0) 92%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.55) 46%, rgba(0, 0, 0, 0) 92%);
+}
+.abyss-verses::before {
+  content: "";
+  position: absolute;
+  inset: -4% -4% 0 -4%;
+  background:
+    radial-gradient(44% 70% at 50% 0%, rgba(96, 60, 140, 0.1), transparent 70%),
+    linear-gradient(103deg, transparent 40%, rgba(140, 164, 216, 0.075) 48%, transparent 56%),
+    linear-gradient(99deg, transparent 58%, rgba(214, 72, 82, 0.065) 65%, transparent 72%),
+    linear-gradient(107deg, transparent 73%, rgba(150, 168, 220, 0.055) 80%, transparent 87%),
+    linear-gradient(112deg, transparent 87%, rgba(214, 72, 82, 0.05) 93%, transparent 100%);
+  filter: blur(9px);
+}
+.abyss-verses::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.75;
+  background:
+    radial-gradient(1.4px 1.4px at 12% 6%, rgba(230, 236, 255, 0.45) 40%, transparent 65%),
+    radial-gradient(1.2px 1.2px at 31% 15%, rgba(255, 190, 160, 0.36) 40%, transparent 65%),
+    radial-gradient(1.4px 1.4px at 57% 4%, rgba(226, 236, 255, 0.4) 40%, transparent 65%),
+    radial-gradient(1.2px 1.2px at 72% 11%, rgba(255, 170, 150, 0.34) 40%, transparent 65%),
+    radial-gradient(1.3px 1.3px at 88% 7%, rgba(214, 228, 255, 0.4) 40%, transparent 65%),
+    linear-gradient(180deg, rgba(226, 96, 88, 0) 0%, rgba(226, 96, 88, 0.26) 30%, rgba(226, 96, 88, 0) 100%) 11% 0 / 1px 30vh no-repeat,
+    linear-gradient(180deg, rgba(226, 96, 88, 0) 0%, rgba(226, 96, 88, 0.2) 42%, rgba(226, 96, 88, 0) 100%) 26% 0 / 1px 22vh no-repeat,
+    linear-gradient(180deg, rgba(212, 173, 109, 0) 0%, rgba(212, 173, 109, 0.2) 36%, rgba(212, 173, 109, 0) 100%) 58% 0 / 1px 32vh no-repeat,
+    linear-gradient(180deg, rgba(160, 182, 226, 0) 0%, rgba(160, 182, 226, 0.18) 32%, rgba(160, 182, 226, 0) 100%) 79% 0 / 1px 26vh no-repeat,
+    linear-gradient(180deg, rgba(160, 182, 226, 0) 0%, rgba(160, 182, 226, 0.14) 44%, rgba(160, 182, 226, 0) 100%) 92% 0 / 1px 20vh no-repeat;
+}
+
+/* --------------------------------------------------------------------------
+   Embers canvas (eclipse.js) + film grain
+   -------------------------------------------------------------------------- */
+.abyss-embers {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.abyss-grain {
+  position: absolute;
+  inset: 0;
+  background-image: var(--ab-grain);
+  background-size: 160px 160px;
+  background-repeat: repeat;
+  opacity: 0.075;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Cover hero FX (injected by eclipse.js inside .cover-hero)
+   -------------------------------------------------------------------------- */
+.cover-hero > .hero-aura,
+.cover-hero > .hero-mist,
+.cover-hero > .hero-grain {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+.cover-hero > .hero-aura {
+  z-index: 1;
+  background:
+    radial-gradient(30% 40% at var(--hero-moon-x, 56.8%) var(--hero-moon-y, 23.7%), rgba(255, 188, 150, 0.16) 0%, rgba(228, 100, 90, 0.08) 38%, transparent 70%),
+    radial-gradient(58% 66% at var(--hero-moon-x, 56.8%) var(--hero-moon-y, 23.7%), rgba(132, 26, 48, 0.28) 0%, rgba(96, 20, 44, 0.1) 45%, transparent 74%),
+    radial-gradient(42% 48% at 10% 74%, rgba(44, 62, 112, 0.22) 0%, transparent 74%);
+  mix-blend-mode: screen;
+}
+.cover-hero > .hero-mist {
+  z-index: 1;
+  background:
+    radial-gradient(62% 30% at 50% 94%, rgba(140, 34, 54, 0.3) 0%, transparent 72%),
+    radial-gradient(46% 24% at 16% 82%, rgba(96, 116, 162, 0.16) 0%, transparent 74%),
+    radial-gradient(44% 22% at 86% 80%, rgba(96, 108, 158, 0.14) 0%, transparent 74%);
+  filter: blur(16px);
+  opacity: 0.92;
+}
+.cover-hero > .hero-embers {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.cover-hero > .hero-grain {
+  z-index: 3;
+  background-image: var(--ab-grain);
+  background-size: 160px 160px;
+  background-repeat: repeat;
+  opacity: 0.06;
+  mix-blend-mode: screen;
+}
+
+/* Small ornamental bits completed by eclipse.js (harmless if already styled). */
+.brand-crest {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive tuning (320px wide and short landscape viewports included)
+   -------------------------------------------------------------------------- */
+@media (max-width: 720px) {
+  .abyss-rose-a {
+    width: 360px;
+    height: 360px;
+    right: -170px;
+    top: 44px;
+    opacity: 0.075;
+  }
+  .abyss-rose-b {
+    width: 340px;
+    height: 340px;
+    left: -170px;
+    bottom: -120px;
+    opacity: 0.06;
+  }
+  .abyss-moon {
+    top: clamp(62px, 9vh, 92px);
+    right: -22px;
+    width: clamp(140px, 38vw, 200px);
+    opacity: 0.72;
+  }
+  .abyss-mist {
+    height: 58vh;
+    bottom: -14%;
+  }
+  .abyss-aurora {
+    inset: -16% -30% -6%;
+    opacity: 0.78;
+  }
+  .abyss-rose-a,
+  .abyss-rose-b {
+    filter: none;
+  }
+  .cover-hero > .hero-mist {
+    filter: blur(10px);
+  }
+}
+
+@media (max-width: 380px) {
+  .abyss-moon {
+    top: 64px;
+    right: -18px;
+    width: 132px;
+  }
+  .abyss-rose-a {
+    width: 300px;
+    height: 300px;
+    right: -150px;
+  }
+  .abyss-rose-b {
+    width: 290px;
+    height: 290px;
+    left: -150px;
+  }
+}
+
+@media (max-height: 620px) {
+  .abyss-moon {
+    top: 56px;
+    width: clamp(120px, 28vh, 190px);
+  }
+  .abyss-mist {
+    height: 52vh;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Reduced motion: no infinite animation, no breathing, no drift, no will-change.
+   (eclipse.js also never starts its rAF loop while this media query matches.)
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .abyss-mist,
+  .abyss-moon,
+  .abyss-rose-a,
+  .abyss-rose-b {
+    animation: none !important;
+  }
+  .abyss-mist {
+    transform: translate3d(-1.2%, 0.2%, 0) scale(1.1);
+    will-change: auto;
+  }
+  .abyss-moon {
+    transform: none;
+    opacity: 0.8;
+    will-change: auto;
+  }
+  .abyss-rose-a { transform: rotate(8deg) !important; }
+  .abyss-rose-b { transform: rotate(-14deg) !important; }
+  .abyss-aurora { will-change: auto; }
+  .abyss-stars::before,
+  .abyss-stars::after { opacity: 0.7; }
+}
+
 </style>
 </head>
 <body data-view="cover">
@@ -6878,7 +8926,7 @@ body:not([data-view="cover"]) .topbar { animation: cv-topbar-in 0.55s cubic-bezi
     <header class="topbar">
       <button class="btn btn-ghost btn-sm top-back" id="backBtn" type="button" aria-label="返回">← 返回</button>
       <button class="brand" id="brandBtn" type="button" aria-label="回到首页">
-        <span class="brand-mark" aria-hidden="true"><span class="brand-clock">◷</span></span>
+        <span class="brand-mark" aria-hidden="true"><img class="brand-crest" src="crest.svg" alt="" width="42" height="42" /></span>
         <span class="brand-text">
           <strong>血染钟楼</strong>
           <small>暗流涌动</small>
@@ -6902,79 +8950,101 @@ body:not([data-view="cover"]) .topbar { animation: cv-topbar-in 0.55s cubic-bezi
     <main>
       <!-- ================= COVER ================= -->
       <section id="coverScreen" class="screen cover-screen">
+        <div class="cover-hero" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><linearGradient id="hero-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03040a"/><stop offset="0.3" stop-color="#070916"/><stop offset="0.5" stop-color="#0f1226"/><stop offset="0.7" stop-color="#15132a"/><stop offset="0.9" stop-color="#0c0c1b"/><stop offset="1" stop-color="#03040b"/></linearGradient>
+<radialGradient id="hero-nebula-cool" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#38518e" stop-opacity="0.3"/><stop offset="0.4" stop-color="#26396c" stop-opacity="0.2"/><stop offset="0.8" stop-color="#1c2648" stop-opacity="0.1"/><stop offset="1" stop-color="#11172e" stop-opacity="0"/></radialGradient>
+<radialGradient id="hero-nebula-violet" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#594182" stop-opacity="0.3"/><stop offset="0.5" stop-color="#392b62" stop-opacity="0.1"/><stop offset="0.8" stop-color="#221c44" stop-opacity="0"/><stop offset="1" stop-color="#12162e" stop-opacity="0"/></radialGradient>
+<linearGradient id="hero-meteor" x1="332" y1="58" x2="214" y2="126" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#c9d8ff" stop-opacity="0"/><stop offset="0.6" stop-color="#cbd9ff" stop-opacity="0.3"/><stop offset="1" stop-color="#fff1da" stop-opacity="0.9"/></linearGradient>
+<radialGradient id="hero-halo-bloom" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffcf9f" stop-opacity="0.3"/><stop offset="0.2" stop-color="#e76c5c" stop-opacity="0.2"/><stop offset="0.4" stop-color="#c74650" stop-opacity="0.2"/><stop offset="0.5" stop-color="#8e2a46" stop-opacity="0.1"/><stop offset="0.7" stop-color="#532146" stop-opacity="0.1"/><stop offset="0.8" stop-color="#2d2858" stop-opacity="0"/><stop offset="1" stop-color="#1b1d45" stop-opacity="0"/></radialGradient>
+<radialGradient id="hero-halo-aura" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#3d4d8f" stop-opacity="0"/><stop offset="0.5" stop-color="#4a5fa6" stop-opacity="0"/><stop offset="0.6" stop-color="#4d4b8e" stop-opacity="0.1"/><stop offset="0.8" stop-color="#3c3678" stop-opacity="0.1"/><stop offset="1" stop-color="#232759" stop-opacity="0"/></radialGradient>
+<radialGradient id="hero-halo-band" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffad87" stop-opacity="0.2"/><stop offset="0.3" stop-color="#d4535b" stop-opacity="0.1"/><stop offset="0.7" stop-color="#72254a" stop-opacity="0.1"/><stop offset="1" stop-color="#31143b" stop-opacity="0"/></radialGradient>
+<radialGradient id="hero-corona-ray" cx="0" cy="0" r="315" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffc39c" stop-opacity="0"/><stop offset="0.5" stop-color="#ffc39c" stop-opacity="0"/><stop offset="0.5" stop-color="#ffc39c" stop-opacity="0.6"/><stop offset="0.6" stop-color="#ee7567" stop-opacity="0.4"/><stop offset="0.7" stop-color="#c84a59" stop-opacity="0.2"/><stop offset="0.8" stop-color="#8e3253" stop-opacity="0.1"/><stop offset="1" stop-color="#5a315f" stop-opacity="0"/></radialGradient>
+<radialGradient id="hero-corona-flame" cx="0" cy="0" r="300" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffc8a0" stop-opacity="0"/><stop offset="0.5" stop-color="#ffb08b" stop-opacity="0"/><stop offset="0.5" stop-color="#ffb08b" stop-opacity="0.4"/><stop offset="0.6" stop-color="#ea6862" stop-opacity="0.3"/><stop offset="0.7" stop-color="#b34056" stop-opacity="0.1"/><stop offset="0.8" stop-color="#762c52" stop-opacity="0.1"/><stop offset="1" stop-color="#4b2552" stop-opacity="0"/></radialGradient>
+<linearGradient id="hero-moon-blood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d0a19"/><stop offset="0.3" stop-color="#641327"/><stop offset="0.5" stop-color="#8a1e30"/><stop offset="0.7" stop-color="#b9363f"/><stop offset="0.9" stop-color="#dd5f50"/><stop offset="1" stop-color="#f28e6f"/><stop offset="1" stop-color="#ffc99a"/></linearGradient>
+<radialGradient id="hero-moon-umbra" cx="0.5" cy="0.5" r="0.7" fx="0.4" fy="0.4"><stop offset="0" stop-color="#4e1329"/><stop offset="0.3" stop-color="#381022"/><stop offset="0.7" stop-color="#230a18"/><stop offset="0.9" stop-color="#15060f"/><stop offset="1" stop-color="#0b040b"/></radialGradient>
+<radialGradient id="hero-moon-limb" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#04030a" stop-opacity="0"/><stop offset="0.7" stop-color="#04030a" stop-opacity="0"/><stop offset="0.9" stop-color="#05030b" stop-opacity="0.3"/><stop offset="1" stop-color="#05030b" stop-opacity="0.6"/></radialGradient>
+<linearGradient id="hero-corona-ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7888c4" stop-opacity="0.7"/><stop offset="0.3" stop-color="#b05d77" stop-opacity="0.8"/><stop offset="0.5" stop-color="#e87464" stop-opacity="0.9"/><stop offset="0.6" stop-color="#ffc18f"/><stop offset="0.8" stop-color="#e56258" stop-opacity="0.9"/><stop offset="0.9" stop-color="#a73b55" stop-opacity="0.8"/><stop offset="1" stop-color="#6c3c7c" stop-opacity="0.6"/></linearGradient>
+<linearGradient id="hero-prominence" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc18f" stop-opacity="0.9"/><stop offset="0.5" stop-color="#e46a5b" stop-opacity="0.8"/><stop offset="1" stop-color="#9d2b45" stop-opacity="0.6"/></linearGradient>
+<linearGradient id="hero-rim-hot" x1="147" y1="-32" x2="-83" y2="127" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff2d2"/><stop offset="0.3" stop-color="#ffb78f" stop-opacity="1"/><stop offset="0.7" stop-color="#f37662" stop-opacity="0.9"/><stop offset="1" stop-color="#bb3c50" stop-opacity="0.5"/></linearGradient>
+<clipPath id="hero-moon-clip"><circle cx="0" cy="0" r="152"/></clipPath>
+<linearGradient id="hero-cloud-dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1d36" stop-opacity="0.8"/><stop offset="0.3" stop-color="#0f1327" stop-opacity="0.9"/><stop offset="0.7" stop-color="#080a19" stop-opacity="0.8"/><stop offset="1" stop-color="#050712" stop-opacity="0"/></linearGradient>
+<linearGradient id="hero-cloud-plum" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a1634" stop-opacity="0.8"/><stop offset="0.3" stop-color="#2a1a3c" stop-opacity="0.9"/><stop offset="0.6" stop-color="#21152f" stop-opacity="0.9"/><stop offset="1" stop-color="#0b0d1e" stop-opacity="0.1"/></linearGradient>
+<linearGradient id="hero-cloud-wine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b64052" stop-opacity="0.7"/><stop offset="0.5" stop-color="#5b1b3a" stop-opacity="0.4"/><stop offset="1" stop-color="#1b1030" stop-opacity="0"/></linearGradient>
+<linearGradient id="hero-cloud-rim-warm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb38a" stop-opacity="0"/><stop offset="0.3" stop-color="#ed7a72" stop-opacity="0.7"/><stop offset="0.7" stop-color="#b94b63" stop-opacity="0.5"/><stop offset="1" stop-color="#6c2c5a" stop-opacity="0"/></linearGradient>
+<linearGradient id="hero-mountain-far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#222c50"/><stop offset="0.5" stop-color="#121a31"/><stop offset="1" stop-color="#090c19"/></linearGradient>
+<linearGradient id="hero-mountain-mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141b32"/><stop offset="0.5" stop-color="#0b1020"/><stop offset="1" stop-color="#050813"/></linearGradient>
+<linearGradient id="hero-mountain-near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#080c19"/><stop offset="1" stop-color="#03050c"/></linearGradient>
+<radialGradient id="hero-window-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffbd77" stop-opacity="0.7"/><stop offset="0.4" stop-color="#dc7650" stop-opacity="0.3"/><stop offset="1" stop-color="#8c2c3e" stop-opacity="0"/></radialGradient>
+<linearGradient id="hero-window-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2a6"/><stop offset="0.5" stop-color="#eba963"/><stop offset="0.8" stop-color="#c2654d"/><stop offset="1" stop-color="#7c2d3c"/></linearGradient>
+<linearGradient id="hero-fog-back-grad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5b668f" stop-opacity="0"/><stop offset="0.2" stop-color="#7886b5" stop-opacity="0.3"/><stop offset="0.5" stop-color="#b18a9c" stop-opacity="0.3"/><stop offset="0.7" stop-color="#8f7aa3" stop-opacity="0.2"/><stop offset="1" stop-color="#6c6fa0" stop-opacity="0"/></linearGradient>
+<linearGradient id="hero-fog-front-grad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6e719c" stop-opacity="0"/><stop offset="0.2" stop-color="#8d93bb" stop-opacity="0.5"/><stop offset="0.4" stop-color="#a39aad" stop-opacity="0.4"/><stop offset="0.7" stop-color="#8588ab" stop-opacity="0.3"/><stop offset="0.9" stop-color="#6f779e" stop-opacity="0.3"/><stop offset="1" stop-color="#555f8a" stop-opacity="0"/></linearGradient>
+<filter id="hero-blur-cloud" x="-12%" y="-80%" width="124%" height="260%"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="hero-blur-fog" x="-10%" y="-100%" width="120%" height="300%"><feGaussianBlur stdDeviation="16 7"/></filter>
+<g id="hero-star4"><path d="M0-12C.8-4 2-2 7 0C2 2 .8 4 0 12C-.8 4-2 2-7 0C-2-2-.8-4 0-12Z"/></g>
+<linearGradient id="hero-town-far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#172039"/><stop offset="0.5" stop-color="#0c1324"/><stop offset="1" stop-color="#080c18"/></linearGradient>
+<linearGradient id="hero-town-near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1020"/><stop offset="0.6" stop-color="#060914"/><stop offset="1" stop-color="#02040a"/></linearGradient>
+<radialGradient id="hero-ember-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffe0b8"/><stop offset="0.2" stop-color="#ff9f6a" stop-opacity="0.9"/><stop offset="0.6" stop-color="#d6504b" stop-opacity="0.5"/><stop offset="1" stop-color="#8b2544" stop-opacity="0"/></radialGradient>
+<linearGradient id="hero-iron" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2238"/><stop offset="0.3" stop-color="#12162a"/><stop offset="0.6" stop-color="#0a0d1c"/><stop offset="0.8" stop-color="#060813"/><stop offset="1" stop-color="#03040b"/></linearGradient>
+<linearGradient id="hero-iron-edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7482a8"/><stop offset="0.3" stop-color="#465373"/><stop offset="0.7" stop-color="#252d49"/><stop offset="1" stop-color="#0c1020"/></linearGradient>
+<linearGradient id="hero-iron-warm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b4e60"/><stop offset="0.3" stop-color="#55304d"/><stop offset="0.7" stop-color="#2d1e39"/><stop offset="1" stop-color="#121224"/></linearGradient>
+<linearGradient id="hero-bell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b18a5e"/><stop offset="0.2" stop-color="#896647"/><stop offset="0.4" stop-color="#5b4033"/><stop offset="0.7" stop-color="#352727"/><stop offset="0.9" stop-color="#1a1720"/><stop offset="1" stop-color="#090a12"/></linearGradient>
+<linearGradient id="hero-bell-rim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e0b277"/><stop offset="0.2" stop-color="#a67c51"/><stop offset="0.5" stop-color="#5b3d30"/><stop offset="0.8" stop-color="#2b1e22"/><stop offset="1" stop-color="#0c0b14"/></linearGradient>
+<linearGradient id="hero-bell-dark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d2226"/><stop offset="0.6" stop-color="#15121b"/><stop offset="1" stop-color="#05060d"/></linearGradient>
+<linearGradient id="hero-rose-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd999"/><stop offset="0.2" stop-color="#f4ac6c"/><stop offset="0.4" stop-color="#cc6150"/><stop offset="0.7" stop-color="#922f4b"/><stop offset="0.8" stop-color="#582053"/><stop offset="1" stop-color="#251540"/></linearGradient>
+<linearGradient id="hero-rose-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd3a0" stop-opacity="0.9"/><stop offset="0.3" stop-color="#d27a66" stop-opacity="0.9"/><stop offset="0.7" stop-color="#7e3a5d" stop-opacity="0.9"/><stop offset="1" stop-color="#2f2148" stop-opacity="1"/></linearGradient>
+<linearGradient id="hero-portal-dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04040a"/><stop offset="0.5" stop-color="#0b0b17"/><stop offset="1" stop-color="#121222"/></linearGradient>
+<radialGradient id="hero-portal-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffe1b0"/><stop offset="0.2" stop-color="#f29a63" stop-opacity="0.9"/><stop offset="0.5" stop-color="#cf5450" stop-opacity="0.6"/><stop offset="0.8" stop-color="#7e2945" stop-opacity="0.2"/><stop offset="1" stop-color="#421a3b" stop-opacity="0"/></radialGradient>
+<linearGradient id="hero-stone-near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#161b2f"/><stop offset="0.5" stop-color="#0b0f1e"/><stop offset="1" stop-color="#03050c"/></linearGradient>
+<linearGradient id="hero-stone-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9badd3" stop-opacity="0.8"/><stop offset="0.4" stop-color="#5f739c" stop-opacity="0.5"/><stop offset="0.8" stop-color="#2a3758" stop-opacity="0.2"/><stop offset="1" stop-color="#182038" stop-opacity="0"/></linearGradient>
+<linearGradient id="hero-crag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2137"/><stop offset="0.3" stop-color="#0f1324"/><stop offset="0.8" stop-color="#070914"/><stop offset="1" stop-color="#02030a"/></linearGradient>
+<linearGradient id="hero-crag-light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#65759d" stop-opacity="0.8"/><stop offset="0.3" stop-color="#3d4a70" stop-opacity="0.6"/><stop offset="0.7" stop-color="#1c2542" stop-opacity="0.2"/><stop offset="1" stop-color="#0f152b" stop-opacity="0"/></linearGradient>
+<linearGradient id="hero-crag-warm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c76965" stop-opacity="0.7"/><stop offset="0.4" stop-color="#7e3b54" stop-opacity="0.5"/><stop offset="0.8" stop-color="#332747" stop-opacity="0.2"/><stop offset="1" stop-color="#171b33" stop-opacity="0"/></linearGradient>
+<linearGradient id="hero-tree-bark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#191a2c"/><stop offset="0.5" stop-color="#0c0e1c"/><stop offset="0.8" stop-color="#060812"/><stop offset="1" stop-color="#02030a"/></linearGradient>
+<linearGradient id="hero-tree-warm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a46f7c" stop-opacity="0.2"/><stop offset="0.3" stop-color="#bc7d83" stop-opacity="0.8"/><stop offset="0.7" stop-color="#7b4b67" stop-opacity="0.6"/><stop offset="1" stop-color="#3b2a4e" stop-opacity="0.3"/></linearGradient>
+<linearGradient id="hero-tree-cool" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8197c8" stop-opacity="0.2"/><stop offset="0.5" stop-color="#566a99" stop-opacity="0.6"/><stop offset="1" stop-color="#334368" stop-opacity="0.3"/></linearGradient>
+<linearGradient id="hero-raven" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a7198"/><stop offset="0.3" stop-color="#343a5c"/><stop offset="0.7" stop-color="#191d34"/><stop offset="1" stop-color="#070912"/></linearGradient>
+<linearGradient id="hero-raven-wing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a4166"/><stop offset="0.4" stop-color="#1c213a"/><stop offset="0.8" stop-color="#0d1122"/><stop offset="1" stop-color="#060811"/></linearGradient>
+<linearGradient id="hero-raven-sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8b7e5" stop-opacity="0.7"/><stop offset="0.4" stop-color="#7688bc" stop-opacity="0.4"/><stop offset="0.7" stop-color="#4f5f8d" stop-opacity="0.1"/><stop offset="1" stop-color="#2b3559" stop-opacity="0"/></linearGradient>
+<radialGradient id="hero-vignette" cx="0.5" cy="0.4" r="0.8"><stop offset="0" stop-color="#010208" stop-opacity="0"/><stop offset="0.6" stop-color="#010208" stop-opacity="0"/><stop offset="0.8" stop-color="#02030b" stop-opacity="0.2"/><stop offset="1" stop-color="#010208" stop-opacity="0.8"/></radialGradient>
+<linearGradient id="hero-bottom-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#02030a" stop-opacity="0"/><stop offset="0.5" stop-color="#02030a" stop-opacity="0.1"/><stop offset="0.8" stop-color="#02040c" stop-opacity="0.4"/><stop offset="1" stop-color="#01030a" stop-opacity="0.8"/></linearGradient>
+<linearGradient id="hero-foreground-mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#30395e" stop-opacity="0"/><stop offset="0.3" stop-color="#39436b" stop-opacity="0.3"/><stop offset="0.6" stop-color="#252c4b" stop-opacity="0.4"/><stop offset="0.8" stop-color="#141a2f" stop-opacity="0.5"/><stop offset="1" stop-color="#080c19" stop-opacity="0.7"/></linearGradient>
+<clipPath id="hero-portal-clip"><path d="M604 668C580 690 558 722 558 752V806H650V752C650 722 628 690 604 668Z"/></clipPath>
+<g id="hero-raven-a"><path d="M0 2C-6 2-11 0-16-5C-23-12-34-19-52-24L-46-15L-40-14L-44-8L-35-10L-37-3L-28-6L-27 2C-20 4-11 4-5 6L-8 26L0 21L8 26L5 6C11 4 20 4 27 2L28-6L37-3L35-10L44-8L40-14L46-15L52-24C34-19 23-12 16-5C11 0 6 2 0 2Z" fill="url(#hero-raven-wing)"/><path d="M-8-5C-20-14-33-20-50-24C-34-18-21-10-11-2Z" fill="url(#hero-raven-sheen)" opacity=".55"/><ellipse cx="0" cy="-1" rx="6.4" ry="10.4" fill="url(#hero-raven)"/><circle cx="0" cy="-11" r="4.9" fill="#1c2139"/><path d="M-2 -14L0 -24L2 -14Z" fill="#080a13"/><circle cx="-1.8" cy="-12" r="0.9" fill="#c58b7e" opacity=".55"/></g>
+<g id="hero-raven-b"><path d="M0 2C-6 2-12-1-18-5C-28-11-40-13-58-9L-47-2L-41-1L-46 5L-35 2L-36 9L-27 4L-24 10C-16 10-8 8-4 8L-7 24L0 20L7 24L4 8C10 8 18 10 24 10L27 5L36 9L35 2L46 6L41-1L47-2L58-9C40-13 28-11 18-5C12-1 6 2 0 2Z" fill="url(#hero-raven-wing)"/><path d="M-10-4C-24-10-38-12-54-10C-38-8-24-4-12 0Z" fill="url(#hero-raven-sheen)" opacity=".55"/><ellipse cx="0" cy="-1" rx="6.4" ry="10.4" fill="url(#hero-raven)"/><circle cx="0" cy="-11" r="4.9" fill="#1a1f36"/><path d="M-2 -14L0 -24L2 -14Z" fill="#080a13"/><circle cx="-1.8" cy="-12" r="0.9" fill="#c58b7e" opacity=".55"/></g>
+<g id="hero-raven-c"><path d="M0 2C-5 2-10 0-14-4C-20-10-26-19-38-34L-36-23L-30-21L-34-15L-26-16L-28-8L-21-11L-20-3L-13 0L-5 7L-10 24L0 19L9 25L6 7C12 3 19 0 23-6L29-12L31-5L38-12L36-20L43-23L42-32C28-18 20-8 15-3C10 0 5 2 0 2Z" fill="url(#hero-raven-wing)"/><path d="M-7-6C-15-15-24-25-36-33C-24-19-14-9-8-2Z" fill="url(#hero-raven-sheen)" opacity=".55"/><ellipse cx="0" cy="-1" rx="6.4" ry="10.4" fill="url(#hero-raven)"/><circle cx="0" cy="-11" r="4.9" fill="#1c2139"/><path d="M-2 -14L0 -24L2 -14Z" fill="#080a13"/><circle cx="-1.8" cy="-12" r="0.9" fill="#c58b7e" opacity=".55"/></g>
+<linearGradient id="hero-ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1020"/><stop offset="0.3" stop-color="#060a15"/><stop offset="0.7" stop-color="#03050c"/><stop offset="1" stop-color="#010207"/></linearGradient></defs>
+<rect x="0" y="0" width="1440" height="1080" fill="url(#hero-sky)"/>
+<g><ellipse cx="250" cy="232" rx="560" ry="150" fill="url(#hero-nebula-cool)" transform="rotate(-25 250 232)"/><ellipse cx="1140" cy="128" rx="520" ry="105" fill="url(#hero-nebula-violet)" opacity=".8" transform="rotate(13 1140 128)"/><ellipse cx="520" cy="430" rx="320" ry="70" fill="url(#hero-nebula-cool)" opacity=".38" transform="rotate(-9 520 430)"/></g>
+<g id="hero-stars"><g fill="#dbe5ff" opacity=".86"><use href="#hero-star4" transform="translate(118 112) scale(1.15)"/><use href="#hero-star4" transform="translate(246 64) scale(0.68)"/><use href="#hero-star4" transform="translate(352 166) scale(0.52)"/><use href="#hero-star4" transform="translate(458 104) scale(0.86)"/><use href="#hero-star4" transform="translate(536 48) scale(0.47)"/><use href="#hero-star4" transform="translate(70 224) scale(0.5)"/><use href="#hero-star4" transform="translate(300 298) scale(0.42)"/><use href="#hero-star4" transform="translate(684 58) scale(0.55)"/><use href="#hero-star4" transform="translate(1094 78) scale(0.9)"/><use href="#hero-star4" transform="translate(1226 148) scale(0.64)"/><use href="#hero-star4" transform="translate(1332 82) scale(0.5)"/><use href="#hero-star4" transform="translate(1388 286) scale(0.46)"/><use href="#hero-star4" transform="translate(1120 322) scale(0.56)"/><use href="#hero-star4" transform="translate(164 370) scale(0.4)"/><use href="#hero-star4" transform="translate(610 36) scale(0.36)"/></g><circle cx="118" cy="112" r="11.5" fill="none" stroke="#aebeff" stroke-opacity=".16" stroke-width="1.3"/><circle cx="1094" cy="78" r="9" fill="none" stroke="#aebeff" stroke-opacity=".16" stroke-width="1.3"/><circle cx="458" cy="104" r="8.6" fill="none" stroke="#aebeff" stroke-opacity=".16" stroke-width="1.3"/><g fill="#d6e1ff"><circle cx="341" cy="132.7" r="0.8" opacity="0.7"/><circle cx="399.9" cy="91.4" r="1" opacity="0.8"/><circle cx="1388.1" cy="496.6" r="0.9" opacity="0.5"/><circle cx="179.5" cy="372.4" r="0.8" opacity="0.6"/><circle cx="1188" cy="482.7" r="1.2" opacity="0.9"/><circle cx="1112.9" cy="291.8" r="1.1" opacity="0.6"/><circle cx="1197.2" cy="450.6" r="1.4" opacity="0.7"/><circle cx="1271.2" cy="75" r="0.8" opacity="0.5"/><circle cx="1384.6" cy="356.3" r="1.4" opacity="0.7"/><circle cx="511.6" cy="236.7" r="0.8" opacity="0.6"/><circle cx="194.8" cy="463.1" r="0.9" opacity="0.8"/></g><g fill="#a9b9e8"><circle cx="1422.9" cy="456.7" r="0.6" opacity="0.5"/><circle cx="270.4" cy="140.6" r="0.8" opacity="0.4"/><circle cx="1185.9" cy="75.7" r="0.6" opacity="0.5"/><circle cx="536.5" cy="171.8" r="0.8" opacity="0.5"/><circle cx="1361.9" cy="228.5" r="0.8" opacity="0.5"/><circle cx="258.5" cy="290" r="0.7" opacity="0.5"/><circle cx="39.5" cy="128.7" r="0.5" opacity="0.5"/><circle cx="1241.9" cy="406" r="0.9" opacity="0.4"/><circle cx="161.9" cy="178.4" r="0.8" opacity="0.4"/><circle cx="734.7" cy="45.6" r="0.7" opacity="0.4"/><circle cx="580.9" cy="316.7" r="0.7" opacity="0.5"/><circle cx="1212.9" cy="473" r="0.6" opacity="0.4"/><circle cx="1360.3" cy="166.1" r="0.5" opacity="0.6"/><circle cx="564.3" cy="105.7" r="0.6" opacity="0.3"/><circle cx="1098.6" cy="380.9" r="0.6" opacity="0.6"/><circle cx="552.5" cy="187" r="0.7" opacity="0.6"/><circle cx="491" cy="46.9" r="0.7" opacity="0.6"/><circle cx="1161.5" cy="502.9" r="0.5" opacity="0.6"/><circle cx="31" cy="196" r="0.7" opacity="0.5"/><circle cx="134.7" cy="73.7" r="0.9" opacity="0.6"/><circle cx="605.8" cy="124.2" r="0.6" opacity="0.5"/></g><g fill="#b7a2df"><circle cx="91.8" cy="30.8" r="0.8" opacity="0.7"/><circle cx="1397.2" cy="477.7" r="0.8" opacity="0.7"/><circle cx="260.2" cy="368.8" r="0.8" opacity="0.5"/><circle cx="1027.5" cy="50.3" r="0.9" opacity="0.4"/><circle cx="1266.1" cy="444.2" r="1" opacity="0.6"/><circle cx="1307.5" cy="346.6" r="0.9" opacity="0.5"/><circle cx="346.3" cy="493.4" r="1.1" opacity="0.5"/><circle cx="95.3" cy="483.1" r="0.9" opacity="0.5"/><circle cx="436.2" cy="73.6" r="1" opacity="0.4"/><circle cx="43.2" cy="229.5" r="1" opacity="0.4"/></g><g fill="#e8cfa0"><circle cx="1378.4" cy="169.9" r="0.8" opacity="0.6"/><circle cx="1385.5" cy="224.9" r="0.8" opacity="0.6"/><circle cx="399.5" cy="425.5" r="0.7" opacity="0.6"/><circle cx="94.6" cy="255.2" r="0.5" opacity="0.6"/><circle cx="1017.7" cy="31.9" r="1" opacity="0.8"/><circle cx="526" cy="271" r="0.9" opacity="0.7"/><circle cx="1194.1" cy="126.2" r="1" opacity="0.7"/><circle cx="705" cy="435.6" r="1" opacity="0.5"/><circle cx="303.7" cy="238.5" r="0.8" opacity="0.7"/></g><g fill="#bfd0ff"><circle cx="337.6" cy="270.8" r="0.5" opacity="0.2"/><circle cx="399.8" cy="184.6" r="0.8" opacity="0.3"/><circle cx="123.1" cy="373.5" r="0.4" opacity="0.5"/><circle cx="74.1" cy="451.4" r="0.5" opacity="0.4"/><circle cx="85.5" cy="432.3" r="0.7" opacity="0.5"/><circle cx="114.6" cy="385.4" r="0.8" opacity="0.2"/><circle cx="298.3" cy="297.1" r="0.7" opacity="0.3"/><circle cx="389.1" cy="255.1" r="0.7" opacity="0.3"/></g><path d="M332 58L214 126" fill="none" stroke="url(#hero-meteor)" stroke-width="1.35" stroke-linecap="round" opacity=".68"/><circle cx="214" cy="126" r="1.8" fill="#fff0d8" opacity=".86"/></g>
+<g id="hero-moon-halo"><g transform="translate(856 258)"><circle cx="0" cy="0" r="472" fill="url(#hero-halo-bloom)"/><circle cx="0" cy="0" r="336" fill="url(#hero-halo-aura)"/><ellipse cx="0" cy="10" rx="390" ry="64" fill="url(#hero-halo-band)"/><g><path d="M-152 -49 Q-175 -61 -201 -90 Q-166 -81 -144 -70 Q-154 -62 -152 -49 Z" fill="url(#hero-corona-flame)" opacity=".9"/><path d="M-109 -117 Q-130 -146 -145 -196 Q-107 -163 -87 -134 Q-102 -131 -109 -117 Z" fill="url(#hero-corona-flame)" opacity=".9"/><path d="M-48 -153 Q-54 -175 -56 -209 Q-36 -180 -29 -157 Q-40 -161 -48 -153 Z" fill="url(#hero-corona-flame)" opacity=".9"/><path d="M26 -158 Q35 -187 60 -224 Q59 -181 51 -152 Q40 -161 26 -158 Z" fill="url(#hero-corona-flame)" opacity=".9"/><path d="M76 -141 Q85 -156 103 -174 Q97 -149 89 -133 Q86 -142 76 -141 Z" fill="url(#hero-corona-flame)" opacity=".9"/><path d="M145 -68 Q164 -74 194 -76 Q170 -60 151 -52 Q154 -62 145 -68 Z" fill="url(#hero-corona-flame)" opacity=".9"/><path d="M160 -4 Q192 -2 236 10 Q191 21 159 20 Q166 9 160 -4 Z" fill="url(#hero-corona-flame)" opacity=".9"/><path d="M149 58 Q166 67 185 86 Q160 80 143 72 Q152 68 149 58 Z" fill="url(#hero-corona-flame)" opacity=".9"/><path d="M117 109 Q135 131 150 170 Q118 146 101 124 Q113 121 117 109 Z" fill="url(#hero-corona-flame)" opacity=".9"/><path d="M40 155 Q47 187 46 234 Q22 192 15 159 Q29 164 40 155 Z" fill="url(#hero-corona-flame)" opacity=".9"/><path d="M-47 153 Q-57 175 -83 202 Q-77 167 -68 145 Q-60 155 -47 153 Z" fill="url(#hero-corona-flame)" opacity=".9"/><path d="M-113 114 Q-133 133 -167 152 Q-148 115 -128 96 Q-125 109 -113 114 Z" fill="url(#hero-corona-flame)" opacity=".9"/><path d="M-156 35 Q-177 36 -208 28 Q-180 18 -159 15 Q-164 26 -156 35 Z" fill="url(#hero-corona-flame)" opacity=".9"/><path d="M-160 1 Q-174 0 -194 -8 Q-174 -13 -160 -13 Q-166 -6 -160 1 Z" fill="url(#hero-corona-flame)" opacity=".9"/></g><path d="M158 15 L177 15 M157 24 L175 26 M155 50 L194 65 M140 80 L170 100 M130 93 L146 104 M111 118 L134 145 M92 134 L110 160 M77 141 L98 176 M56 149 L64 173 M50 154 L57 172 M-21 158 L-23 174 M-81 137 L-101 175 M-89 135 L-103 156 M-105 118 L-132 147 M-116 112 L-144 134 M-132 93 L-158 113 M-148 60 L-168 70 M-153 46 L-191 56 M-159 15 L-182 15 M-161 -12 L-191 -13 M-159 -27 L-187 -30 M-152 -58 L-180 -69 M-140 -79 L-171 -94 M-120 -110 L-147 -135 M-81 -139 L-94 -158 M-57 -153 L-70 -182 M-44 -154 L-49 -167 M-24 -159 L-26 -180 M46 -154 L49 -166 M61 -148 L69 -164 M106 -119 L117 -132 M114 -110 L128 -122 M135 -90 L164 -109 M149 -56 L182 -71 M161 -9 L186 -8" fill="none" stroke="url(#hero-corona-ray)" stroke-width="1.05" stroke-linecap="round" opacity=".76"/><path d="M159 34 L240 51 M147 69 L206 94 M129 98 L192 144 M101 124 L137 164 M34 159 L47 210 M25 157 L33 208 M-13 162 L-15 217 M-36 158 L-57 240 M-58 149 L-74 196 M-67 146 L-92 201 M-125 101 L-171 139 M-143 70 L-214 100 M-154 34 L-219 51 M-159 -1 L-225 -3 M-153 -47 L-202 -66 M-123 -100 L-169 -136 M-110 -117 L-148 -155 M-98 -128 L-146 -194 M-67 -144 L-89 -188 M-13 -162 L-15 -210 M2 -159 L2 -228 M10 -159 L11 -214 M68 -144 L103 -211 M92 -133 L126 -179 M99 -128 L134 -175 M139 -77 L186 -104 M148 -68 L214 -97 M157 -34 L239 -49 M159 -24 L210 -31" fill="none" stroke="url(#hero-corona-ray)" stroke-width="1.5" stroke-linecap="round" opacity=".86"/><path d="M158 -1 L306 -2 M151 60 L254 100 M117 110 L216 205 M70 147 L119 256 M12 160 L24 314 M3 160 L4 253 M-49 154 L-80 258 M-97 127 L-193 249 M-140 79 L-254 148 M-159 24 L-275 40 M-156 -34 L-261 -59 M-144 -69 L-229 -106 M-129 -92 L-237 -170 M-91 -135 L-154 -231 M-36 -158 L-60 -270 M21 -160 L36 -285 M38 -154 L64 -246 M77 -141 L138 -254 M125 -98 L249 -188 M152 -50 L266 -84" fill="none" stroke="url(#hero-corona-ray)" stroke-width="2.05" stroke-linecap="round" opacity=".72"/><circle cx="0" cy="0" r="208" fill="none" stroke="#e38b7c" stroke-opacity=".15" stroke-width="1"/><circle cx="0" cy="0" r="223" fill="none" stroke="#d7b780" stroke-opacity=".25" stroke-width="1.5" stroke-dasharray="1.8 14" stroke-linecap="round"/><circle cx="0" cy="0" r="241" fill="none" stroke="#8496d0" stroke-opacity=".1" stroke-width="1"/><path d="M-202 -94 A223 223 0 0 1 -54 -216" fill="none" stroke="#ecc491" stroke-opacity=".25" stroke-width="1.3" stroke-linecap="round"/></g></g>
+<g id="hero-moon"><g transform="translate(856 258)"><circle cx="0" cy="0" r="154.2" fill="#19060f"/><circle cx="0" cy="0" r="156.4" fill="none" stroke="url(#hero-corona-ring)" stroke-width="3.2"/><g clip-path="url(#hero-moon-clip)"><circle cx="0" cy="0" r="152" fill="url(#hero-moon-blood)"/><circle cx="-22" cy="-19" r="152" fill="url(#hero-moon-umbra)"/><g><path d="M-112-22C-105-58-73-82-48-66C-32-56-40-36-56-25C-72-14-88 4-105 2C-114-6-118-14-112-22Z" fill="#7b2138" opacity=".35"/><path d="M-38 44C-26 24 2 26 18 44C30 58 16 78-4 76C-24 74-46 62-38 44Z" fill="#6e1f34" opacity=".3"/><path d="M30-86C44-100 68-88 72-70C76-54 58-46 46-56C34-64 22-74 30-86Z" fill="#712138" opacity=".3"/><path d="M-18-112C-4-121 15-117 21-102C26-86 8-82-5-89C-17-96-27-105-18-112Z" fill="#6a2036" opacity=".26"/></g><g><path d="M-84-70C-66-96-32-100-12-84C2-70-8-48-28-44C-48-40-64-28-82-34C-98-40-94-58-84-70Z" fill="#09030d" opacity=".58"/><path d="M22-38C42-52 70-42 76-20C82 2 62 16 42 8C22 0 8-24 22-38Z" fill="#08030d" opacity=".55"/><path d="M-90 28C-74 12-48 18-36 36C-26 52-38 72-58 68C-78 64-102 44-90 28Z" fill="#08030c" opacity=".52"/><path d="M-54-90C-44-98-28-97-20-88C-12-78-22-68-34-72C-46-76-62-82-54-90Z" fill="#09030d" opacity=".5"/><path d="M54 40C72 36 92 52 100 72C106 88 122 98 136 105C128 120 108 108 94 91C80 74 44 56 54 40Z" fill="#100512" opacity=".55"/><path d="M118-48C130-57 146-42 145-25C144-10 133-4 124-14C115-24 106-39 118-48Z" fill="#1a0713" opacity=".44"/></g><g fill="none"><circle cx="-36" cy="-28" r="24" fill="none" stroke="#c06578" stroke-opacity=".18" stroke-width="1.2"/><circle cx="-36" cy="-28" r="33" fill="none" stroke="#8f415f" stroke-opacity=".12" stroke-width="1"/><circle cx="50" cy="-8" r="17" fill="none" stroke="#b75a70" stroke-opacity=".17" stroke-width="1.1"/><circle cx="-62" cy="40" r="12" fill="none" stroke="#b75a70" stroke-opacity=".15" stroke-width="1"/><circle cx="86" cy="100" r="11" fill="none" stroke="#ffd0a2" stroke-opacity=".24" stroke-width="1.1"/></g><circle cx="0" cy="0" r="152" fill="url(#hero-moon-limb)"/></g><path d="M117 -107 Q128 -112 144 -101 Q146 -89 135 -83 Q124 -94 117 -107 Z" fill="url(#hero-prominence)" opacity=".88"/><path d="M154 36 Q161 40 161 52 Q156 59 148 56 Q149 46 154 36 Z" fill="url(#hero-prominence)" opacity=".88"/><path d="M70 142 Q72 148 64 155 Q53 156 49 151 Q58 144 70 142 Z" fill="url(#hero-prominence)" opacity=".88"/><path d="M-64 145 Q-70 153 -87 149 Q-95 139 -89 131 Q-75 136 -64 145 Z" fill="url(#hero-prominence)" opacity=".88"/><path d="M30 -156 Q31 -161 38 -162 Q47 -157 47 -152 Q38 -151 30 -156 Z" fill="url(#hero-prominence)" opacity=".88"/><path d="M-150 53 Q-157 54 -163 44 Q-162 36 -155 34 Q-150 43 -150 53 Z" fill="url(#hero-prominence)" opacity=".88"/><path d="M148 -31 A151 151 0 0 1 -82 127" fill="none" stroke="url(#hero-rim-hot)" stroke-width="2.3" stroke-linecap="round"/><path d="M147 21 A149 149 0 0 1 -43 142" fill="none" stroke="#ffb68f" stroke-opacity=".28" stroke-width="4.2" stroke-linecap="round"/><circle cx="133" cy="88" r="13" fill="url(#hero-ember-glow)" opacity=".55"/><path d="M0-13C.8-4 1-1 5 0C1 1 .8 4 0 13C-.8 4-1 1-5 0C-1-1-.8-4 0-13Z" fill="#ffe4bd" transform="translate(133 88) rotate(8) scale(1.05)"/><circle cx="133" cy="88" r="1.8" fill="#fff6e4"/></g></g>
+<g id="hero-clouds"><g filter="url(#hero-blur-cloud)"><path d="M-80 204C30 130 142 142 238 104C332 68 438 102 518 60C594 22 660 70 730 78C644 132 528 148 420 142C300 136 198 196 82 200C28 200-24 222-80 236Z" fill="#221a3c" opacity=".55"/><path d="M1004 206C1080 168 1160 174 1242 128C1316 86 1394 110 1480 70L1480 150C1380 150 1322 190 1242 184C1150 178 1088 230 1004 224Z" fill="#281a3e" opacity=".46"/></g><path d="M-90 130C2 106 68 112 136 88C206 64 262 78 322 54C374 34 424 46 478 22C526 2 570 22 626 12C592 42 552 50 516 58C462 70 424 60 380 82C328 106 278 92 230 114C176 138 116 124 64 144C24 158-32 154-90 168Z" fill="url(#hero-cloud-dark)" opacity=".92"/><path d="M486 30C530 14 572 26 614 18" fill="none" stroke="#ffae8b" stroke-opacity=".32" stroke-width="1.25" stroke-linecap="round"/><path d="M1006 196C1048 170 1086 180 1128 150C1168 120 1206 138 1250 110C1290 84 1336 102 1382 78C1408 64 1444 60 1486 48L1510 170C1468 154 1432 154 1398 166C1352 182 1310 158 1264 172C1218 186 1182 164 1136 188C1094 210 1054 194 1006 210Z" fill="url(#hero-cloud-dark)" opacity=".9"/><path d="M1006 196C1048 170 1086 180 1128 150C1168 120 1206 138 1250 110C1224 142 1182 140 1150 168C1112 200 1060 176 1006 204Z" fill="url(#hero-cloud-rim-warm)" opacity=".28"/><path d="M-90 358C-6 330 64 342 138 314C212 286 274 306 338 282C396 260 442 278 494 260C540 244 582 258 628 240C656 230 684 234 706 222C678 258 634 272 588 278C536 286 500 272 452 290C398 312 344 294 286 318C220 346 160 330 98 356C52 374 0 372-90 396Z" fill="url(#hero-cloud-plum)" opacity=".94"/><path d="M540 250C582 240 628 246 706 222C680 256 634 272 588 278C568 266 552 256 540 250Z" fill="url(#hero-cloud-rim-warm)" opacity=".46"/><path d="M566 250C606 242 650 240 694 226" fill="none" stroke="#ffab90" stroke-opacity=".4" stroke-width="1.35" stroke-linecap="round"/><path d="M988 364C1024 338 1064 346 1104 326C1150 302 1196 320 1244 300C1296 278 1340 292 1388 270C1424 254 1462 260 1508 240L1520 338C1478 316 1436 330 1394 326C1344 322 1306 346 1258 332C1210 318 1172 346 1124 342C1088 338 1052 360 1018 360C1008 360 998 364 988 364Z" fill="url(#hero-cloud-dark)" opacity=".9"/><path d="M988 364C1024 338 1064 346 1104 326C1140 306 1176 316 1208 308C1174 332 1136 330 1108 346C1068 364 1030 356 988 364Z" fill="url(#hero-cloud-wine)" opacity=".5"/><path d="M636 378C686 366 722 352 766 360C800 366 830 382 862 378C892 374 914 382 938 378C908 400 872 398 838 402C794 406 758 394 724 402C688 408 660 394 636 378Z" fill="url(#hero-cloud-dark)" opacity=".88"/><path d="M668 377C710 360 742 356 772 362C804 370 834 384 864 380C888 376 912 382 930 380" fill="none" stroke="url(#hero-cloud-rim-warm)" stroke-width="1.5" stroke-linecap="round" opacity=".8"/></g>
+<g id="hero-mountains"><path d="M-30 658L22 624L48 638L86 590L106 606L148 556L170 586L196 574L224 604L258 586L292 526L314 560L330 552L356 596L398 578L438 618L486 604L532 648L604 672L684 688L744 676L804 684L852 668L908 680L966 654L1008 666L1050 630L1080 648L1114 612L1142 634L1180 606L1212 626L1244 576L1268 598L1300 584L1336 614L1372 586L1402 604L1430 568L1460 592V1080H-30Z" fill="url(#hero-mountain-far)"/><g><path d="M148 556L170 586L154 590L134 576Z" fill="#8ea2cc" opacity=".19"/><path d="M292 526L314 560L298 558L278 574L270 566Z" fill="#91a5d0" opacity=".23"/><path d="M398 578L414 606L398 600L388 608Z" fill="#7588b4" opacity=".15"/><path d="M1244 576L1268 598L1248 596L1228 606Z" fill="#9aadd4" opacity=".2"/><path d="M1430 568L1460 592L1434 598L1416 580Z" fill="#8297c2" opacity=".17"/><path d="M86 590L106 606L94 612L74 614Z" fill="#7185b0" opacity=".14"/></g><g><path d="M1114 612L1142 634L1168 648L1148 664L1120 642L1102 636Z" fill="#6e304f" opacity=".28"/><path d="M1180 606L1212 626L1234 650L1206 658L1180 632Z" fill="#803956" opacity=".2"/><path d="M1372 586L1402 604L1418 628L1390 620L1364 602Z" fill="#563657" opacity=".22"/><path d="M966 654L1008 666L1030 682L996 686L964 674Z" fill="#56375a" opacity=".23"/></g><path d="M148 556L170 586M292 526L314 560M86 590L106 606M1244 576L1268 598M1430 568L1460 592" fill="none" stroke="#a8bbe2" stroke-opacity=".27" stroke-width="1.2" stroke-linejoin="round"/><path d="M-30 728L26 702L68 712L118 676L154 696L204 656L240 684L286 664L334 694L392 678L448 704L512 692L568 724L630 708L700 726L766 714L838 720L902 694L958 708L1014 676L1064 692L1112 658L1154 684L1200 668L1252 692L1304 666L1354 690L1404 672L1444 688L1470 676V1080H-30Z" fill="url(#hero-mountain-mid)"/><g><path d="M118 676L154 696L132 702L108 690Z" fill="#8399c4" opacity=".18"/><path d="M204 656L240 684L220 680L194 692L184 680Z" fill="#7b90bc" opacity=".17"/><path d="M1014 676L1064 692L1082 708L1044 712L1018 698Z" fill="#773653" opacity=".24"/><path d="M1112 658L1154 684L1128 682L1104 698Z" fill="#8a9bc2" opacity=".17"/><path d="M1304 666L1354 690L1326 694L1296 682Z" fill="#8497bf" opacity=".15"/></g><path d="M118 676L154 696M204 656L240 684M1014 676L1064 692M1112 658L1154 684M1304 666L1354 690" fill="none" stroke="#91a5cf" stroke-opacity=".2" stroke-width="1.1" stroke-linejoin="round"/><path d="M-30 794C36 764 94 778 150 752C206 726 260 744 316 726C370 710 420 724 468 710L520 726L576 704L642 720L708 704L780 716L838 704L902 714L974 698L1034 716L1092 704L1152 722L1208 708L1276 738C1330 714 1388 720 1440 694L1470 710V1080H-30Z" fill="url(#hero-mountain-near)"/><path d="M150 752C186 738 218 736 250 742M316 726C336 722 354 718 370 712M1034 716C1060 710 1080 706 1092 704M1208 708C1234 714 1258 724 1276 738" fill="none" stroke="#7e94c2" stroke-opacity=".14" stroke-width="1.1" stroke-linecap="round"/></g>
+<g id="hero-village"><g opacity=".9"><path d="M16 748V714L33 684L50 714V748Z" fill="url(#hero-town-far)"/><path d="M64 748V710L78 676L93 710V748Z" fill="url(#hero-town-far)"/><path d="M104 748V714L125 678L146 714V748Z" fill="url(#hero-town-far)"/><path d="M160 748V706L175 668L190 706V748Z" fill="url(#hero-town-far)"/><path d="M196 748V718L214 686L232 718V748Z" fill="url(#hero-town-far)"/><path d="M342 748V714L359 682L376 714V748Z" fill="url(#hero-town-far)"/><path d="M380 748V708L395 672L410 708V748Z" fill="url(#hero-town-far)"/><path d="M414 748V718L432 688L450 718V748Z" fill="url(#hero-town-far)"/><path d="M454 748V722L468 694L482 722V748Z" fill="url(#hero-town-far)"/><path d="M1020 748V714L1036 682L1052 714V748Z" fill="url(#hero-town-far)"/><path d="M1056 748V708L1075 672L1094 708V748Z" fill="url(#hero-town-far)"/><path d="M1222 748V714L1239 682L1256 714V748Z" fill="url(#hero-town-far)"/><path d="M1258 748V708L1277 672L1296 708V748Z" fill="url(#hero-town-far)"/><path d="M1300 748V714L1316 682L1332 714V748Z" fill="url(#hero-town-far)"/><path d="M1338 748V706L1359 668L1380 706V748Z" fill="url(#hero-town-far)"/><path d="M1386 748V712L1403 678L1420 712V748Z" fill="url(#hero-town-far)"/><path d="M1422 748V718L1438 688L1454 718V748Z" fill="url(#hero-town-far)"/></g><g fill="#9aa6c8" opacity=".52"><rect x="124.2" y="727" width="2.7" height="4.6" rx=".5"/><rect x="394.5" y="721" width="2.7" height="4.6" rx=".5"/><rect x="1035.4" y="727" width="2.7" height="4.6" rx=".5"/><rect x="1074.3" y="721" width="2.7" height="4.6" rx=".5"/></g><g fill="#d69670" opacity=".58"><rect x="358.4" y="727" width="2.7" height="4.6" rx=".5"/><rect x="431.4" y="731" width="2.7" height="4.6" rx=".5"/><rect x="1358.2" y="719" width="2.7" height="4.6" rx=".5"/><rect x="1402.4" y="725" width="2.7" height="4.6" rx=".5"/><rect x="1437.4" y="731" width="2.7" height="4.6" rx=".5"/></g><g><path d="M2 750V708L23 668L44 708V750Z" fill="url(#hero-town-near)"/><path d="M44 750V698L69 650L94 698V750ZM77 681v-23h6v23Z" fill="url(#hero-town-near)"/><path d="M96 750V712L115 676L134 712V750Z" fill="url(#hero-town-near)"/><path d="M138 750V688L161 630L184 688V750ZM169 668v-23h6v23Z" fill="url(#hero-town-near)"/><path d="M188 750V708L205 670L222 708V750Z" fill="url(#hero-town-near)"/><path d="M338 750V714L357 676L376 714V750Z" fill="url(#hero-town-near)"/><path d="M380 750V692L406 640L432 692V750ZM415 674v-23h6v23Z" fill="url(#hero-town-near)"/><path d="M434 750V716L451 682L468 716V750Z" fill="url(#hero-town-near)"/><path d="M1012 750V712L1031 676L1050 712V750Z" fill="url(#hero-town-near)"/><path d="M1056 750V700L1081 654L1106 700V750ZM1089 684v-23h6v23Z" fill="url(#hero-town-near)"/><path d="M1226 750V710L1245 668L1264 710V750Z" fill="url(#hero-town-near)"/><path d="M1270 750V692L1296 642L1322 692V750ZM1305 674v-23h6v23Z" fill="url(#hero-town-near)"/><path d="M1326 750V706L1346 664L1366 706V750Z" fill="url(#hero-town-near)"/><path d="M1370 750V696L1395 650L1420 696V750Z" fill="url(#hero-town-near)"/><path d="M1422 750V714L1438 676L1454 714V750ZM1443 701v-23h6v23Z" fill="url(#hero-town-near)"/></g><g fill="#efb370" opacity=".9">M13.1 728.2V722.2Q13.7 720.3 15.1 718.2Q16.5 720.3 17.1 722.2V728.2ZM57 718.2V712.2Q57.6 710.3 59 708.2Q60.4 710.3 61 712.2V718.2ZM197.2 728.2V721.9Q197.7 720.3 198.9 718.4Q200.1 720.3 200.6 721.9V728.2ZM348.2 734.2V727.9Q348.7 726.3 349.9 724.4Q351.1 726.3 351.6 727.9V734.2ZM393.5 712.2V706.2Q394.1 704.3 395.5 702.2Q396.9 704.3 397.5 706.2V712.2ZM418.5 718.5V710.2Q419.1 708.3 420.5 706.2Q421.9 708.3 422.5 710.2V718.5ZM443.2 736.2V729.9Q443.7 728.3 444.9 726.4Q446.1 728.3 446.6 729.9V736.2ZM1069 720.2V714.2Q1069.6 712.3 1071 710.2Q1072.4 712.3 1073 714.2V720.2Z</g><g fill="#d98458" opacity=".86">M106.2 732.2V725.9Q106.7 724.3 107.9 722.4Q109 724.3 109.6 725.9V732.2ZM150.1 708.2V702.2Q150.7 700.3 152.1 698.2Q153.5 700.3 154.1 702.2V708.2ZM1236.2 730.2V723.9Q1236.7 722.3 1237.9 720.4Q1239.1 722.3 1239.6 723.9V730.2ZM1383 716.2V710.2Q1383.6 708.3 1385 706.2Q1386.4 708.3 1387 710.2V716.2ZM1430.7 734.2V727.9Q1431.2 726.3 1432.4 724.4Q1433.6 726.3 1434.1 727.9V734.2Z</g><g fill="#b9505e" opacity=".8">M1283.5 712.2V706.2Q1284.1 704.3 1285.5 702.2Q1286.9 704.3 1287.5 706.2V712.2ZM1308.5 718.5V710.2Q1309.1 708.3 1310.5 706.2Q1311.9 708.3 1312.5 710.2V718.5ZM1336.6 726.2V719.9Q1337.2 718.3 1338.3 716.4Q1339.5 718.3 1340 719.9V726.2Z</g><g fill="#d7a97b" opacity=".65">M1022.2 732.2V725.9Q1022.7 724.3 1023.9 722.4Q1025 724.3 1025.6 725.9V732.2Z</g><path d="M286 554L297 634L300 658L303 706L301 738H271L269 706L272 658L275 634ZM232 738V694L264 674L268 738ZM336 738V694L308 674L304 738ZM272 646L267 668L258 660ZM300 646L305 668L314 660Z" fill="#060813"/><path d="M286 544V565M279 553H293" fill="none" stroke="#a88d8d" stroke-opacity=".64" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="286" cy="674" rx="42" ry="32" fill="url(#hero-window-glow)" opacity=".36"/><path d="M283 623V612Q284 609 286 607Q288 609 289 612V623Z" fill="url(#hero-window-gold)" opacity=".86"/><path d="M281 666V652Q282 647 286 641Q290 647 291 652V666Z" fill="url(#hero-window-gold)" opacity=".9"/><circle cx="286" cy="683" r="9" fill="#0d0d18" stroke="#b58c62" stroke-width="1.6" stroke-opacity=".7"/><circle cx="286" cy="683" r="6.3" fill="url(#hero-window-gold)"/><path d="M286 677V689M280 683H292" fill="none" stroke="#33191e" stroke-width="1.1" opacity=".72"/><path d="M250 717V706Q251 704 252 702Q254 704 254 706V717ZM317 717V706Q318 704 319 702Q321 704 321 706V717Z" fill="url(#hero-window-gold)" opacity=".68"/><path d="M246 738V695L264 681M327 738V696L309 682" fill="none" stroke="#7584ac" stroke-opacity=".17" stroke-width="1"/><path d="M1164 566L1175 646L1178 680L1181 740H1147L1150 680L1153 646ZM1110 740V700L1148 680V740ZM1218 740V700L1180 680V740ZM1151 652L1146 676L1138 666ZM1177 652L1182 676L1190 666Z" fill="#060814"/><path d="M1164 556V574M1158 563H1170" fill="none" stroke="#a58a90" stroke-opacity=".6" stroke-width="1.4" stroke-linecap="round"/><ellipse cx="1164" cy="676" rx="44" ry="34" fill="url(#hero-window-glow)" opacity=".4"/><path d="M1160 641V619Q1162 616 1164 612Q1166 616 1168 619V641Z" fill="url(#hero-window-gold)" opacity=".9"/><circle cx="1164" cy="691" r="9" fill="#0d0d18" stroke="#b58c62" stroke-width="1.6" stroke-opacity=".7"/><circle cx="1164" cy="691" r="6.3" fill="url(#hero-window-gold)"/><path d="M1164 685V697M1158 691H1170" fill="none" stroke="#33191e" stroke-width="1.1" opacity=".72"/><path d="M1126 723V712Q1127 710 1128 708Q1130 710 1130 712V723ZM1197 723V712Q1198 710 1199 708Q1201 710 1201 712V723Z" fill="url(#hero-window-gold)" opacity=".68"/><path d="M1115 740V700L1138 688M1213 740V700L1191 688M1169 678V708" fill="none" stroke="#7584ac" stroke-opacity=".17" stroke-width="1"/><path d="M143 652C133 636 152 626 143 608C137 596 148 588 154 580M1391 656C1381 638 1401 626 1390 608" fill="none" stroke="#9ea9c9" stroke-opacity=".11" stroke-width="4" stroke-linecap="round" filter="url(#hero-blur-cloud)"/></g>
+<g id="hero-fog-back"><path d="M-80 736C30 712 136 730 236 714C340 698 440 720 544 708C650 696 750 718 858 708C968 698 1060 718 1164 704C1268 690 1370 710 1520 692V790C1410 806 1310 788 1204 796C1100 804 1000 786 892 796C790 804 700 786 596 796C500 806 400 790 300 802C190 814 80 798-80 818Z" fill="url(#hero-fog-back-grad)" opacity=".8" filter="url(#hero-blur-fog)"/><path d="M-80 770C60 748 170 770 288 750C410 730 520 760 640 746C760 732 870 758 990 746C1120 734 1240 756 1360 738C1420 730 1470 740 1520 734V830C1380 840 1260 826 1140 834C1010 842 880 820 750 832C620 844 500 822 380 836C250 850 110 828-80 852Z" fill="url(#hero-fog-back-grad)" opacity=".58" filter="url(#hero-blur-fog)"/><path d="M226 770C300 752 362 762 428 752C492 742 556 756 610 748C548 768 480 774 412 770C348 766 286 778 226 770Z" fill="#8f84ae" opacity=".17" filter="url(#hero-blur-cloud)"/><path d="M900 762C962 742 1024 756 1092 742C1160 728 1230 746 1300 736C1232 762 1164 758 1098 770C1032 782 958 776 900 762Z" fill="#a67f93" opacity=".15" filter="url(#hero-blur-cloud)"/></g>
+<g id="hero-tower"><path d="M286 908L318 876L342 882L368 846L394 856L420 824L446 836L472 808L498 820L522 792L548 802L574 788L602 796L628 788L652 798L674 792L700 806L726 798L752 820L776 808L802 832L828 824L856 852L882 846L908 876L934 872L964 902L1008 1040H262Z" fill="url(#hero-crag)"/><g><path d="M420 824L446 836L440 874L414 912L388 884L404 846Z" fill="url(#hero-crag-light)" opacity=".55"/><path d="M472 808L498 820L492 850L470 878L454 860L460 826Z" fill="url(#hero-crag-light)" opacity=".34"/><path d="M802 832L828 824L856 852L848 892L818 878L798 854Z" fill="url(#hero-crag-warm)" opacity=".7"/><path d="M752 820L776 808L780 842L762 864L740 852Z" fill="url(#hero-crag-warm)" opacity=".52"/><path d="M856 852L882 846L908 876L894 892L870 882Z" fill="url(#hero-crag-light)" opacity=".28"/><path d="M342 882L368 846L380 862L364 892L344 900Z" fill="url(#hero-crag-light)" opacity=".24"/></g><g><path d="M318 876L342 882L368 846M420 824L446 836L472 808M498 820L522 792M752 820L776 808L802 832M828 824L856 852L882 846" fill="none" stroke="#9aaed8" stroke-opacity=".22" stroke-width="1.3" stroke-linecap="round"/><path d="M752 820L776 808L802 832M828 824L856 852M522 792L548 802M472 808L498 820" fill="none" stroke="#f19a86" stroke-opacity=".3" stroke-width="1.2" stroke-linecap="round"/></g><g><path d="M604 116C601 162 595 208 584 260L624 260C613 212 607 164 604 116Z" fill="url(#hero-iron)"/><path d="M604 116C601 162 595 208 584 260M604 116C607 164 613 212 624 260" fill="none" stroke="url(#hero-iron-edge)" stroke-opacity=".7" stroke-width="1.25"/><path d="M605 122C604 172 608 220 611 258" fill="none" stroke="#8d9dca" stroke-opacity=".34" stroke-width="1"/><path d="M601 201V179Q602 176 604 173Q606 176 607 179V201Z" fill="url(#hero-window-gold)" opacity=".55"/><path d="M592 226L598 216L600 228ZM608 218L612 206L616 220ZM589 248L596 238L598 252ZM610 246L616 234L620 250Z" fill="url(#hero-iron)" stroke="#7786ad" stroke-opacity=".3" stroke-width=".7"/></g><g><path d="M566 218L569 240L573 276L572 276L571 304H560L560 276L558 276L562 240Z" fill="url(#hero-iron)" stroke="url(#hero-iron-edge)" stroke-opacity=".45" stroke-width=".9"/><path d="M588 208L591 230L595 264L594 264L593 292H584L583 264L582 264L586 230Z" fill="url(#hero-iron)" stroke="url(#hero-iron-edge)" stroke-opacity=".55" stroke-width=".9"/><path d="M620 208L622 230L626 264L625 264L624 292H615L614 264L613 264L617 230Z" fill="url(#hero-iron)" stroke="url(#hero-iron-edge)" stroke-opacity=".55" stroke-width=".9"/><path d="M638 218L642 240L646 276L644 276L644 304H633L632 276L631 276L635 240Z" fill="url(#hero-iron)" stroke="url(#hero-iron-warm)" stroke-opacity=".6" stroke-width=".9"/><path d="M643 246L647 274M645 244V282" fill="none" stroke="#c9887b" stroke-opacity=".45" stroke-width=".9"/></g><g><path d="M572 260L584 260L604 246L624 260L636 260L630 275L578 275Z" fill="url(#hero-iron)"/><path d="M574 258L604 243L634 258" fill="none" stroke="url(#hero-iron-edge)" stroke-opacity=".72" stroke-width="1.4"/><path d="M606 246L634 258" fill="none" stroke="#bf8279" stroke-opacity=".4" stroke-width="1.1"/><path d="M603 245L608 245L606 263L602 263Z" fill="#0b1020" stroke="#8796c0" stroke-opacity=".32" stroke-width=".8"/></g><g><path d="M558 268L650 268L662 660L542 660Z" fill="url(#hero-iron)"/><path d="M558 268L575 268L559 660L542 660Z" fill="#0a0f1f"/><path d="M634 268L650 268L662 660L650 660Z" fill="url(#hero-iron-warm)" opacity=".78"/><path d="M575 268L634 268L650 660L559 660Z" fill="url(#hero-iron)" opacity=".86"/><path d="M575 268L559 660M634 268L650 660" fill="none" stroke="#8a99c2" stroke-opacity=".24" stroke-width="1"/><path d="M634 268L650 660" fill="none" stroke="#e09983" stroke-opacity=".33" stroke-width="1.2"/><path d="M552 477H656M556 486H652M548 646H657M544 655H661" fill="none" stroke="#8594bd" stroke-opacity=".25" stroke-width="1.2"/><path d="M580 484V646M628 484V646" fill="none" stroke="#050711" stroke-opacity=".45" stroke-width="1.2"/></g><g><path d="M604 286C578 310 562 346 562 390V478H646V390C646 346 630 310 604 286Z" fill="#04060f" stroke="url(#hero-iron-edge)" stroke-opacity=".72" stroke-width="2.2"/><path d="M604 274C568 304 552 346 552 392V484H656V392C656 346 640 304 604 274Z" fill="none" stroke="url(#hero-iron-warm)" stroke-opacity=".5" stroke-width="2.4"/><path d="M573 476V386C573 350 584 318 604 296C624 318 635 350 635 386V476" fill="none" stroke="#8796bf" stroke-opacity=".3" stroke-width="1.1"/><ellipse cx="604" cy="440" rx="42" ry="38" fill="url(#hero-portal-glow)" opacity=".13"/><rect x="558" y="294" width="92" height="10" rx="2.5" fill="#0b0d1c" stroke="#8a97bc" stroke-opacity=".45" stroke-width="1"/><path d="M590 318L595 303H613L618 318Z" fill="url(#hero-bell-dark)" stroke="#b98d60" stroke-opacity=".45" stroke-width="1"/><rect x="600" y="303" width="8" height="17" fill="#3b2d2c"/></g><g><path d="M604 318C590 320 578 334 574 354C569 376 568 402 562 426C558 438 552 444 549 449C570 454 586 451 604 451C622 451 638 454 659 449C656 444 650 438 646 426C640 402 639 376 634 354C630 334 618 320 604 318Z" fill="url(#hero-bell)"/><ellipse cx="604" cy="448" rx="54" ry="8.5" fill="#070811" stroke="url(#hero-bell-rim)" stroke-width="1.3" stroke-opacity=".8"/><path d="M604 320C622 322 632 337 636 356C641 382 643 408 651 431C655 440 660 446 663 449" fill="none" stroke="#e3b47b" stroke-opacity=".58" stroke-width="1.5" stroke-linecap="round"/><path d="M604 320C588 322 578 337 573 356C568 382 565 407 559 430" fill="none" stroke="#8fa2d0" stroke-opacity=".32" stroke-width="1.25" stroke-linecap="round"/><path d="M576 350Q604 342 632 350M570 408Q604 398 638 408" fill="none" stroke="#d8aa73" stroke-opacity=".3" stroke-width="1.2"/><circle cx="604" cy="382" r="13" fill="none" stroke="#e0b079" stroke-opacity=".36" stroke-width="1.3"/><path d="M604 370V394M593 382H615M597 375L611 389M611 375L597 389" fill="none" stroke="#e0b079" stroke-opacity=".25" stroke-width="1"/><path d="M604 452C598 464 598 474 604 482C610 474 610 464 604 452Z" fill="#161522"/><circle cx="604" cy="477" r="5.2" fill="url(#hero-bell-rim)"/></g><g><path d="M548 436L559 458L564 482L560 660L566 820L534 838L538 660L542 560L545 482Z" fill="url(#hero-iron)"/><path d="M660 436L649 458L644 482L648 660L642 820L674 838L670 660L666 560L663 482Z" fill="url(#hero-iron-warm)"/><path d="M548 436L545 482L542 560L538 660L534 838M660 436L663 482L666 560L670 660L674 838" fill="none" stroke="#9aaad2" stroke-opacity=".28" stroke-width="1.1"/><path d="M559 458L564 482L560 660L566 820M649 458L644 482L648 660L642 820" fill="none" stroke="#d89280" stroke-opacity=".42" stroke-width="1.15"/><path d="M549 470L562 494M660 470L646 494M542 612L561 628M665 612L647 628M539 706L563 718M670 706L645 718" fill="none" stroke="#8392ba" stroke-opacity=".22" stroke-width="1"/><path d="M548 544V519Q548 516 550 513Q553 516 554 519V544Z" fill="#070a15" stroke="#8796bf" stroke-opacity=".3" stroke-width=".8"/><path d="M654 544V519Q655 516 658 513Q660 516 660 519V544Z" fill="url(#hero-window-gold)" opacity=".45"/></g><g><ellipse cx="604" cy="556" rx="114" ry="122" fill="url(#hero-window-glow)" opacity=".16"/><path d="M604 466C566 494 524 538 524 588V654H684V588C684 538 642 494 604 466Z" fill="#0a0d1c" stroke="url(#hero-iron-warm)" stroke-opacity=".75" stroke-width="2.1"/><path d="M604 482C572 506 536 544 536 590V646H672V590C672 544 636 506 604 482Z" fill="#070914" stroke="#8f7895" stroke-opacity=".42" stroke-width="1.5"/><path d="M604 472C570 497 532 540 530 588M604 472C638 497 676 540 678 588" fill="none" stroke="#a9b8dc" stroke-opacity=".22" stroke-width="1.1"/></g><g><circle cx="604" cy="556" r="70" fill="#070a15" stroke="url(#hero-iron-edge)" stroke-width="2.2" stroke-opacity=".8"/><circle cx="604" cy="556" r="66" fill="#1a0d1a" stroke="#3a1d2a" stroke-width="1.4"/><circle cx="604" cy="556" r="62" fill="url(#hero-rose-glass)" opacity=".96"/><path d="M621 553Q640 547 662 556Q640 565 621 559Z" fill="#521f41" opacity=".76" stroke="#1c0e19" stroke-width="1.5" stroke-opacity=".9"/><path d="M620 561Q640 566 654 585Q631 582 617 567Z" fill="#2a1b50" opacity=".76" stroke="#1c0e19" stroke-width="1.5" stroke-opacity=".9"/><path d="M615 569Q630 583 633 606Q614 592 609 572Z" fill="#862e45" opacity=".76" stroke="#1c0e19" stroke-width="1.5" stroke-opacity=".9"/><path d="M607 573Q613 592 604 614Q595 592 601 573Z" fill="#34204f" opacity=".76" stroke="#1c0e19" stroke-width="1.5" stroke-opacity=".9"/><path d="M599 572Q594 592 575 606Q578 583 593 569Z" fill="#521f41" opacity=".76" stroke="#1c0e19" stroke-width="1.5" stroke-opacity=".9"/><path d="M591 567Q577 582 554 585Q568 566 588 561Z" fill="#2a1b50" opacity=".76" stroke="#1c0e19" stroke-width="1.5" stroke-opacity=".9"/><path d="M587 559Q568 565 546 556Q568 547 587 553Z" fill="#862e45" opacity=".76" stroke="#1c0e19" stroke-width="1.5" stroke-opacity=".9"/><path d="M588 551Q568 546 554 527Q577 530 591 545Z" fill="#34204f" opacity=".76" stroke="#1c0e19" stroke-width="1.5" stroke-opacity=".9"/><path d="M593 543Q578 529 575 506Q594 520 599 540Z" fill="#521f41" opacity=".76" stroke="#1c0e19" stroke-width="1.5" stroke-opacity=".9"/><path d="M601 539Q595 520 604 498Q613 520 607 539Z" fill="#2a1b50" opacity=".76" stroke="#1c0e19" stroke-width="1.5" stroke-opacity=".9"/><path d="M609 540Q614 520 633 506Q630 529 615 543Z" fill="#862e45" opacity=".76" stroke="#1c0e19" stroke-width="1.5" stroke-opacity=".9"/><path d="M617 545Q631 530 654 527Q640 546 620 551Z" fill="#34204f" opacity=".76" stroke="#1c0e19" stroke-width="1.5" stroke-opacity=".9"/><path d="M667 554L672 554L672 558L667 558Z" fill="#f5c58e" opacity=".82"/><path d="M660 586L664 588L661 592L657 589Z" fill="#f5c58e" opacity=".58"/><path d="M637 609L640 613L636 616L634 612Z" fill="#f5c58e" opacity=".58"/><path d="M606 619L606 624L602 624L602 619Z" fill="#f5c58e" opacity=".82"/><path d="M574 612L572 616L568 613L571 609Z" fill="#f5c58e" opacity=".58"/><path d="M551 589L547 592L544 588L548 586Z" fill="#f5c58e" opacity=".58"/><path d="M541 558L536 558L536 554L541 554Z" fill="#f5c58e" opacity=".82"/><path d="M548 526L544 524L547 520L551 523Z" fill="#f5c58e" opacity=".58"/><path d="M571 503L568 499L572 496L574 500Z" fill="#f5c58e" opacity=".58"/><path d="M602 493L602 488L606 488L606 493Z" fill="#f5c58e" opacity=".82"/><path d="M634 500L636 496L640 499L637 503Z" fill="#f5c58e" opacity=".58"/><path d="M657 523L661 520L664 524L660 526Z" fill="#f5c58e" opacity=".58"/><circle cx="604" cy="556" r="62" fill="none" stroke="url(#hero-rose-rim)" stroke-width="2.2"/><circle cx="604" cy="556" r="28" fill="none" stroke="#f0b77f" stroke-opacity=".38" stroke-width="1.25"/><circle cx="604" cy="556" r="24" fill="url(#hero-portal-glow)" opacity=".26"/><circle cx="604" cy="556" r="15.5" fill="#150c16" stroke="#ffd39b" stroke-opacity=".82" stroke-width="1.5"/><circle cx="604" cy="556" r="11" fill="url(#hero-rose-glass)"/><path d="M609 552L626 522L605 550L600 562Z" fill="#f8c985" stroke="#3b1d22" stroke-width=".9" stroke-opacity=".8"/><path d="M603 551L585 534L599 555L609 561Z" fill="#f3bd77" stroke="#3b1d22" stroke-width=".9" stroke-opacity=".8"/><circle cx="604" cy="556" r="8.8" fill="#26141d" stroke="#ffd49c" stroke-width="1.6"/><circle cx="604" cy="556" r="3.7" fill="url(#hero-rose-glass)"/></g><g><path d="M604 662C574 688 548 721 546 752V817H662V752C662 721 636 688 604 662Z" fill="none" stroke="url(#hero-iron-warm)" stroke-opacity=".72" stroke-width="2.6"/><path d="M604 668C580 690 558 722 558 752V806H650V752C650 722 628 690 604 668Z" fill="url(#hero-portal-dark)" stroke="url(#hero-iron-edge)" stroke-opacity=".65" stroke-width="2.2"/><g clip-path="url(#hero-portal-clip)"><ellipse cx="604" cy="796" rx="48" ry="56" fill="url(#hero-portal-glow)" opacity=".6"/><path d="M589 720V812M604 698V812M619 720V812" fill="none" stroke="#160f1b" stroke-opacity=".78" stroke-width="1.4"/><path d="M604 714V807" fill="none" stroke="#ffbd82" stroke-opacity=".28" stroke-width="1.2"/><circle cx="596.5" cy="773" r="2.3" fill="#d9a56c" opacity=".78"/><circle cx="611.5" cy="773" r="2.3" fill="#d9a56c" opacity=".78"/></g><path d="M604 684L580 708M604 684L628 708M583 739H625" fill="none" stroke="#a97968" stroke-opacity=".3" stroke-width="1.1"/><rect x="548" y="793" width="112" height="9" fill="#1d1b2c" stroke="#8d8aab" stroke-opacity=".25" stroke-width="1"/><rect x="538" y="802" width="132" height="12" fill="#0c0e1b" stroke="#8b95b7" stroke-opacity=".22" stroke-width="1"/><path d="M549 620V591Q550 588 552 585Q554 588 555 591V620Z" fill="url(#hero-window-gold)" opacity=".6"/><path d="M653 620V591Q654 588 656 585Q658 588 659 591V620Z" fill="url(#hero-window-gold)" opacity=".76"/><path d="M560 640V670M648 640V670" fill="none" stroke="#050711" stroke-opacity=".6" stroke-width="1.2"/></g><g><path d="M478 806L508 786L534 800L552 792L566 826L540 862L494 852Z" fill="url(#hero-crag)"/><path d="M478 806L508 786L534 800L552 792" fill="none" stroke="#90a5d0" stroke-opacity=".26" stroke-width="1.25"/><path d="M654 792L676 786L704 800L736 794L762 820L742 866L690 876L656 836Z" fill="url(#hero-crag)"/><path d="M654 792L676 786L704 800L736 794L762 820" fill="none" stroke="url(#hero-crag-warm)" stroke-opacity=".75" stroke-width="1.4"/><path d="M690 822L714 842L706 872M508 820L528 834L520 852M736 830L748 852" fill="none" stroke="#7689b3" stroke-opacity=".2" stroke-width="1"/><path d="M662 804L680 824L674 846" fill="none" stroke="#cc796e" stroke-opacity=".22" stroke-width="1"/></g></g>
+<g id="hero-ravens"><use href="#hero-raven-a" transform="translate(1064 212) rotate(-14) scale(1.32 1.346)"/><use href="#hero-raven-c" transform="translate(702 146) rotate(26) scale(0.98 0.931)"/><use href="#hero-raven-b" transform="translate(1114 354) rotate(-24) scale(0.72 0.619)"/><use href="#hero-raven-b" transform="translate(472 240) rotate(15) scale(0.58 0.522)"/><use href="#hero-raven-a" transform="translate(308 156) rotate(-18) scale(0.46 0.414)"/><use href="#hero-raven-c" transform="translate(1264 116) rotate(32) scale(0.46 0.414)"/><use href="#hero-raven-a" transform="translate(760 92) rotate(20) scale(0.5 0.475)"/><use href="#hero-raven-b" transform="translate(788 126) rotate(-11) scale(0.34 0.306)"/><use href="#hero-raven-c" transform="translate(528 118) rotate(-30) scale(0.34 0.299)"/><use href="#hero-raven-b" transform="translate(925 74) rotate(28) scale(0.3 0.246)"/><use href="#hero-raven-a" transform="translate(1232 252) rotate(-28) scale(0.42 0.378)"/><use href="#hero-raven-b" transform="translate(356 292) rotate(-10) scale(0.34 0.292)"/><use href="#hero-raven-c" transform="translate(1302 314) rotate(16) scale(0.27 0.23)"/><use href="#hero-raven-b" transform="translate(164 224) rotate(18) scale(0.28 0.235)"/><use href="#hero-raven-b" transform="translate(1008 130) rotate(-32) scale(0.25 0.205)"/><use href="#hero-raven-a" transform="translate(404 120) rotate(12) scale(0.23 0.184)"/><use href="#hero-raven-c" transform="translate(852 160) rotate(-8) scale(0.2 0.16)"/><use href="#hero-raven-b" transform="translate(1340 178) rotate(14) scale(0.22 0.167)"/><use href="#hero-raven-c" transform="translate(242 346) rotate(-16) scale(0.22 0.176)"/><use href="#hero-raven-a" transform="translate(1164 430) rotate(-22) scale(0.22 0.176)"/><g transform="translate(588.5 211) scale(.48)"><path d="M-14 18C-8 11-6 5-5 0C-8-3-9-9-5-14C-2-19 4-21 9-18C12-16 13-12 12-9L23-6L12-4C11 1 7 5 4 7C2 11 2 16 5 23L-3 19L-9 26L-8 16Z" fill="#060812"/><path d="M-5-14C-1-19 5-21 10-17C6-18 1-16-2-12ZM-8 16L-14 18L-9 26L-3 19L3 24L4 7C0 12-4 15-8 16Z" fill="url(#hero-raven-wing)" opacity=".9"/><path d="M9-18C12-16 13-12 12-9L22-6L12-4" fill="none" stroke="#8b9cc8" stroke-opacity=".34" stroke-width=".8" stroke-linecap="round"/></g><g transform="translate(1196 692) scale(.4) rotate(14)"><path d="M-14 18C-8 11-6 5-5 0C-8-3-9-9-5-14C-2-19 4-21 9-18C12-16 13-12 12-9L23-6L12-4C11 1 7 5 4 7C2 11 2 16 5 23L-3 19L-9 26L-8 16Z" fill="#060812"/><path d="M-5-14C-1-19 5-21 10-17C6-18 1-16-2-12ZM-8 16L-14 18L-9 26L-3 19L3 24L4 7C0 12-4 15-8 16Z" fill="url(#hero-raven-wing)" opacity=".9"/><path d="M9-18C12-16 13-12 12-9L22-6L12-4" fill="none" stroke="#8b9cc8" stroke-opacity=".34" stroke-width=".8" stroke-linecap="round"/></g></g>
+<g id="hero-trees"><g><path d="M-24 1080C6 1034 34 996 50 946C60 908 68 866 66 824C64 780 50 738 24 692L46 678C68 712 82 748 88 784C96 746 112 706 140 668L162 676C140 710 120 752 112 800C108 846 112 896 134 944C154 982 190 1028 226 1080Z" fill="url(#hero-tree-bark)"/><path d="M54 918C22 942-8 958-36 968" fill="none" stroke="#070915" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M74 954C44 984 12 1002-24 1016" fill="none" stroke="#070915" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M120 970C148 994 180 1022 206 1060" fill="none" stroke="#070915" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 790C48 756 30 736 6 718C-14 704-30 696-48 678" fill="none" stroke="#070915" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 718C2 696-6 674-22 654C-30 642-36 630-42 614" fill="none" stroke="#070915" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M-22 654C-14 634-6 622 2 606" fill="none" stroke="#070915" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 736C20 716 24 694 16 676C12 664 4 652 0 640" fill="none" stroke="#070915" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-12 704C-26 720-44 728-64 728" fill="none" stroke="#070915" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M88 790C100 750 118 710 140 672" fill="none" stroke="#070915" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M140 672C160 636 180 596 198 556" fill="none" stroke="#070915" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M198 556C212 528 222 512 230 494C238 478 242 464 246 448" fill="none" stroke="#070915" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M230 494C232 474 236 456 244 440" fill="none" stroke="#070915" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M120 704C112 676 104 650 92 626C86 610 78 596 68 584" fill="none" stroke="#070915" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M92 626C80 634 66 636 52 632" fill="none" stroke="#070915" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M154 640C174 626 196 618 216 606C232 596 244 584 256 570" fill="none" stroke="#070915" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M216 606C224 592 228 578 230 564" fill="none" stroke="#070915" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M196 618C202 630 212 640 226 646" fill="none" stroke="#070915" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M180 596C164 584 150 566 142 546C138 534 136 522 132 510" fill="none" stroke="#070915" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M150 566C136 570 124 568 112 562" fill="none" stroke="#070915" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M200 554C214 546 228 536 240 522C250 512 258 506 268 502" fill="none" stroke="#070915" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M108 838C130 810 156 788 186 772C220 754 250 734 282 706" fill="none" stroke="#070915" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M156 788C172 798 186 814 196 832C210 832 222 836 232 844" fill="none" stroke="#070915" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M220 756C224 732 236 710 252 690C264 680 274 668 280 656" fill="none" stroke="#070915" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M236 710C232 694 232 680 236 664" fill="none" stroke="#070915" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M282 706C296 698 306 686 312 672" fill="none" stroke="#070915" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M186 772C198 744 214 722 236 706" fill="none" stroke="#070915" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M104 858C142 862 178 854 212 836C226 828 238 822 252 822" fill="none" stroke="#070915" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M212 836C220 850 230 858 242 864" fill="none" stroke="#070915" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M178 854C184 872 196 884 212 892" fill="none" stroke="#070915" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M142 672C126 656 106 646 84 642" fill="none" stroke="#070915" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 642C70 630 60 614 54 598" fill="none" stroke="#070915" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><g><path d="M66 824C54 878 30 932 4 974M112 800C108 848 112 896 134 944" fill="none" stroke="#4e5f85" stroke-opacity=".24" stroke-width="1.8" stroke-linecap="round"/><path d="M94 792C104 752 122 714 142 680C162 644 182 604 200 562C212 536 222 518 230 498" fill="none" stroke="url(#hero-tree-warm)" stroke-opacity=".62" stroke-width="1.7" stroke-linecap="round"/><path d="M86 792C70 758 52 730 32 710" fill="none" stroke="url(#hero-tree-cool)" stroke-opacity=".5" stroke-width="1.4" stroke-linecap="round"/><path d="M32 734C20 716 22 694 14 676M156 640C176 626 198 618 218 606" fill="none" stroke="url(#hero-tree-warm)" stroke-opacity=".35" stroke-width="1.1" stroke-linecap="round"/><ellipse cx="82" cy="844" rx="8" ry="14" fill="#02030a" stroke="#3d4968" stroke-opacity=".36" stroke-width="1.2"/><path d="M70 906L64 938L68 970M98 914L108 952L104 986" fill="none" stroke="#03040b" stroke-opacity=".55" stroke-width="1.7" stroke-linecap="round"/><path d="M216 606q-4 14-2 26M230 494q3 12 0 22M92 626q-3 9-2 18M252 690q-2 10 1 20M142 546q4 9 2 18" fill="none" stroke="#7482a4" stroke-opacity=".28" stroke-width="1.2" stroke-linecap="round"/></g></g><g><path d="M1306 1020C1320 956 1330 900 1325 846C1320 790 1300 738 1278 684C1266 654 1252 624 1240 598L1258 588C1270 612 1288 640 1304 664C1306 618 1322 566 1350 520C1372 484 1398 450 1430 420L1442 430C1410 462 1388 496 1370 532C1352 572 1340 622 1342 672C1362 640 1392 610 1424 586L1436 598C1402 624 1374 658 1352 698C1350 758 1368 820 1394 876C1414 920 1440 958 1472 990L1472 1080H1280Z" fill="url(#hero-tree-bark)"/><path d="M1322 928C1298 974 1266 1012 1226 1042" fill="none" stroke="#070915" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><path d="M1360 920C1364 960 1380 1000 1404 1038" fill="none" stroke="#070915" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M1396 944C1420 976 1448 996 1484 1010" fill="none" stroke="#070915" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M1250 592C1230 548 1214 502 1206 456C1200 420 1198 388 1204 354" fill="none" stroke="#070915" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M1204 354C1208 330 1218 308 1232 288C1246 276 1258 270 1272 264" fill="none" stroke="#070915" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M1206 456C1182 434 1164 408 1152 380C1140 370 1128 354 1120 338" fill="none" stroke="#070915" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M1200 420C1222 408 1240 390 1252 370C1260 356 1264 340 1264 324" fill="none" stroke="#070915" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M1290 676C1268 654 1244 632 1224 606C1208 586 1192 564 1176 548" fill="none" stroke="#070915" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M1224 606C1206 612 1188 614 1172 610" fill="none" stroke="#070915" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M1176 548C1162 544 1148 542 1136 544" fill="none" stroke="#070915" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M1330 560C1338 500 1346 446 1362 398C1374 360 1392 326 1416 296" fill="none" stroke="#070915" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M1392 332C1404 302 1424 276 1448 254" fill="none" stroke="#070915" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M1362 398C1342 378 1324 352 1312 326C1300 312 1294 296 1290 280" fill="none" stroke="#070915" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M1374 360C1398 354 1420 342 1440 326" fill="none" stroke="#070915" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M1346 446C1328 432 1312 420 1298 414" fill="none" stroke="#070915" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M1400 520C1426 500 1454 486 1480 476C1492 484 1500 496 1506 512" fill="none" stroke="#070915" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M1454 486C1458 466 1468 450 1480 438" fill="none" stroke="#070915" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M1360 760C1394 744 1426 736 1458 738C1432 718 1440 704 1452 692" fill="none" stroke="#070915" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M1312 820C1284 824 1260 818 1240 804" fill="none" stroke="#070915" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M1318 864C1282 858 1250 844 1220 826C1202 826 1186 832 1172 844" fill="none" stroke="#070915" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M1250 844C1242 862 1230 876 1214 888" fill="none" stroke="#070915" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><g><path d="M1308 996C1320 946 1324 894 1318 846C1314 794 1296 738 1274 684" fill="none" stroke="url(#hero-tree-warm)" stroke-opacity=".6" stroke-width="1.8" stroke-linecap="round"/><path d="M1288 674C1264 650 1240 628 1220 602C1204 582 1188 562 1174 546" fill="none" stroke="#d38d7e" stroke-opacity=".43" stroke-width="1.5" stroke-linecap="round"/><path d="M1252 592C1232 546 1216 500 1208 454C1202 420 1200 390 1206 356" fill="none" stroke="url(#hero-tree-warm)" stroke-opacity=".52" stroke-width="1.35" stroke-linecap="round"/><path d="M1374 528C1356 570 1344 620 1346 672C1366 640 1394 610 1426 588" fill="none" stroke="url(#hero-tree-cool)" stroke-opacity=".34" stroke-width="1.3" stroke-linecap="round"/><path d="M1428 424C1404 446 1384 474 1368 506M1458 486C1462 468 1470 450 1480 440" fill="none" stroke="url(#hero-tree-cool)" stroke-opacity=".35" stroke-width="1.1" stroke-linecap="round"/><path d="M1370 398q4 14 1 28M1312 326q-3 12-1 22M1220 826q3 12 8 22M1250 844q-2 12-8 20" fill="none" stroke="#7887a8" stroke-opacity=".27" stroke-width="1.2" stroke-linecap="round"/><path d="M1324 690C1336 728 1340 770 1337 808M1356 678C1376 716 1390 758 1398 800M1318 872C1340 900 1354 928 1368 954" fill="none" stroke="#3e4d70" stroke-opacity=".25" stroke-width="1.5" stroke-linecap="round"/></g></g></g>
+<g id="hero-graveyard"><path d="M-20 932C70 908 140 922 220 902C310 880 380 898 460 882C550 864 630 880 720 872C820 864 900 880 990 868C1080 856 1160 880 1240 876C1330 870 1400 890 1470 902V1080H-20Z" fill="url(#hero-ground)"/><path d="M-20 932C70 908 140 922 220 902C310 880 380 898 460 882C550 864 630 880 720 872C820 864 900 880 990 868C1080 856 1160 880 1240 876C1330 870 1400 890 1470 902" fill="none" stroke="#7387b2" stroke-opacity=".13" stroke-width="1.25"/><ellipse cx="360" cy="916" rx="21.8" ry="6.5" fill="#010208" opacity=".62"/><g><path d="M343 912V881A17 17 0 0 1 377 881V912Z" fill="#080d19"/><path d="M343 881A17 17 0 0 1 377 881" fill="none" stroke="url(#hero-stone-rim)" stroke-opacity=".26" stroke-width="1"/></g><ellipse cx="402" cy="910" rx="17.9" ry="6.5" fill="#010208" opacity=".62"/><g><path d="M388 906V885Q388 874 402 868Q416 874 416 885V906Z" fill="#080d19"/><path d="M388 885Q388 874 402 868Q416 874 416 885" fill="none" stroke="url(#hero-stone-rim)" stroke-opacity=".26" stroke-width="1"/></g><ellipse cx="946" cy="916" rx="21.8" ry="6.5" fill="#010208" opacity=".62"/><g><path d="M929 912V883A17 17 0 0 1 963 883V912Z" fill="#080d19"/><path d="M929 883A17 17 0 0 1 963 883" fill="none" stroke="url(#hero-stone-rim)" stroke-opacity=".26" stroke-width="1"/></g><ellipse cx="1036" cy="912" rx="25.6" ry="6.5" fill="#010208" opacity=".62"/><g><path d="M1016 908V876A20 20 0 0 1 1056 876V908Z" fill="#080d19"/><path d="M1016 876A20 20 0 0 1 1056 876" fill="none" stroke="url(#hero-stone-rim)" stroke-opacity=".26" stroke-width="1"/></g><ellipse cx="1082" cy="924" rx="17.9" ry="6.5" fill="#010208" opacity=".62"/><g><path d="M1068 920V901Q1068 890 1082 884Q1096 890 1096 901V920Z" fill="#080d19"/><path d="M1068 901Q1068 890 1082 884Q1096 890 1096 901" fill="none" stroke="url(#hero-stone-rim)" stroke-opacity=".26" stroke-width="1"/></g><g><path d="M546 918V888M536 900H556" fill="none" stroke="#070b16" stroke-width="4" stroke-linecap="round"/><path d="M906 920V894M898 904H914" fill="none" stroke="#070b16" stroke-width="3.4" stroke-linecap="round"/><path d="M1124 926V898M1115 910H1133" fill="none" stroke="#080c18" stroke-width="4" stroke-linecap="round"/></g><ellipse cx="112" cy="942" rx="37.1" ry="6.5" fill="#010208" opacity=".62"/><g transform="rotate(-7 112 938)"><path d="M83 938V871A29 29 0 0 1 141 871V938Z" fill="url(#hero-stone-near)"/><path d="M83 871A29 29 0 0 1 141 871" fill="none" stroke="url(#hero-stone-rim)" stroke-opacity=".58" stroke-width="1.5"/><path d="M89 928V878A23 23 0 0 1 135 878V928Z" fill="#080c18" fill-opacity=".72" stroke="#6f84af" stroke-opacity=".26" stroke-width="1.15"/><path d="M112 876V901M103 886H121" fill="none" stroke="#95a9d2" stroke-opacity=".28" stroke-width="2.3" stroke-linecap="round"/><path d="M112 880L117 887L112 894L107 887Z" fill="none" stroke="#7e94bf" stroke-opacity=".24" stroke-width="1.1"/><path d="M88 924V896M136 922V902" fill="none" stroke="#050812" stroke-opacity=".55" stroke-width="1.1"/><path d="M132 868L126 884L134 894M136 904L128 914" fill="none" stroke="#010208" stroke-opacity=".62" stroke-width="1.5" stroke-linecap="round"/><rect x="76" y="934" width="72" height="12" rx="2" fill="#070b15" stroke="#46587e" stroke-opacity=".32" stroke-width="1"/><path d="M79 935H145" fill="none" stroke="#8ea2cd" stroke-opacity=".22" stroke-width="1"/></g><ellipse cx="208" cy="950" rx="61.4" ry="6.5" fill="#010208" opacity=".62"/><g><path d="M160 946V856Q160 817 208 796Q256 817 256 856V946Z" fill="url(#hero-stone-near)"/><path d="M160 856Q160 817 208 796Q256 817 256 856" fill="none" stroke="url(#hero-stone-rim)" stroke-opacity=".58" stroke-width="1.5"/><path d="M168 936V858Q168 826 208 809Q248 826 248 858V936Z" fill="#080c18" fill-opacity=".72" stroke="#6f84af" stroke-opacity=".26" stroke-width="1.15"/><path d="M208 848V888M194 864H222" fill="none" stroke="#95a9d2" stroke-opacity=".28" stroke-width="2.3" stroke-linecap="round"/><path d="M208 855L216 866L208 878L200 866Z" fill="none" stroke="#7e94bf" stroke-opacity=".24" stroke-width="1.1"/><path d="M165 932V904M251 930V910" fill="none" stroke="#050812" stroke-opacity=".55" stroke-width="1.1"/><path d="M256 888L242 902L248 916L236 928M177 918L191 906M214 806L218 822L228 828" fill="none" stroke="#010208" stroke-opacity=".62" stroke-width="1.5" stroke-linecap="round"/><rect x="153" y="942" width="110" height="12" rx="2" fill="#070b15" stroke="#46587e" stroke-opacity=".32" stroke-width="1"/><path d="M156 943H260" fill="none" stroke="#8ea2cd" stroke-opacity=".22" stroke-width="1"/></g><ellipse cx="316" cy="937" rx="25.3" ry="6" fill="#010208" opacity=".62"/><g transform="rotate(3 316 934)"><circle cx="316" cy="834.6" r="12.4" fill="none" stroke="#080c18" stroke-width="5.1"/><path d="M316 934V790M299 835H333" fill="none" stroke="#080c18" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="316" cy="834.6" r="12.4" fill="none" stroke="#7c92c0" stroke-opacity=".28" stroke-width="1.1"/><path d="M299 830H333M300 839H332" fill="none" stroke="#0a0e1c" stroke-width="6.9" stroke-linecap="round"/><path d="M315 932V792" fill="none" stroke="#8599c4" stroke-opacity=".25" stroke-width="1.15" stroke-linecap="round"/><path d="M294 835H338" fill="none" stroke="#8599c4" stroke-opacity=".17" stroke-width="1.1" stroke-linecap="round"/><rect x="299.4" y="929" width="33.1" height="11" rx="2" fill="#070b15" stroke="#415275" stroke-opacity=".34" stroke-width="1"/></g><path d="M292 936l3-15m-3 15l-2-18m2 18l8-12M330 938l2-13m-2 13l5-16" fill="none" stroke="#050812" stroke-width="1.7" stroke-linecap="round"/><ellipse cx="1158" cy="952" rx="38.4" ry="6.5" fill="#010208" opacity=".62"/><g transform="rotate(4 1158 948)"><path d="M1128 948V891Q1128 867 1158 854Q1188 867 1188 891V948Z" fill="url(#hero-stone-near)"/><path d="M1128 891Q1128 867 1158 854Q1188 867 1188 891" fill="none" stroke="url(#hero-stone-rim)" stroke-opacity=".58" stroke-width="1.5"/><path d="M1134 938V897Q1134 878 1158 867Q1182 878 1182 897V938Z" fill="#080c18" fill-opacity=".72" stroke="#6f84af" stroke-opacity=".26" stroke-width="1.15"/><path d="M1158 887V911M1149 897H1167" fill="none" stroke="#95a9d2" stroke-opacity=".28" stroke-width="2.3" stroke-linecap="round"/><path d="M1158 891L1163 898L1158 905L1153 898Z" fill="none" stroke="#7e94bf" stroke-opacity=".24" stroke-width="1.1"/><path d="M1133 934V906M1183 932V912" fill="none" stroke="#050812" stroke-opacity=".55" stroke-width="1.1"/><path d="M1176 882L1170 898L1178 908" fill="none" stroke="#010208" stroke-opacity=".62" stroke-width="1.5" stroke-linecap="round"/><rect x="1121" y="944" width="74" height="12" rx="2" fill="#070b15" stroke="#46587e" stroke-opacity=".32" stroke-width="1"/><path d="M1124 945H1192" fill="none" stroke="#8ea2cd" stroke-opacity=".22" stroke-width="1"/></g><ellipse cx="1250" cy="960" rx="65.3" ry="6.5" fill="#010208" opacity=".62"/><g transform="rotate(-1 1250 956)"><path d="M1199 956V859Q1199 818 1250 796Q1301 818 1301 859V956Z" fill="url(#hero-stone-near)"/><path d="M1199 859Q1199 818 1250 796Q1301 818 1301 859" fill="none" stroke="url(#hero-stone-rim)" stroke-opacity=".58" stroke-width="1.5"/><path d="M1208 946V862Q1208 828 1250 809Q1292 828 1292 862V946Z" fill="#080c18" fill-opacity=".72" stroke="#6f84af" stroke-opacity=".26" stroke-width="1.15"/><path d="M1250 852V894M1235 869H1265" fill="none" stroke="#95a9d2" stroke-opacity=".28" stroke-width="2.3" stroke-linecap="round"/><path d="M1250 859L1258 871L1250 883L1242 871Z" fill="none" stroke="#7e94bf" stroke-opacity=".24" stroke-width="1.1"/><path d="M1204 942V914M1296 940V920" fill="none" stroke="#050812" stroke-opacity=".55" stroke-width="1.1"/><path d="M1301 886L1287 902L1293 916L1279 932M1215 926L1230 914M1255 808L1260 824L1271 832" fill="none" stroke="#010208" stroke-opacity=".62" stroke-width="1.5" stroke-linecap="round"/><rect x="1192" y="952" width="116" height="12" rx="2" fill="#070b15" stroke="#46587e" stroke-opacity=".32" stroke-width="1"/><path d="M1195 953H1305" fill="none" stroke="#8ea2cd" stroke-opacity=".22" stroke-width="1"/></g><ellipse cx="1374" cy="951" rx="26.4" ry="6" fill="#010208" opacity=".62"/><g transform="rotate(-2 1374 948)"><circle cx="1374" cy="841.7" r="13" fill="none" stroke="#080c18" stroke-width="5.3"/><path d="M1374 948V794M1357 842H1391" fill="none" stroke="#080c18" stroke-width="7.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1374" cy="841.7" r="13" fill="none" stroke="#7c92c0" stroke-opacity=".28" stroke-width="1.1"/><path d="M1357 837H1391M1358 846H1390" fill="none" stroke="#0a0e1c" stroke-width="7.2" stroke-linecap="round"/><path d="M1373 946V796" fill="none" stroke="#8599c4" stroke-opacity=".25" stroke-width="1.15" stroke-linecap="round"/><path d="M1351 842H1397" fill="none" stroke="#8599c4" stroke-opacity=".17" stroke-width="1.1" stroke-linecap="round"/><rect x="1356.7" y="943" width="34.6" height="11" rx="2" fill="#070b15" stroke="#415275" stroke-opacity=".34" stroke-width="1"/></g><ellipse cx="1462" cy="950" rx="34.6" ry="6.5" fill="#010208" opacity=".62"/><g transform="rotate(5 1462 946)"><path d="M1435 946V889A27 27 0 0 1 1489 889V946Z" fill="url(#hero-stone-near)"/><path d="M1435 889A27 27 0 0 1 1489 889" fill="none" stroke="url(#hero-stone-rim)" stroke-opacity=".58" stroke-width="1.5"/><path d="M1441 936V896A21 21 0 0 1 1483 896V936Z" fill="#080c18" fill-opacity=".72" stroke="#6f84af" stroke-opacity=".26" stroke-width="1.15"/><path d="M1462 891V913M1454 900H1470" fill="none" stroke="#95a9d2" stroke-opacity=".28" stroke-width="2.3" stroke-linecap="round"/><path d="M1462 895L1466 902L1462 908L1458 902Z" fill="none" stroke="#7e94bf" stroke-opacity=".24" stroke-width="1.1"/><path d="M1440 932V904M1484 930V910" fill="none" stroke="#050812" stroke-opacity=".55" stroke-width="1.1"/><path d="M1470 898L1466 912" fill="none" stroke="#010208" stroke-opacity=".62" stroke-width="1.5" stroke-linecap="round"/><rect x="1428" y="942" width="68" height="12" rx="2" fill="#070b15" stroke="#46587e" stroke-opacity=".32" stroke-width="1"/><path d="M1431 943H1493" fill="none" stroke="#8ea2cd" stroke-opacity=".22" stroke-width="1"/></g><path d="M46 928l3-16m-3 16l-5-12m5 12l7-11M142 928l2-13m-2 13l6-15M276 922l3-17m-3 17l-5-12m5 12l8-9M366 907l2-11m-2 11l5-13M468 894l2-11m-2 11l4-13M1030 890l2-12m-2 12l4-13M1122 932l3-15m-3 15l-4-12m4 12l7-10M1338 936l2-12m-2 12l5-15M1406 930l3-15m-3 15l-4-11m4 11l7-9M238 944l2-12m-2 12l5-14" fill="none" stroke="#050812" stroke-width="1.7" stroke-linecap="round"/></g>
+<rect x="0" y="540" width="1440" height="540" fill="url(#hero-bottom-shade)"/>
+<g id="hero-fog-front"><path d="M-80 882C40 850 150 872 268 846C380 822 480 848 596 832C720 814 840 840 960 830C1090 818 1210 846 1330 826C1400 814 1470 828 1520 818V1010C1380 1000 1260 1018 1120 1004C980 990 860 1014 720 1002C580 990 450 1016 310 1002C180 990 60 1008-80 1020Z" fill="url(#hero-fog-front-grad)" opacity=".55" filter="url(#hero-blur-fog)"/><path d="M-80 918C80 894 200 918 330 896C470 872 590 900 720 884C850 868 970 894 1100 880C1230 866 1370 890 1520 872V1000C1370 990 1240 1010 1100 996C960 982 830 1008 690 994C550 980 420 1004 280 990C150 976 30 994-80 1004Z" fill="url(#hero-foreground-mist)" opacity=".46" filter="url(#hero-blur-fog)"/><path d="M260 856C350 838 420 850 500 840C590 828 660 846 740 838C820 830 900 844 990 838C1060 832 1120 842 1180 836C1100 862 1010 856 920 866C830 876 750 862 660 870C570 878 490 862 410 874C350 880 300 866 260 856Z" fill="url(#hero-fog-front-grad)" opacity=".42" filter="url(#hero-blur-cloud)"/><path d="M980 846C1060 830 1140 838 1210 828C1270 820 1330 830 1390 822C1330 842 1270 844 1210 850C1140 856 1060 852 980 854Z" fill="#b09ab4" opacity=".16" filter="url(#hero-blur-cloud)"/><path d="M30 866C100 852 170 858 240 848C290 842 330 848 370 842C330 862 270 860 210 870C150 878 90 872 30 866Z" fill="#8d9cc4" opacity=".14" filter="url(#hero-blur-cloud)"/><path d="M456 870C512 856 562 862 612 854C662 846 712 858 762 852C714 876 650 872 596 880C548 886 498 878 456 870Z" fill="#9b8aa8" opacity=".12" filter="url(#hero-blur-cloud)"/><path d="M-80 1018C120 990 300 1010 480 996C650 982 800 1004 980 994C1150 984 1320 1000 1520 982V1080H-80Z" fill="#0a0f20" opacity=".55" filter="url(#hero-blur-fog)"/></g>
+<g id="hero-embers"><ellipse cx="676.1" cy="411.6" rx="3" ry="3.5" fill="url(#hero-ember-glow)" opacity="0.3"/><circle cx="676.1" cy="411.6" r="0.7" fill="#ee775e" opacity="0.7"/><circle cx="692.3" cy="591.1" r="1.1" fill="#d3535a" opacity="0.4"/><circle cx="724.4" cy="552.7" r="1.2" fill="#ffad74" opacity="0.9"/><circle cx="684.7" cy="399.9" r="1.5" fill="#ffd09a" opacity="0.8"/><ellipse cx="687.6" cy="510.3" rx="6.3" ry="7.6" fill="url(#hero-ember-glow)" opacity="0.2"/><circle cx="687.6" cy="510.3" r="1.6" fill="#c74a58" opacity="0.5"/><circle cx="689" cy="441" r="1.5" fill="#ffd09a" opacity="0.5"/><circle cx="667.9" cy="383.2" r="1.6" fill="#f2b27e" opacity="0.7"/><ellipse cx="705.5" cy="451.9" rx="3.9" ry="4.7" fill="url(#hero-ember-glow)" opacity="0.3"/><circle cx="705.5" cy="451.9" r="1" fill="#c74a58" opacity="0.6"/><circle cx="681" cy="468.4" r="1.1" fill="#f2b27e" opacity="0.7"/><circle cx="688.5" cy="492.4" r="1.1" fill="#c74a58" opacity="0.7"/><ellipse cx="752.7" cy="362" rx="5.7" ry="6.9" fill="url(#hero-ember-glow)" opacity="0.4"/><circle cx="752.7" cy="362" r="1.4" fill="#d3535a" opacity="0.9"/><ellipse cx="163.3" cy="788.6" rx="3.9" ry="4.7" fill="url(#hero-ember-glow)" opacity="0.3"/><circle cx="163.3" cy="788.6" r="1" fill="#ffd09a" opacity="0.7"/><circle cx="309.1" cy="578.1" r="0.9" fill="#ee775e" opacity="0.7"/><circle cx="237.2" cy="673" r="1.6" fill="#ee775e" opacity="0.7"/><circle cx="193.4" cy="548.5" r="1.5" fill="#d3535a" opacity="0.4"/><ellipse cx="82.1" cy="779.4" rx="3.4" ry="4" fill="url(#hero-ember-glow)" opacity="0.2"/><circle cx="82.1" cy="779.4" r="0.8" fill="#ffd09a" opacity="0.4"/><circle cx="352" cy="550" r="0.9" fill="#ffd09a" opacity="0.6"/><circle cx="90.8" cy="850.8" r="1" fill="#f2b27e" opacity="0.3"/><circle cx="39" cy="805.3" r="1.6" fill="#ffad74" opacity="0.3"/><ellipse cx="183.5" cy="528.2" rx="2.9" ry="3.5" fill="url(#hero-ember-glow)" opacity="0.3"/><circle cx="183.5" cy="528.2" r="0.7" fill="#ee775e" opacity="0.8"/><ellipse cx="1103.6" cy="505.9" rx="6.6" ry="7.9" fill="url(#hero-ember-glow)" opacity="0.3"/><circle cx="1103.6" cy="505.9" r="1.6" fill="#c74a58" opacity="0.7"/><circle cx="1294.3" cy="814.4" r="0.6" fill="#ffad74" opacity="0.5"/><circle cx="1102.1" cy="479.1" r="1.2" fill="#c74a58" opacity="0.7"/><circle cx="1257.3" cy="647.9" r="1.3" fill="#f2b27e" opacity="0.3"/><circle cx="1065" cy="598.7" r="1.5" fill="#d3535a" opacity="0.8"/><ellipse cx="1178.3" cy="759.3" rx="6.3" ry="7.6" fill="url(#hero-ember-glow)" opacity="0.1"/><circle cx="1178.3" cy="759.3" r="1.6" fill="#d3535a" opacity="0.3"/><circle cx="1112.1" cy="748" r="1.3" fill="#c74a58" opacity="0.5"/><circle cx="1334.6" cy="915.2" r="1.5" fill="#f2b27e" opacity="0.7"/><circle cx="1127.4" cy="717.1" r="1.9" fill="#c74a58" opacity="0.3"/><circle cx="1127" cy="716.6" r="0.6" fill="#fff0d2" opacity="0.2"/><circle cx="1366.4" cy="520.1" r="1.8" fill="#ee775e" opacity="0.3"/><circle cx="1366" cy="519.6" r="0.6" fill="#fff0d2" opacity="0.2"/><ellipse cx="1174.4" cy="458.8" rx="6.1" ry="7.3" fill="url(#hero-ember-glow)" opacity="0.1"/><circle cx="1174.4" cy="458.8" r="1.5" fill="#d3535a" opacity="0.3"/><circle cx="1353.8" cy="795.1" r="0.8" fill="#ee775e" opacity="0.4"/><circle cx="331.8" cy="516.2" r="0.8" fill="#f2b27e" opacity="0.7"/><circle cx="221.2" cy="440.4" r="0.8" fill="#d3535a" opacity="0.6"/><circle cx="1169" cy="566.7" r="0.8" fill="#d3535a" opacity="0.3"/><circle cx="1145.2" cy="464.9" r="0.9" fill="#ffd09a" opacity="0.3"/><circle cx="1227.7" cy="279.7" r="0.7" fill="#c74a58" opacity="0.4"/><circle cx="1287.3" cy="521.3" r="1.1" fill="#ffd09a" opacity="0.5"/><circle cx="1118" cy="888.5" r="0.9" fill="#ffd09a" opacity="0.3"/><circle cx="1265.6" cy="906.5" r="1" fill="#f2b27e" opacity="0.2"/><circle cx="1215.7" cy="827" r="0.6" fill="#c74a58" opacity="0.2"/><circle cx="177.4" cy="760.7" r="0.9" fill="#f2b27e" opacity="0.2"/><circle cx="1409.8" cy="959.6" r="0.7" fill="#f2b27e" opacity="0.2"/><circle cx="55.3" cy="767" r="1" fill="#c74a58" opacity="0.3"/><circle cx="1031.8" cy="907.2" r="0.8" fill="#ffd09a" opacity="0.4"/><circle cx="1294.2" cy="913" r="0.6" fill="#f2b27e" opacity="0.2"/><circle cx="598.5" cy="903.7" r="0.7" fill="#ee775e" opacity="0.2"/><circle cx="230" cy="911.6" r="0.9" fill="#ee775e" opacity="0.3"/><circle cx="1161.7" cy="966.1" r="0.6" fill="#f2b27e" opacity="0.4"/><circle cx="607.8" cy="972.7" r="0.7" fill="#ee775e" opacity="0.4"/><use href="#hero-star4" transform="translate(694 300) scale(0.28)" fill="#ffd4a0" opacity="0.8"/><use href="#hero-star4" transform="translate(548 632) scale(0.22)" fill="#ffd4a0" opacity="0.7"/><use href="#hero-star4" transform="translate(1176 404) scale(0.24)" fill="#ffd4a0" opacity="0.7"/><use href="#hero-star4" transform="translate(1128 766) scale(0.2)" fill="#ffd4a0" opacity="0.7"/><use href="#hero-star4" transform="translate(258 520) scale(0.2)" fill="#ffd4a0" opacity="0.6"/><use href="#hero-star4" transform="translate(1302 616) scale(0.16)" fill="#ffd4a0" opacity="0.6"/></g>
+<rect x="0" y="0" width="1440" height="1080" fill="url(#hero-vignette)" id="hero-vignette-overlay"/></svg>
+
+          <!-- @coverHeroFx -->
+        </div>
+        <div class="cover-shade" aria-hidden="true"></div>
         <div class="cover-inner">
           <div class="cover-top">
-            <span class="cover-sigil">☽&nbsp;&nbsp;暗流涌动&nbsp;&nbsp;☾</span>
+            <span class="cover-sigil"><span class="sig-mark" data-ornament="moon" aria-hidden="true"></span>暗流涌动<span class="sig-mark" data-ornament="sun" aria-hidden="true"></span></span>
             <button class="btn btn-ghost btn-sm cover-rules" id="coverRulesBtn" type="button">规则</button>
           </div>
 
           <div class="cover-stage">
-            <div class="cover-art" aria-hidden="true">
-              <svg viewBox="0 0 1000 680" role="presentation">
-                <defs>
-                  <radialGradient id="coverMoon" cx="50%" cy="45%" r="55%">
-                    <stop offset="0%" stop-color="#f6e8c8" stop-opacity=".78"/>
-                    <stop offset="38%" stop-color="#d5b77a" stop-opacity=".42"/>
-                    <stop offset="100%" stop-color="#d5b77a" stop-opacity="0"/>
-                  </radialGradient>
-                  <linearGradient id="coverTower" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#25202a"/>
-                    <stop offset="100%" stop-color="#0a0d15"/>
-                  </linearGradient>
-                  <linearGradient id="coverHill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#111522"/>
-                    <stop offset="100%" stop-color="#06080d"/>
-                  </linearGradient>
-                  <filter id="coverBlur"><feGaussianBlur stdDeviation="14"/></filter>
-                </defs>
-                <circle cx="745" cy="135" r="210" fill="url(#coverMoon)" opacity=".75"/>
-                <circle cx="745" cy="135" r="68" fill="#d8c18b" opacity=".5"/>
-                <circle cx="772" cy="112" r="61" fill="#0b0d14" opacity=".23"/>
-                <path d="M0 612 Q150 545 315 595 T650 576 T1000 602 L1000 680 L0 680Z" fill="url(#coverHill)"/>
-                <path d="M0 646 Q210 584 410 632 T820 617 T1000 638 L1000 680 L0 680Z" fill="#06080d" opacity=".85"/>
-
-                <g opacity=".95">
-                  <path d="M420 598 L420 286 L446 286 L446 598Z" fill="url(#coverTower)"/>
-                  <path d="M554 598 L554 286 L580 286 L580 598Z" fill="url(#coverTower)"/>
-                  <path d="M454 598 L454 248 L546 248 L546 598Z" fill="url(#coverTower)"/>
-                  <path d="M450 252 L500 106 L550 252Z" fill="#22161d"/>
-                  <path d="M500 106 L500 30" stroke="#c9a76a" stroke-width="2" opacity=".4"/>
-                  <path d="M500 44 L500 86 M484 42 L500 76 L516 42" fill="none" stroke="#c9a76a" stroke-width="2" opacity=".35"/>
-                  <path d="M397 300 L397 598 L421 598 L421 310Z" fill="#0d1018"/>
-                  <path d="M579 300 L579 598 L603 598 L603 310Z" fill="#0d1018"/>
-                  <path d="M396 304 L409 274 L422 304Z" fill="#20151b"/>
-                  <path d="M578 304 L591 274 L604 304Z" fill="#20151b"/>
-                  <circle cx="500" cy="368" r="50" fill="#11131c" stroke="#c9a76a" stroke-opacity=".42" stroke-width="2"/>
-                  <circle cx="500" cy="368" r="39" fill="none" stroke="#c9a76a" stroke-opacity=".25" stroke-width="1"/>
-                  <path d="M500 368 L500 338 M500 368 L524 381" fill="none" stroke="#e0c68e" stroke-opacity=".62" stroke-width="3" stroke-linecap="round"/>
-                  <circle cx="500" cy="368" r="3" fill="#e0c68e" opacity=".7"/>
-                  <path d="M470 455 Q500 427 530 455 L530 598 L470 598Z" fill="#07090f"/>
-                  <path d="M476 518 Q500 500 524 518 L524 598 L476 598Z" fill="#07090f"/>
-                  <rect x="488" y="410" width="24" height="36" rx="12" fill="#b33a3a" opacity=".45"/>
-                  <rect x="488" y="468" width="24" height="36" rx="12" fill="#b33a3a" opacity=".42"/>
-                  <path d="M454 598 L546 598 L560 616 L440 616Z" fill="#0c0f17"/>
-                </g>
-                <g fill="none" stroke="#c9a76a" stroke-opacity=".16" stroke-width="1">
-                  <path d="M457 248 L457 598 M543 248 L543 598 M454 280 L546 280 M454 328 L546 328 M454 428 L546 428"/>
-                  <path d="M430 286 L430 598 M570 286 L570 598"/>
-                </g>
-                <g fill="#06080d">
-                  <path d="M105 555 Q155 525 208 538 Q165 544 128 576Z"/>
-                  <path d="M740 480 Q790 447 850 460 Q802 468 765 505Z"/>
-                  <path d="M850 540 Q884 515 920 524 Q887 531 864 553Z"/>
-                  <path d="M210 408 Q239 390 270 397 Q242 402 222 421Z"/>
-                </g>
-                <g fill="none" stroke="#c9a76a" stroke-opacity=".18" stroke-width="1.5">
-                  <path d="M110 532 Q152 498 202 516"/>
-                  <path d="M748 460 Q794 428 848 440"/>
-                </g>
-                <ellipse cx="500" cy="642" rx="380" ry="45" fill="#6e5c3c" opacity=".1" filter="url(#coverBlur)"/>
-              </svg>
-            </div>
-
             <div class="cover-copy">
-              <div class="cover-kicker">A GAME OF LIES &amp; BLOOD</div>
+              <div class="cover-kicker"><span class="k-line" aria-hidden="true"></span><span>A GAME OF LIES &amp; BLOOD</span><span class="k-line" aria-hidden="true"></span></div>
               <h1>血染钟楼</h1>
+              <div class="cover-rule" data-ornament="divider" aria-hidden="true"></div>
               <p>当钟声敲响，谎言与鲜血一同苏醒。</p>
               <button class="btn btn-primary btn-cover" id="coverStartBtn" type="button">开始游戏</button>
               <div class="cover-note">暗流涌动 · 5–12 人 · 说书人主持</div>
@@ -6993,12 +9063,14 @@ body:not([data-view="cover"]) .topbar { animation: cv-topbar-in 0.55s cubic-bezi
           <p class="hero-sub">你是说书人，还是小镇居民？</p>
           <div class="role-choice-grid">
             <button class="role-choice role-choice-player" id="choosePlayerBtn" type="button">
-              <span class="role-choice-mark">♟</span>
+              <span class="role-choice-mark" data-ornament="ui_player" aria-hidden="true"></span>
+              <span class="role-choice-kicker">PLAYER</span>
               <span class="role-choice-title">我是玩家</span>
               <span class="role-choice-sub">输入房间码加入</span>
             </button>
             <button class="role-choice role-choice-st" id="chooseStBtn" type="button">
-              <span class="role-choice-mark">◷</span>
+              <span class="role-choice-mark" data-ornament="ui_storyteller" aria-hidden="true"></span>
+              <span class="role-choice-kicker">STORYTELLER</span>
               <span class="role-choice-title">我是说书人</span>
               <span class="role-choice-sub">创建房间并主持</span>
             </button>
@@ -7116,6 +9188,7 @@ body:not([data-view="cover"]) .topbar { animation: cv-topbar-in 0.55s cubic-bezi
 <script src="emblems.js"></script>
 <script src="ornaments.js"></script>
 <script src="art.js"></script>
+<script src="eclipse.js"></script>
 <script src="online.js"></script>
 </body>
 </html>
