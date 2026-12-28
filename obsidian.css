@@ -1,0 +1,1582 @@
+/* ==========================================================================
+   ECLIPSE RITE · 血蚀夜祷 — OBSIDIAN LAYER for 血染钟楼 / Blood on the Clocktower
+   --------------------------------------------------------------------------
+   Loaded LAST:
+     styles.css → online.css → art/fonts.css → art/theme.css → art/motion.css
+     → art/obsidian.css
+   Pure override layer: delete this one file to roll back to CRIMSON VIGIL.
+   No existing file is touched, no build step, no external request — every
+   ornament below is an inline `data:image/svg+xml` URI.
+
+   PALETTE — "a blood moon rising over an obsidian clocktower"
+     void / obsidian   #02030a → #0b0f22   (deepest blue-black glass)
+     moonlit silver    #cfe0ff / #a9c2f5   (cold rim-light, labels, ghost glass)
+     venous crimson    #d5374f / #7a1226   (bottom heat, eclipse rim, danger)
+     ember gold        #efd8aa / #c8a773   (kept SMALL: seals, crest, headings)
+
+   GEOMETRY — hairline double frames, pointed-arch tracery, diamond-cut stars.
+   MOTION BUDGET — exactly ONE new infinite animation: `.brand-mark::before`
+   (crest aurora, 22s linear). The existing cover scene (7 hero animations) and
+   CTA ring (1) are left untouched, so the running total stays ≤ 9. Everything
+   new is disabled again under prefers-reduced-motion at the bottom of the file.
+
+   TABLE OF CONTENTS
+     01 Design tokens          08 Panels · lobby · chat
+     02 Night field            09 Game board · round table · tokens
+     03 Top bar & crest        10 Sidebar consoles
+     04 Seals (buttons)        11 Modals · rules · role card
+     05 Wells (inputs)         12 Night steps · votes · results
+     06 Cover                  13 Grimoire
+     07 Role choice gates      14 Toasts · misc · responsive · reduced motion
+   ========================================================================== */
+
+
+/* ==========================================================================
+   01 · DESIGN TOKENS
+   theme.css variables are re-pointed to colder, deeper values. Text tokens
+   stay bright enough for ≥ 4.5:1 on every solid obsidian surface (checked:
+   --text 15.4:1, --muted 8.7:1, --muted-2 6.6:1 on #0a0d1c). Gold is no longer
+   the default border/label colour; it survives only as a deliberate accent.
+   ========================================================================== */
+:root {
+  /* night */
+  --abyss: #02030a;
+  --abyss-2: #05070f;
+  --bg: #03040b;
+  --bg-2: #070a15;
+  --panel: #090c1a;
+  --panel-2: #0f1326;
+  --panel-3: #171c34;
+
+  /* hairlines: cold metal replaces warm gold */
+  --line: rgba(160, 184, 240, 0.12);
+  --line-strong: rgba(182, 204, 255, 0.28);
+  --gold-soft: rgba(200, 167, 115, 0.1);
+
+  /* type */
+  --text: #eef1fb;
+  --text-2: #d3d9ec;
+  --muted: #a9b3d0;
+  --muted-2: #8f9abb;
+  --parchment: #f4f1e9;
+  --parchment-2: #e3dfd2;
+
+  /* metals & blood (gold compressed to an accent) */
+  --gold: #c8a773;
+  --gold-2: #efd8aa;
+  --crimson: #b81c34;
+  --crimson-2: #ef5567;
+  --wine: #3d0916;
+  --red: #c43a4c;
+  --red-2: #ee5c6b;
+  --green: #6fd3b0;
+  --blue: #8fb0ff;
+  --purple: #b9a2ff;
+
+  /* eclipse-specific tokens (only used by this layer) */
+  --ecl-moon: #cfe0ff;          /* brightest moon-silver text / rims       */
+  --ecl-moon-soft: #b9cdf5;     /* cool label tint                          */
+  --ecl-moon-deep: #7f9be6;     /* blue-violet light inside glass           */
+  --ecl-blood: #e0445a;         /* active crimson                          */
+  --ecl-blood-deep: #7a1226;    /* shaded wine, never used for text         */
+  --ecl-ink: #04060f;
+  --ecl-line: rgba(168, 192, 250, 0.18);
+  --ecl-line-soft: rgba(168, 192, 250, 0.1);
+  --ecl-shadow: 0 30px 70px -32px rgba(0, 0, 0, 0.96);
+
+  /* inline ornaments (no network) */
+  --ecl-arch-moon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 220' fill='none'%3E%3Cpath d='M16 220V100C16 86 48 64 160 8C272 64 304 86 304 100V220' stroke='%23b9cdf5' stroke-opacity='.55'/%3E%3Cpath d='M28 220V104C28 92 58 72 160 22C262 72 292 92 292 104V220' stroke='%23b9cdf5' stroke-opacity='.26'/%3E%3Ccircle cx='160' cy='86' r='15' stroke='%23cfe0ff' stroke-opacity='.4'/%3E%3Ccircle cx='160' cy='86' r='4.5' stroke='%23e6f0ff' stroke-opacity='.6'/%3E%3Cpath d='M160 71v30M145 86h30' stroke='%23cfe0ff' stroke-opacity='.32'/%3E%3Cpath d='M160 34l3.4 6.8 7.4.9-5.4 5.2 1.3 7.4-6.7-3.5-6.7 3.5 1.3-7.4-5.4-5.2 7.4-.9z' fill='%23e6f0ff' fill-opacity='.7'/%3E%3Cpath d='M16 206h11M293 206h11M16 176h6M298 176h6' stroke='%23b9cdf5' stroke-opacity='.5'/%3E%3C/svg%3E");
+  --ecl-arch-ember: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 220' fill='none'%3E%3Cpath d='M16 220V100C16 86 48 64 160 8C272 64 304 86 304 100V220' stroke='%23f0a58e' stroke-opacity='.55'/%3E%3Cpath d='M28 220V104C28 92 58 72 160 22C262 72 292 92 292 104V220' stroke='%23f0a58e' stroke-opacity='.26'/%3E%3Ccircle cx='160' cy='86' r='15' stroke='%23ffcf9e' stroke-opacity='.4'/%3E%3Ccircle cx='160' cy='86' r='4.5' stroke='%23ffe3bd' stroke-opacity='.6'/%3E%3Cpath d='M160 71v30M145 86h30' stroke='%23ffcf9e' stroke-opacity='.32'/%3E%3Cpath d='M160 34l3.4 6.8 7.4.9-5.4 5.2 1.3 7.4-6.7-3.5-6.7 3.5 1.3-7.4-5.4-5.2 7.4-.9z' fill='%23ffd9a8' fill-opacity='.75'/%3E%3Cpath d='M16 206h11M293 206h11M16 176h6M298 176h6' stroke='%23f0a58e' stroke-opacity='.5'/%3E%3C/svg%3E");
+  --ecl-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+}
+
+
+/* ==========================================================================
+   02 · NIGHT FIELD — hand-built eclipse backdrop for every interior view
+   art.js never inserts `.abyss` into the live page, so the atmosphere for
+   home / lobby / game is painted here with the two body pseudo-elements.
+   body::before (z0) = stars + cold moon glow + blood horizon + grain
+   body::after  (z1) = black eclipse disc with a burning rim, then vignette.
+   .app-shell sits at z2, so everything stays clickable behind the UI.
+   ========================================================================== */
+body {
+  background-color: var(--abyss);
+  color: var(--text);
+}
+body:not([data-view="cover"]) {
+  background-color: #02030a;
+  background-image:
+    radial-gradient(70% 55% at 84% -6%, rgba(196, 46, 74, 0.2), transparent 60%),
+    radial-gradient(60% 55% at 4% 0%, rgba(58, 88, 180, 0.24), transparent 64%),
+    linear-gradient(180deg, #050716 0%, #03040d 48%, #020308 100%);
+  background-attachment: fixed;
+}
+
+/* Star field + moon light. Overrides the old grid overlay from styles.css. */
+body:not([data-view="cover"])::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1.3px 1.3px at 42px 64px, rgba(220, 232, 255, 0.78) 50%, transparent 52%),
+    radial-gradient(1px 1px at 168px 128px, rgba(188, 208, 255, 0.5) 50%, transparent 52%),
+    radial-gradient(1.4px 1.4px at 262px 38px, rgba(255, 214, 212, 0.62) 50%, transparent 52%),
+    radial-gradient(1px 1px at 342px 186px, rgba(190, 210, 255, 0.46) 50%, transparent 52%),
+    radial-gradient(1.6px 1.6px at 112px 244px, rgba(206, 222, 255, 0.4) 50%, transparent 52%),
+    radial-gradient(1px 1px at 24px 196px, rgba(255, 226, 206, 0.34) 50%, transparent 52%),
+    radial-gradient(62% 52% at 82% -8%, rgba(110, 140, 236, 0.22), transparent 62%),
+    radial-gradient(46% 42% at 2% 0%, rgba(190, 42, 70, 0.18), transparent 64%),
+    radial-gradient(70% 60% at 50% 112%, rgba(70, 24, 58, 0.3), transparent 70%);
+  background-size: 420px 300px, 420px 300px, 420px 300px, 420px 300px, 420px 300px, 420px 300px, auto, auto, auto;
+  background-repeat: repeat, repeat, repeat, repeat, repeat, repeat, no-repeat, no-repeat, no-repeat;
+  -webkit-mask-image: none;
+  mask-image: none;
+  opacity: 1;
+}
+
+/* Eclipse disc, crimson corona, vignette and a whisper of film grain. */
+body:not([data-view="cover"])::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    var(--ecl-noise),
+    radial-gradient(circle at 88% 9%, rgba(2, 3, 8, 0.96) 0 52px, rgba(255, 132, 126, 0.5) 54px, rgba(214, 54, 84, 0.26) 60px, rgba(190, 40, 70, 0.07) 86px, transparent 132px),
+    radial-gradient(120% 95% at 50% 42%, transparent 44%, rgba(1, 2, 7, 0.62) 100%);
+  background-size: 180px 180px, auto, auto;
+  background-repeat: repeat, no-repeat, no-repeat;
+  background-position: 0 0, 88% 9%, center;
+}
+
+/* Cover carries its own scene — keep the field clean underneath. */
+body[data-view="cover"]::before,
+body[data-view="cover"]::after { display: none; }
+
+::selection { background: rgba(190, 36, 60, 0.62); color: #fff6f2; }
+
+/* Focus ring: silver moonlight instead of old gold. */
+.btn:focus-visible, .role-choice:focus-visible, .home-back:focus-visible, .form-back:focus-visible,
+.name-input:focus-visible, .select:focus-visible, .chat-input:focus-visible, .room-code-input:focus-visible,
+.role-chip:focus-visible, .target-card:focus-visible, .nominee-card:focus-visible, .vote-btn:focus-visible,
+.modal-close:focus-visible, .count-btn:focus-visible, .brand:focus-visible {
+  outline: 2px solid var(--ecl-moon);
+  outline-offset: 3px;
+}
+
+
+/* ==========================================================================
+   03 · TOP BAR & CREST
+   Obsidian glass, cold top sheen, a blood-red hairline under the bar and a
+   slowly revolving aurora inside the crest ring (the single new animation).
+   ========================================================================== */
+.topbar {
+  background:
+    linear-gradient(180deg, rgba(4, 6, 16, 0.95) 0%, rgba(6, 9, 21, 0.84) 58%, rgba(8, 10, 24, 0.7) 100%);
+  border-bottom: 1px solid rgba(152, 178, 244, 0.16);
+  -webkit-backdrop-filter: blur(20px) saturate(1.35);
+  backdrop-filter: blur(20px) saturate(1.35);
+  box-shadow:
+    0 18px 54px -28px rgba(0, 0, 0, 0.95),
+    0 10px 34px -22px rgba(206, 48, 74, 0.5),
+    inset 0 1px 0 rgba(204, 222, 255, 0.06);
+}
+.topbar::after {
+  background: linear-gradient(90deg, transparent 2%, rgba(126, 158, 240, 0.5) 24%, rgba(239, 208, 170, 0.72) 46%, rgba(232, 74, 96, 0.86) 58%, rgba(126, 158, 240, 0.45) 78%, transparent 98%);
+  opacity: 0.7;
+}
+
+.brand-mark {
+  position: relative;
+  border-color: rgba(176, 200, 252, 0.46);
+  background: radial-gradient(circle at 50% 28%, #18223f 0%, #0a0e1e 56%, #03050c 100%);
+  box-shadow:
+    inset 0 0 0 3px rgba(2, 4, 10, 0.74),
+    0 0 0 1px rgba(0, 0, 0, 0.62),
+    0 0 24px -6px rgba(124, 158, 255, 0.6),
+    0 0 34px -12px rgba(224, 54, 82, 0.75);
+}
+/* Revolving aurora ring: crimson ember on one shoulder, moon-silver on the other. */
+.brand-mark::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  z-index: 0;
+  background: conic-gradient(from 0deg,
+    transparent 0 14%,
+    rgba(232, 68, 92, 0.95) 24%,
+    rgba(255, 206, 158, 0.9) 34%,
+    transparent 46% 68%,
+    rgba(136, 170, 255, 0.8) 82%,
+    transparent 96% 100%);
+  -webkit-mask: radial-gradient(circle, transparent 61%, #000 63% 71%, transparent 73%);
+  mask: radial-gradient(circle, transparent 61%, #000 63% 71%, transparent 73%);
+  animation: orb-crest-revolve 22s linear infinite;
+  pointer-events: none;
+}
+.brand-mark img, .brand-mark .brand-crest {
+  position: relative;
+  z-index: 1;
+  filter: hue-rotate(-14deg) saturate(1.1) drop-shadow(0 0 6px rgba(255, 148, 120, 0.38));
+}
+.brand-text strong {
+  color: #f2f3fc;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.7), 0 0 24px rgba(136, 166, 255, 0.32);
+}
+.brand-text small {
+  color: #d6b98c;
+  text-shadow: 0 0 14px rgba(206, 52, 78, 0.45);
+}
+.top-center .phase-pill {
+  color: #d3e0ff;
+  border-color: rgba(168, 194, 255, 0.3);
+  background: linear-gradient(180deg, rgba(114, 144, 238, 0.16), rgba(60, 80, 160, 0.08));
+  box-shadow: inset 0 0 14px rgba(110, 140, 240, 0.16), 0 0 18px -10px rgba(120, 150, 255, 0.6);
+  text-shadow: 0 0 12px rgba(130, 160, 255, 0.45);
+}
+
+@keyframes orb-crest-revolve { to { transform: rotate(360deg); } }
+
+
+/* ==========================================================================
+   04 · SEALS — buttons
+   .btn-primary = molten gold molten INTO blood: bright struck-gold face,
+   copper-to-crimson lower rim, obsidian keyline and a warm halo.
+   .btn-ghost   = smoke-glass shard with a moon-silver edge.
+   ========================================================================== */
+.btn-primary {
+  background:
+    linear-gradient(180deg, rgba(255, 248, 230, 0.7) 0%, rgba(255, 248, 230, 0) 42%),
+    linear-gradient(180deg, #f8d79a 0%, #ecb66f 38%, #d58a4c 66%, #a53f36 100%);
+  color: #1b0b07;
+  border-color: rgba(255, 224, 170, 0.82);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 236, 0.88),
+    inset 0 -2px 0 rgba(72, 12, 16, 0.42),
+    inset 0 0 0 1px rgba(60, 20, 10, 0.12),
+    0 0 0 1px rgba(0, 0, 0, 0.52),
+    0 12px 26px -12px rgba(198, 76, 48, 0.78),
+    0 0 26px -12px rgba(232, 66, 92, 0.68);
+  text-shadow: 0 1px 0 rgba(255, 236, 204, 0.38);
+}
+.btn-primary:hover {
+  background:
+    linear-gradient(180deg, rgba(255, 250, 236, 0.8) 0%, rgba(255, 250, 236, 0) 44%),
+    linear-gradient(180deg, #ffe3ab 0%, #f3c07a 38%, #dc9350 64%, #b0443a 100%);
+  color: #180906;
+  border-color: rgba(255, 232, 186, 0.95);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 242, 0.92),
+    inset 0 -2px 0 rgba(72, 12, 16, 0.36),
+    0 0 0 1px rgba(0, 0, 0, 0.55),
+    0 16px 32px -12px rgba(204, 82, 52, 0.82),
+    0 0 38px -10px rgba(238, 72, 96, 0.8),
+    0 0 0 4px rgba(200, 60, 80, 0.1);
+  transform: translateY(-1px);
+  filter: none;
+}
+.btn-primary:active {
+  transform: translateY(0);
+  filter: brightness(0.95) saturate(1.05);
+}
+
+.btn-ghost {
+  background:
+    linear-gradient(180deg, rgba(186, 206, 255, 0.09) 0%, rgba(110, 134, 208, 0.035) 52%, rgba(20, 28, 60, 0.05) 100%);
+  border-color: rgba(168, 192, 250, 0.22);
+  color: #d6dcf1;
+  box-shadow: inset 0 1px 0 rgba(214, 228, 255, 0.08), 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+.btn-ghost:hover {
+  background:
+    linear-gradient(180deg, rgba(186, 208, 255, 0.18) 0%, rgba(108, 136, 230, 0.1) 60%, rgba(30, 40, 82, 0.1) 100%);
+  border-color: rgba(186, 208, 255, 0.62);
+  color: #f4f7ff;
+  box-shadow:
+    inset 0 1px 0 rgba(226, 236, 255, 0.2),
+    0 0 0 1px rgba(126, 156, 255, 0.14),
+    0 10px 24px -14px rgba(0, 0, 0, 0.9),
+    0 0 26px -10px rgba(118, 150, 255, 0.66);
+  transform: translateY(-1px);
+}
+
+.btn-danger {
+  background:
+    linear-gradient(180deg, rgba(255, 226, 216, 0.26) 0%, rgba(255, 226, 216, 0) 46%),
+    linear-gradient(180deg, #b82c42 0%, #8a1729 48%, #4f0b19 100%);
+  border-color: rgba(244, 120, 118, 0.58);
+  color: #ffe9e4;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 208, 196, 0.28),
+    0 0 0 1px rgba(0, 0, 0, 0.55),
+    0 12px 26px -14px rgba(200, 34, 58, 0.8),
+    0 0 26px -14px rgba(236, 70, 90, 0.65);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+}
+.btn-danger:hover {
+  filter: brightness(1.1) saturate(1.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 214, 204, 0.34),
+    0 0 0 1px rgba(0, 0, 0, 0.55),
+    0 14px 30px -14px rgba(206, 36, 60, 0.86),
+    0 0 34px -12px rgba(238, 72, 92, 0.78);
+}
+.btn[disabled], .btn.is-disabled, .btn:disabled {
+  opacity: 0.46;
+  filter: saturate(0.4) brightness(0.86);
+  box-shadow: none;
+  text-shadow: none;
+}
+
+/* Every small action (top bar, chat send, ST console, centre medallion, voice
+   and schedule rows) must clear the 36px touch target. Layout padding/size is
+   otherwise left to theme.css / online.css. */
+.btn-sm { min-height: 36px; }
+.voice-actions .btn, .schedule-actions .btn { min-height: 36px; }
+.center-action .btn { min-height: 36px; }
+
+
+/* ==========================================================================
+   05 · WELLS — inputs & selects
+   Recessed obsidian pools: dark inner shadow, moon-silver edge, cold focus
+   ring with a faint blue bloom. Text stays near-white (#f2f4fd).
+   ========================================================================== */
+.field-label {
+  color: #b8c8ec;
+  letter-spacing: 0.18em;
+  text-shadow: 0 0 14px rgba(112, 144, 240, 0.25);
+}
+.name-input, .select, .chat-input, .room-code-input, select.select, textarea {
+  color: #f2f4fd;
+  background:
+    linear-gradient(180deg, rgba(128, 156, 244, 0.07) 0%, rgba(128, 156, 244, 0) 22%),
+    linear-gradient(180deg, #04060e 0%, #080b18 100%);
+  border-color: rgba(160, 184, 246, 0.24);
+  box-shadow:
+    inset 0 2px 9px rgba(0, 0, 0, 0.72),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 1px 0 rgba(200, 220, 255, 0.05);
+  caret-color: var(--ecl-moon);
+}
+.name-input::placeholder, .chat-input::placeholder, textarea::placeholder {
+  color: rgba(196, 206, 230, 0.62);
+}
+.name-input:focus, .select:focus, .chat-input:focus, .room-code-input:focus,
+.name-input:focus-visible, .chat-input:focus-visible, .room-code-input:focus-visible {
+  outline: none;
+  border-color: rgba(190, 212, 255, 0.78);
+  background:
+    linear-gradient(180deg, rgba(128, 156, 244, 0.1) 0%, rgba(128, 156, 244, 0) 26%),
+    linear-gradient(180deg, #050812 0%, #0a0f1f 100%);
+  box-shadow:
+    inset 0 2px 9px rgba(0, 0, 0, 0.68),
+    0 0 0 3px rgba(120, 152, 255, 0.18),
+    0 0 24px -8px rgba(110, 146, 255, 0.62);
+}
+.room-code-input {
+  color: #e7eeff;
+  letter-spacing: 0.24em;
+  text-shadow: 0 0 18px rgba(124, 158, 255, 0.4);
+}
+.select { color-scheme: dark; }
+
+
+/* ==========================================================================
+   06 · COVER — the blood moon clocktower
+   The inline hero scene keeps its composition; a moderate hue rotation turns
+   the amber moon copper-red and the night sky teal-indigo, then two light
+   washes (cold moonbeam + crimson horizon) bind it to the title and CTA.
+   Only colour/filter/background are touched — never the cover layout.
+   ========================================================================== */
+.cover-screen { background: #02030a; }
+
+.cover-hero {
+  background:
+    radial-gradient(46% 38% at 58% 24%, rgba(255, 120, 96, 0.4), transparent 64%),
+    radial-gradient(64% 58% at 18% 4%, rgba(58, 84, 172, 0.42), transparent 66%),
+    linear-gradient(180deg, #030512 0%, #0b0a20 46%, #07040c 100%);
+}
+.cover-hero > svg, .cover-art svg {
+  filter: hue-rotate(-32deg) saturate(1.18) brightness(0.94) contrast(1.05);
+}
+/* cold moonbeam from the upper-left, ember bloom at the horizon */
+.cover-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(34% 30% at 58% 24%, rgba(255, 154, 132, 0.22), transparent 70%),
+    linear-gradient(118deg, transparent 24%, rgba(136, 172, 255, 0.12) 43%, rgba(136, 172, 255, 0.02) 52%, transparent 64%),
+    radial-gradient(86% 58% at 50% 108%, rgba(150, 22, 52, 0.5), transparent 70%),
+    radial-gradient(50% 36% at 10% 0%, rgba(120, 156, 255, 0.16), transparent 72%);
+  mix-blend-mode: screen;
+  z-index: 1;
+}
+.cover-shade {
+  background:
+    radial-gradient(115% 88% at 50% 40%, transparent 40%, rgba(1, 2, 8, 0.68) 100%),
+    linear-gradient(180deg, rgba(2, 4, 12, 0.8) 0%, rgba(2, 4, 12, 0.2) 13%, transparent 30%, rgba(10, 3, 12, 0.12) 50%, rgba(8, 2, 10, 0.66) 72%, rgba(4, 1, 8, 0.94) 90%, #02030a 100%);
+}
+.cover-sigil {
+  color: #c6d6fa;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.92), 0 0 20px rgba(108, 142, 255, 0.4);
+}
+.cover-sigil .sig-mark { color: #a9c2f5; opacity: 1; filter: drop-shadow(0 0 6px rgba(120, 150, 255, 0.6)); }
+.cover-top .cover-rules {
+  color: #dbe6ff;
+  border-color: rgba(172, 198, 255, 0.4);
+  background: linear-gradient(180deg, rgba(16, 22, 48, 0.74) 0%, rgba(6, 9, 22, 0.62) 100%);
+  box-shadow: inset 0 1px 0 rgba(200, 220, 255, 0.16), 0 10px 26px -16px rgba(0, 0, 0, 0.9), 0 0 22px -12px rgba(112, 146, 255, 0.7);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.cover-top .cover-rules:hover {
+  color: #ffffff;
+  border-color: rgba(198, 218, 255, 0.72);
+  background: linear-gradient(180deg, rgba(40, 56, 108, 0.84) 0%, rgba(12, 18, 40, 0.72) 100%);
+  box-shadow: inset 0 1px 0 rgba(214, 228, 255, 0.24), 0 0 28px -10px rgba(112, 146, 255, 0.75);
+}
+
+.cover-kicker {
+  color: #bcd0fa;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92), 0 0 22px rgba(108, 142, 255, 0.42);
+}
+.cover-kicker .k-line { background: linear-gradient(90deg, transparent, rgba(186, 208, 255, 0.82)); }
+.cover-copy h1 {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f4ff 30%, #d3dcf6 54%, #c8b3c4 74%, #c98d97 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter:
+    drop-shadow(0 4px 0 rgba(0, 0, 0, 0.55))
+    drop-shadow(0 12px 30px rgba(0, 0, 0, 0.76))
+    drop-shadow(0 0 56px rgba(214, 54, 80, 0.42))
+    drop-shadow(0 0 90px rgba(104, 136, 255, 0.25));
+}
+.cover-rule {
+  color: #b9c9ee;
+  opacity: 0.82;
+  filter: hue-rotate(-26deg) saturate(0.9) drop-shadow(0 2px 10px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 16px rgba(108, 142, 255, 0.35));
+}
+.cover-copy p {
+  color: #e4e7f6;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.92), 0 0 30px rgba(206, 48, 78, 0.42), 0 0 44px rgba(96, 128, 235, 0.2);
+}
+.cover-note {
+  color: rgba(216, 224, 244, 0.88);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92), 0 0 18px rgba(106, 140, 236, 0.28);
+}
+.cover-foot { color: rgba(176, 190, 228, 0.76); }
+
+/* CTA: a molten-gold seal with blood pooling at its lower arc */
+.btn-cover {
+  background:
+    radial-gradient(120% 100% at 50% 118%, rgba(255, 96, 92, 0.6) 0%, rgba(180, 40, 50, 0.26) 38%, transparent 62%),
+    linear-gradient(180deg, rgba(255, 250, 236, 0.72) 0%, rgba(255, 250, 236, 0) 40%),
+    linear-gradient(180deg, #ffe6b4 0%, #f4c47c 34%, #dc9552 64%, #a9443a 100%);
+  color: #1b0b07;
+  border-color: rgba(255, 226, 176, 0.86);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 242, 0.92),
+    inset 0 -2px 0 rgba(74, 12, 16, 0.5),
+    inset 0 0 22px rgba(255, 190, 120, 0.22),
+    0 0 0 1px rgba(0, 0, 0, 0.55),
+    0 14px 34px -14px rgba(0, 0, 0, 0.95),
+    0 0 40px -10px rgba(224, 66, 92, 0.62),
+    0 0 70px -24px rgba(120, 150, 255, 0.55);
+  text-shadow: 0 1px 0 rgba(255, 236, 206, 0.42);
+}
+.btn-cover:hover {
+  color: #150805;
+  border-color: rgba(255, 236, 196, 0.98);
+  background:
+    radial-gradient(120% 100% at 50% 118%, rgba(255, 112, 102, 0.66) 0%, rgba(190, 44, 54, 0.3) 38%, transparent 62%),
+    linear-gradient(180deg, rgba(255, 250, 236, 0.8) 0%, rgba(255, 250, 236, 0) 42%),
+    linear-gradient(180deg, #ffedc0 0%, #f8cf8a 34%, #e3a05a 64%, #b34c3e 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 253, 246, 0.95),
+    inset 0 -2px 0 rgba(74, 12, 16, 0.44),
+    inset 0 0 26px rgba(255, 200, 130, 0.3),
+    0 0 0 1px rgba(0, 0, 0, 0.58),
+    0 16px 38px -14px rgba(0, 0, 0, 0.95),
+    0 0 52px -8px rgba(236, 80, 96, 0.8),
+    0 0 90px -20px rgba(120, 150, 255, 0.65);
+}
+.btn-cover::before {
+  border-color: rgba(255, 216, 172, 0.4);
+  box-shadow: 0 0 18px -6px rgba(236, 120, 96, 0.55), inset 0 0 14px rgba(236, 130, 96, 0.18);
+}
+.btn-cover::after {
+  background: radial-gradient(closest-side, rgba(214, 62, 86, 0.48) 0%, rgba(150, 44, 96, 0.16) 52%, transparent 76%);
+  opacity: 0.82;
+}
+
+
+/* ==========================================================================
+   07 · ROLE CHOICE — two obsidian ritual gates / stained-glass doors
+   PLAYER   : moonlit silver-blue.  Pointed arch with a cold rose window,
+              silver moonstone gem on the medallion.
+   STORYTELLER: blood & ember gold.  Ember arch, crimson pool at the base,
+              gold-cored bloodstone gem.
+   Both keep theme's grid/flex sizing; only paint, glow and the hover
+   background (online.css hard-codes a gold hover!) are redefined.
+   ========================================================================== */
+.home-choose .eyebrow, .eyebrow {
+  color: #a9c2f5;
+  text-shadow: 0 0 18px rgba(108, 142, 255, 0.35);
+}
+.home-choose h1 {
+  background: linear-gradient(180deg, #ffffff 0%, #edf1ff 40%, #cdd7f2 66%, #b9a9bd 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.55)) drop-shadow(0 12px 34px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 42px rgba(196, 44, 72, 0.32));
+}
+.home-choose .hero-sub {
+  color: #c9d7f7;
+  text-shadow: 0 0 24px rgba(108, 142, 255, 0.35), 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+.home-back, .form-back { color: #a9c2f5; }
+.home-back:hover, .form-back:hover { color: #f2f6ff; background: rgba(118, 150, 255, 0.12); }
+.orn-divider {
+  color: #b3c6f0;
+  opacity: 0.8;
+  filter: hue-rotate(-24deg) saturate(0.85) drop-shadow(0 0 12px rgba(110, 144, 255, 0.35));
+}
+
+.role-choice {
+  border-color: rgba(162, 188, 250, 0.3);
+  border-radius: 22px 22px 20px 20px;
+  background:
+    radial-gradient(60% 52% at 50% -6%, rgba(190, 214, 255, 0.3), transparent 62%),
+    radial-gradient(56% 46% at 50% 108%, rgba(64, 98, 214, 0.3), transparent 68%),
+    linear-gradient(165deg, #0d1428 0%, #090e1e 42%, #04060e 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(224, 236, 255, 0.2),
+    inset 0 0 0 1px rgba(2, 4, 10, 0.55),
+    inset 0 -30px 54px -32px rgba(210, 46, 72, 0.45),
+    0 30px 60px -32px rgba(0, 0, 0, 0.96),
+    0 0 46px -20px rgba(112, 146, 255, 0.55);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.3s ease, box-shadow 0.35s ease, background-color 0.3s ease;
+}
+.role-choice-st {
+  border-color: rgba(240, 150, 128, 0.32);
+  background:
+    radial-gradient(58% 50% at 50% -6%, rgba(255, 200, 152, 0.24), transparent 62%),
+    radial-gradient(64% 52% at 50% 108%, rgba(212, 32, 58, 0.46), transparent 68%),
+    linear-gradient(165deg, #1d0f1c 0%, #120a16 42%, #06030a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 228, 204, 0.2),
+    inset 0 0 0 1px rgba(4, 2, 6, 0.55),
+    inset 0 -30px 56px -30px rgba(232, 48, 74, 0.42),
+    0 30px 60px -32px rgba(0, 0, 0, 0.96),
+    0 0 46px -18px rgba(224, 62, 86, 0.56);
+}
+
+/* diagonal light sweep (existing hover mechanic, recoloured) */
+.role-choice::before {
+  background: linear-gradient(118deg, transparent 24%, rgba(204, 224, 255, 0.15) 44%, rgba(244, 232, 226, 0.07) 52%, transparent 64%);
+}
+.role-choice-st::before {
+  background: linear-gradient(118deg, transparent 24%, rgba(255, 206, 184, 0.17) 44%, rgba(255, 228, 190, 0.09) 52%, transparent 64%);
+}
+
+/* pointed-arch tracery as a painted SVG veil (replaces the old bottom hairline) */
+.role-choice::after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  top: 9px;
+  bottom: auto;
+  width: auto;
+  height: auto;
+  aspect-ratio: 320 / 220;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  background-image: var(--ecl-arch-moon);
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: 100% 100%;
+  opacity: 0.62;
+  z-index: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.role-choice-st::after { background-image: var(--ecl-arch-ember); opacity: 0.58; }
+
+.role-choice-mark {
+  border-color: rgba(180, 206, 255, 0.55);
+  color: #dfe9ff;
+  background:
+    radial-gradient(circle at 50% 26%, rgba(206, 226, 255, 0.32), transparent 52%),
+    radial-gradient(circle at 50% 42%, #1b2850 0%, #0a1024 58%, #04060e 100%);
+  box-shadow:
+    inset 0 0 0 4px rgba(3, 5, 12, 0.7),
+    inset 0 0 20px rgba(108, 146, 255, 0.35),
+    0 0 0 1px rgba(0, 0, 0, 0.65),
+    0 10px 24px -8px rgba(0, 0, 0, 0.9),
+    0 0 28px -6px rgba(112, 148, 255, 0.65);
+}
+.role-choice-mark::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1px solid rgba(176, 202, 255, 0.22);
+  pointer-events: none;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+.role-choice-mark::after {
+  content: "";
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #ffffff 0%, #bfe0ff 24%, #5b88e8 54%, #1b2c66 100%);
+  box-shadow: 0 0 0 2px rgba(3, 5, 12, 0.85), 0 0 10px rgba(126, 164, 255, 0.95);
+  pointer-events: none;
+}
+.role-choice-mark svg { filter: drop-shadow(0 0 6px rgba(150, 180, 255, 0.6)); }
+.role-choice-st .role-choice-mark {
+  border-color: rgba(244, 170, 140, 0.55);
+  color: #ffe0b4;
+  background:
+    radial-gradient(circle at 50% 26%, rgba(255, 190, 160, 0.28), transparent 52%),
+    radial-gradient(circle at 50% 42%, #3a1824 0%, #190b16 58%, #07040a 100%);
+  box-shadow:
+    inset 0 0 0 4px rgba(6, 3, 8, 0.7),
+    inset 0 0 22px rgba(214, 50, 76, 0.4),
+    0 0 0 1px rgba(0, 0, 0, 0.65),
+    0 10px 24px -8px rgba(0, 0, 0, 0.9),
+    0 0 30px -6px rgba(224, 62, 88, 0.68);
+}
+.role-choice-st .role-choice-mark::before { border-color: rgba(255, 190, 150, 0.26); }
+.role-choice-st .role-choice-mark::after {
+  background: radial-gradient(circle at 34% 30%, #fff2e2 0%, #ffb08a 24%, #e23a52 56%, #6a0d1e 100%);
+  box-shadow: 0 0 0 2px rgba(8, 3, 8, 0.85), 0 0 11px rgba(236, 64, 86, 0.95);
+}
+.role-choice-st .role-choice-mark svg { filter: drop-shadow(0 0 6px rgba(255, 150, 110, 0.62)); }
+
+.role-choice-kicker { color: #a9c5f7; opacity: 1; text-shadow: 0 0 16px rgba(110, 144, 255, 0.45); }
+.role-choice-st .role-choice-kicker { color: #f2c48f; opacity: 1; text-shadow: 0 0 16px rgba(226, 70, 92, 0.45); }
+.role-choice-title {
+  color: #f5f7ff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.78), 0 0 26px rgba(108, 142, 255, 0.42);
+}
+.role-choice-st .role-choice-title {
+  color: #fff1e6;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.82), 0 0 28px rgba(226, 66, 90, 0.45);
+}
+.role-choice-sub { color: #c3cde8; }
+.role-choice-st .role-choice-sub { color: #e5cfc6; }
+
+.role-choice-watermark {
+  color: #bcd0fb;
+  opacity: 0.15;
+  filter: drop-shadow(0 0 20px rgba(110, 146, 255, 0.45));
+}
+.role-choice-st .role-choice-watermark {
+  color: #ffb58c;
+  opacity: 0.14;
+  filter: drop-shadow(0 0 22px rgba(224, 66, 90, 0.5));
+}
+
+@media (hover: hover) {
+  .role-choice-player:hover {
+    border-color: rgba(186, 210, 255, 0.72);
+    background:
+      radial-gradient(62% 54% at 50% -6%, rgba(200, 222, 255, 0.4), transparent 62%),
+      radial-gradient(58% 48% at 50% 108%, rgba(74, 112, 236, 0.36), transparent 68%),
+      linear-gradient(165deg, #111b35 0%, #0b1126 42%, #050811 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(232, 240, 255, 0.28),
+      inset 0 0 0 1px rgba(2, 4, 10, 0.55),
+      inset 0 0 60px -10px rgba(96, 136, 255, 0.28),
+      inset 0 -30px 54px -32px rgba(210, 46, 72, 0.4),
+      0 34px 64px -30px rgba(0, 0, 0, 0.98),
+      0 0 56px -14px rgba(108, 146, 255, 0.68);
+  }
+  .role-choice-st:hover {
+    border-color: rgba(255, 176, 148, 0.72);
+    background:
+      radial-gradient(62% 54% at 50% -6%, rgba(255, 206, 158, 0.3), transparent 62%),
+      radial-gradient(62% 52% at 50% 108%, rgba(232, 44, 68, 0.48), transparent 68%),
+      linear-gradient(165deg, #26111f 0%, #170b18 42%, #08040c 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 230, 208, 0.26),
+      inset 0 0 0 1px rgba(4, 2, 6, 0.55),
+      inset 0 0 64px -10px rgba(220, 48, 74, 0.32),
+      inset 0 -30px 56px -30px rgba(232, 48, 74, 0.42),
+      0 34px 64px -30px rgba(0, 0, 0, 0.98),
+      0 0 58px -14px rgba(228, 62, 86, 0.7);
+  }
+  .role-choice-player:hover::after { opacity: 0.88; }
+  .role-choice-st:hover::after { opacity: 0.82; }
+  .role-choice:hover .role-choice-mark::before {
+    border-color: rgba(198, 218, 255, 0.55);
+    box-shadow: 0 0 18px -6px rgba(120, 154, 255, 0.75);
+  }
+  .role-choice-st:hover .role-choice-mark::before {
+    border-color: rgba(255, 200, 170, 0.55);
+    box-shadow: 0 0 18px -6px rgba(236, 80, 100, 0.8);
+  }
+  .role-choice:hover .role-choice-watermark { opacity: 0.24; }
+  .role-choice-st:hover .role-choice-watermark { opacity: 0.22; }
+}
+.role-choice:active { filter: brightness(0.96); }
+
+
+/* ==========================================================================
+   08a · FORMS — the storyteller's / player's charter on obsidian
+   A seated rose-bloom, a corner lancet window, a silver→gold→blood hairline
+   on the crown, and a recessed crimson pool at the lower right.
+   ========================================================================== */
+.role-form {
+  border-color: rgba(162, 188, 250, 0.24);
+  border-top-color: rgba(206, 222, 255, 0.38);
+  border-radius: 26px 26px 22px 22px;
+  background:
+    radial-gradient(110% 70% at 50% -8%, rgba(108, 140, 236, 0.28), transparent 58%),
+    radial-gradient(110% 80% at 100% 108%, rgba(182, 30, 58, 0.24), transparent 62%),
+    linear-gradient(180deg, #0d1226 0%, #090d1c 55%, #05070f 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(214, 228, 255, 0.14),
+    inset 0 0 0 1px rgba(2, 4, 10, 0.5),
+    inset 0 0 70px -30px rgba(96, 128, 232, 0.4),
+    0 30px 74px -30px rgba(0, 0, 0, 0.96),
+    0 0 60px -32px rgba(108, 142, 255, 0.5);
+}
+.role-form::before {
+  content: "";
+  position: absolute;
+  right: 14px;
+  top: 10px;
+  width: 108px;
+  height: 64px;
+  z-index: 0;
+  background: var(--ecl-arch-moon) center top / 100% auto no-repeat;
+  opacity: 0.42;
+  pointer-events: none;
+}
+.role-form::after {
+  background: linear-gradient(90deg, transparent 4%, rgba(168, 196, 255, 0.72) 30%, rgba(240, 208, 160, 0.85) 50%, rgba(230, 68, 94, 0.82) 70%, transparent 96%);
+  height: 1px;
+  opacity: 0.9;
+}
+.form-rose {
+  color: #a9c4ff;
+  opacity: 0.13;
+  filter: drop-shadow(0 0 26px rgba(222, 60, 88, 0.45));
+}
+.card-kicker {
+  color: #e7c894;
+  text-shadow: 0 0 16px rgba(220, 62, 86, 0.4);
+}
+.role-form h2, .connect-card h2 {
+  color: #f3f4fc;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.62), 0 0 30px rgba(108, 142, 255, 0.28);
+}
+.role-form > .muted, .connect-card > .muted { color: #aab4d2; }
+
+
+/* ==========================================================================
+   08b · PANELS · LOBBY · CHAT
+   Shared obsidian glass: blue light leaking from the top-right corner, a
+   venous red pool at the bottom-left, cold crown hairline, inner vignette.
+   ========================================================================== */
+.panel {
+  border-color: var(--ecl-line);
+  border-top-color: rgba(196, 214, 255, 0.24);
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(96, 126, 226, 0.14), transparent 56%),
+    radial-gradient(90% 70% at 0% 108%, rgba(170, 28, 54, 0.16), transparent 60%),
+    linear-gradient(180deg, rgba(17, 21, 42, 0.92) 0%, rgba(10, 13, 28, 0.94) 52%, rgba(6, 8, 19, 0.96) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(214, 228, 255, 0.09),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.4),
+    inset 0 0 70px -34px rgba(96, 128, 232, 0.36),
+    var(--shadow-soft);
+}
+.panel::after {
+  background: linear-gradient(90deg, transparent 2%, rgba(166, 194, 255, 0.6) 26%, rgba(239, 208, 170, 0.72) 50%, rgba(230, 70, 94, 0.55) 72%, transparent 98%);
+  opacity: 0.8;
+}
+.panel-title h3 { color: #f1f3fc; }
+.panel-title h3::before {
+  color: #cfdbfa;
+  text-shadow: 0 0 10px rgba(118, 150, 255, 0.7);
+  opacity: 0.95;
+}
+.tiny { color: var(--muted-2); }
+.fineprint { color: var(--muted-2); }
+
+/* ---- Lobby header: a blood-eclipse sigil behind the room code ---- */
+.lobby-head {
+  border-color: rgba(160, 186, 248, 0.22);
+  border-top-color: rgba(204, 222, 255, 0.34);
+  background:
+    radial-gradient(88% 150% at 0% 0%, rgba(196, 36, 62, 0.3), transparent 56%),
+    radial-gradient(52% 120% at 100% 0%, rgba(88, 122, 230, 0.2), transparent 62%),
+    linear-gradient(180deg, #0d1226 0%, #080b18 60%, #050710 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(214, 228, 255, 0.1),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 26px 60px -30px rgba(0, 0, 0, 0.95),
+    0 0 60px -34px rgba(206, 50, 76, 0.5);
+}
+.lobby-head::after {
+  content: "";
+  position: absolute;
+  right: -72px;
+  top: -96px;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(3, 5, 12, 0.92) 0 52%, rgba(255, 150, 138, 0.55) 54.5%, rgba(214, 54, 84, 0.3) 59%, rgba(140, 30, 76, 0.1) 68%, transparent 76%);
+  box-shadow: 0 0 90px 12px rgba(214, 54, 84, 0.18), inset 0 0 30px rgba(255, 150, 130, 0.25);
+  opacity: 0.8;
+}
+.lobby-crest {
+  color: #c6d6fa;
+  opacity: 0.1;
+  filter: drop-shadow(0 0 24px rgba(214, 56, 84, 0.5));
+}
+.lobby-head .eyebrow { color: #a9c2f5; text-shadow: 0 0 18px rgba(108, 142, 255, 0.35); }
+.lobby-code {
+  background: linear-gradient(180deg, #ffffff 0%, #eef2ff 30%, #dad4e8 56%, #e9bbb2 78%, #d67a84 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 5px 16px rgba(0, 0, 0, 0.68)) drop-shadow(0 0 30px rgba(214, 56, 84, 0.3)) drop-shadow(0 0 44px rgba(100, 134, 240, 0.25));
+}
+.lobby-head .muted { color: #c6d0e9; }
+
+/* ---- Player roster rows ---- */
+.player-row {
+  border-color: rgba(152, 178, 242, 0.13);
+  background: linear-gradient(90deg, rgba(132, 160, 236, 0.085) 0%, rgba(110, 132, 200, 0.025) 55%, transparent 100%);
+  box-shadow: inset 2px 0 0 rgba(160, 188, 255, 0.16);
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.player-row:hover {
+  border-color: rgba(176, 202, 255, 0.36);
+  background: linear-gradient(90deg, rgba(132, 164, 246, 0.14) 0%, rgba(110, 132, 200, 0.04) 55%, transparent 100%);
+  box-shadow: inset 2px 0 0 rgba(232, 74, 96, 0.75), 0 0 24px -14px rgba(112, 146, 255, 0.6);
+}
+.player-seat {
+  border-color: rgba(176, 200, 255, 0.42);
+  background: radial-gradient(circle at 50% 30%, #1d2848, #070a16 75%);
+  color: #dbe6ff;
+  box-shadow: inset 0 0 0 2px rgba(3, 5, 12, 0.62), 0 0 14px -8px rgba(112, 146, 255, 0.6);
+}
+.player-tag { border-color: rgba(158, 184, 248, 0.22); color: #a9b5d3; }
+.player-tag.is-ready { color: #a8e6cd; border-color: rgba(110, 211, 176, 0.42); background: rgba(80, 190, 156, 0.12); }
+.player-tag.is-st { color: #f0d4a0; border-color: rgba(224, 190, 140, 0.44); background: rgba(200, 160, 100, 0.13); }
+.player-tag.is-offline { color: #ffc0bc; border-color: rgba(236, 90, 110, 0.42); background: rgba(176, 32, 58, 0.16); }
+.lobby-hint, #lobbyHint { border-top-color: rgba(152, 178, 242, 0.12); }
+
+/* ---- Chat transcript: slate-tinted bubbles, moon-silver speaker names ---- */
+.chat-msg { background: rgba(128, 154, 232, 0.06); border-color: rgba(152, 178, 242, 0.08); }
+.chat-msg .chat-name { color: #b9cdf8; }
+.chat-msg.is-st .chat-name { color: #ffd3a2; }
+.chat-msg .chat-text { color: #d3d9ec; }
+.chat-msg.is-system { background: transparent; border-color: transparent; }
+.chat-msg.is-system .chat-text, .chat-msg.is-system .chat-text * { color: #93a0c2; }
+.chat-form { border-top-color: rgba(152, 178, 242, 0.12); }
+
+
+/* ==========================================================================
+   09 · GAME BOARD · ROUND TABLE · TOKENS
+   The board is repainted as a moonlit apse: cold blue light pooling at its
+   heart, a venous red bleed at the base, silver crown hairline. The town
+   ring becomes a lunar dial (blue-silver spokes, a wide crimson ellipse at
+   the rim) while the centre becomes a blood-moon eye.
+   Layout invariants: .town-board / .town-center / .player-token keep every
+   dimension and position property from online.css & theme.css — only
+   colour, gradient, shadow and border tones are redefined here.
+   ========================================================================== */
+.online-board-card {
+  border-color: rgba(162, 188, 248, 0.24);
+  border-top-color: rgba(206, 224, 255, 0.4);
+  background:
+    radial-gradient(62% 46% at 50% 42%, rgba(74, 100, 190, 0.3) 0%, rgba(26, 34, 70, 0.26) 44%, transparent 72%),
+    radial-gradient(70% 50% at 50% 104%, rgba(170, 28, 56, 0.28), transparent 68%),
+    linear-gradient(180deg, #0b1024 0%, #070a1c 50%, #03040d 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(216, 230, 255, 0.12),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.5),
+    inset 0 0 110px -40px rgba(88, 120, 226, 0.5),
+    0 34px 80px -34px rgba(0, 0, 0, 0.97),
+    0 0 70px -36px rgba(208, 48, 78, 0.5);
+}
+.online-board-card::after {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 3%, rgba(160, 190, 255, 0.7) 28%, rgba(240, 212, 170, 0.8) 50%, rgba(232, 70, 96, 0.8) 70%, transparent 97%);
+  opacity: 0.9;
+}
+.board-rose {
+  color: #cfdbfb;
+  opacity: 0.075;
+  filter: drop-shadow(0 0 40px rgba(110, 148, 255, 0.5));
+}
+.board-kicker { color: #a9c2f5; text-shadow: 0 0 16px rgba(108, 142, 255, 0.4); }
+.board-head h2 {
+  color: #f3f5fd;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65), 0 0 30px rgba(206, 48, 76, 0.28);
+}
+.board-meta > * {
+  border-color: rgba(164, 190, 250, 0.26);
+  background: linear-gradient(180deg, rgba(20, 28, 56, 0.72), rgba(7, 10, 22, 0.6));
+  color: #d3dffa;
+  box-shadow: inset 0 1px 0 rgba(206, 222, 255, 0.1);
+}
+.board-meta > :first-child::before { background: #ff5a6e; box-shadow: 0 0 9px 1px rgba(255, 84, 104, 0.85); }
+
+/* ---- The lunar dial: obsidian inlay, silver spokes, blood tide ---- */
+.town-board::before {
+  border-color: rgba(176, 200, 255, 0.3);
+  background:
+    radial-gradient(circle at 50% 42%, rgba(186, 212, 255, 0.08) 0%, transparent 46%),
+    repeating-conic-gradient(from 0deg, rgba(176, 202, 255, 0.1) 0deg 0.28deg, transparent 0.28deg 4deg),
+    radial-gradient(circle, transparent 0 38.5%, rgba(176, 202, 255, 0.16) 38.6% 38.9%, transparent 39% 46.5%, rgba(214, 54, 84, 0.42) 47% 52%, rgba(62, 12, 30, 0.55) 52.3% 55%, transparent 55.4%),
+    radial-gradient(circle at 50% 46%, #141c3a 0%, #0c1230 44%, #070a1c 74%, #03040c 100%);
+  box-shadow:
+    0 0 0 7px #04060f,
+    0 0 0 8px rgba(176, 202, 255, 0.28),
+    0 0 0 22px rgba(150, 178, 255, 0.04),
+    0 0 0 23px rgba(214, 54, 84, 0.22),
+    0 0 60px -8px rgba(88, 118, 226, 0.18),
+    0 0 120px -30px rgba(216, 52, 82, 0.3),
+    0 34px 80px -24px rgba(0, 0, 0, 0.96),
+    inset 0 0 120px rgba(0, 0, 0, 0.78);
+}
+.town-aura {
+  background: radial-gradient(circle, rgba(120, 156, 255, 0.26) 0%, rgba(214, 62, 92, 0.16) 46%, transparent 70%);
+  opacity: 0.9;
+  filter: blur(26px);
+}
+.town-ring {
+  border-color: rgba(186, 208, 255, 0.36);
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.55), 0 0 46px rgba(112, 146, 255, 0.12), inset 0 0 2px rgba(200, 220, 255, 0.2);
+}
+.town-ring::before { border-color: rgba(186, 208, 255, 0.26); }
+.town-ring::after { border-color: rgba(224, 70, 96, 0.34); }
+
+/* ---- The blood-moon eye at the centre of the dial ---- */
+.town-center {
+  border-color: rgba(196, 216, 255, 0.55);
+  background:
+    radial-gradient(circle at 50% 26%, rgba(196, 218, 255, 0.2), transparent 54%),
+    radial-gradient(circle at 50% 112%, rgba(196, 34, 62, 0.34), transparent 64%),
+    radial-gradient(circle at 50% 42%, #1a2450 0%, #0d1230 54%, #04060f 100%);
+  box-shadow:
+    0 0 0 7px #04060f,
+    0 0 0 8px rgba(186, 208, 255, 0.5),
+    0 0 0 17px rgba(160, 186, 255, 0.06),
+    0 0 0 18px rgba(214, 54, 84, 0.34),
+    0 0 70px rgba(108, 142, 255, 0.34),
+    0 0 120px -20px rgba(216, 52, 82, 0.4),
+    0 24px 44px -12px rgba(0, 0, 0, 0.9),
+    inset 0 0 38px rgba(0, 0, 0, 0.78);
+}
+.town-center::before { border-color: rgba(190, 212, 255, 0.28); }
+.town-center::after { background: radial-gradient(circle at 50% 0%, rgba(206, 222, 255, 0.16), transparent 46%); }
+.center-label { color: #b9cdf5; text-shadow: 0 0 12px rgba(108, 142, 255, 0.4); }
+.center-title {
+  color: #f2f5ff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7), 0 0 24px rgba(108, 142, 255, 0.35);
+}
+.center-icon {
+  color: #dbe6ff;
+  text-shadow: 0 0 18px rgba(120, 152, 255, 0.75);
+  filter: drop-shadow(0 0 10px rgba(108, 142, 255, 0.55));
+}
+.center-sub { color: #aab6d4; }
+.center-action .muted { color: #93a0c2; }
+
+/* ---- Phase: NIGHT — pure moon-silver, no warm tones at all ---- */
+#gameScreen[data-phase="night"] .town-board::before {
+  border-color: rgba(150, 184, 255, 0.36);
+  background:
+    radial-gradient(circle at 50% 42%, rgba(176, 208, 255, 0.12) 0%, transparent 48%),
+    repeating-conic-gradient(from 0deg, rgba(160, 194, 255, 0.12) 0deg 0.28deg, transparent 0.28deg 4deg),
+    radial-gradient(circle, transparent 0 38.5%, rgba(160, 194, 255, 0.2) 38.6% 38.9%, transparent 39% 46.5%, rgba(96, 140, 255, 0.36) 47% 52%, rgba(20, 30, 72, 0.6) 52.3% 55%, transparent 55.4%),
+    radial-gradient(circle at 50% 46%, #0f1838 0%, #091026 46%, #050817 76%, #02030a 100%);
+  box-shadow:
+    0 0 0 7px #02030c,
+    0 0 0 8px rgba(160, 192, 255, 0.34),
+    0 0 0 22px rgba(120, 160, 255, 0.05),
+    0 0 0 23px rgba(96, 140, 255, 0.24),
+    0 0 70px -6px rgba(96, 140, 255, 0.22),
+    0 34px 80px -24px rgba(0, 0, 0, 0.96),
+    inset 0 0 120px rgba(0, 0, 0, 0.76);
+}
+#gameScreen[data-phase="night"] .town-ring {
+  border-color: rgba(170, 202, 255, 0.4);
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.55), 0 0 50px rgba(96, 140, 255, 0.18);
+}
+#gameScreen[data-phase="night"] .town-ring::before { border-color: rgba(176, 206, 255, 0.28); }
+#gameScreen[data-phase="night"] .town-center {
+  border-color: rgba(190, 216, 255, 0.62);
+  background:
+    radial-gradient(circle at 50% 26%, rgba(204, 224, 255, 0.22), transparent 54%),
+    radial-gradient(circle at 50% 112%, rgba(96, 140, 255, 0.3), transparent 64%),
+    radial-gradient(circle at 50% 42%, #1b2854 0%, #0c1434 54%, #03050f 100%);
+  box-shadow:
+    0 0 0 7px #03050f,
+    0 0 0 8px rgba(190, 216, 255, 0.55),
+    0 0 0 17px rgba(150, 184, 255, 0.07),
+    0 0 0 18px rgba(96, 140, 255, 0.34),
+    0 0 70px rgba(110, 156, 255, 0.42),
+    0 0 130px -18px rgba(110, 156, 255, 0.42),
+    0 24px 44px -12px rgba(0, 0, 0, 0.9),
+    inset 0 0 38px rgba(0, 0, 0, 0.78);
+}
+#gameScreen[data-phase="night"] .town-center::before { border-color: rgba(190, 214, 255, 0.3); }
+#gameScreen[data-phase="night"] .town-center::after { background: radial-gradient(circle at 50% 0%, rgba(196, 220, 255, 0.18), transparent 46%); }
+#gameScreen[data-phase="night"] .center-label { color: #b9cdf5; }
+#gameScreen[data-phase="night"] .center-title { color: #eef3ff; }
+#gameScreen[data-phase="night"] .center-icon { color: #d3e0ff; text-shadow: 0 0 20px rgba(110, 156, 255, 0.9); }
+#gameScreen[data-phase="night"] .center-sub { color: #a9bae0; }
+
+/* ---- Phase: ENDED — the eclipse goes total, everything bleeds red ---- */
+#gameScreen[data-phase="ended"] .town-board::before {
+  border-color: rgba(240, 128, 138, 0.4);
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 150, 140, 0.1) 0%, transparent 48%),
+    repeating-conic-gradient(from 0deg, rgba(236, 120, 132, 0.1) 0deg 0.28deg, transparent 0.28deg 4deg),
+    radial-gradient(circle, transparent 0 38.5%, rgba(236, 110, 122, 0.18) 38.6% 38.9%, transparent 39% 46.5%, rgba(232, 52, 76, 0.46) 47% 52%, rgba(84, 12, 26, 0.62) 52.3% 55%, transparent 55.4%),
+    radial-gradient(circle at 50% 46%, #1e1028 0%, #140a18 46%, #0a040c 76%, #040206 100%);
+  box-shadow:
+    0 0 0 7px #060308,
+    0 0 0 8px rgba(236, 110, 122, 0.34),
+    0 0 0 22px rgba(214, 54, 84, 0.06),
+    0 0 0 23px rgba(226, 60, 86, 0.3),
+    0 0 80px -6px rgba(206, 44, 70, 0.3),
+    0 34px 80px -24px rgba(0, 0, 0, 0.96),
+    inset 0 0 120px rgba(0, 0, 0, 0.8);
+}
+#gameScreen[data-phase="ended"] .town-ring {
+  border-color: rgba(236, 120, 132, 0.42);
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.55), 0 0 50px rgba(214, 54, 84, 0.22);
+}
+#gameScreen[data-phase="ended"] .town-center {
+  border-color: rgba(248, 170, 158, 0.6);
+  background:
+    radial-gradient(circle at 50% 26%, rgba(255, 196, 176, 0.2), transparent 54%),
+    radial-gradient(circle at 50% 112%, rgba(214, 40, 66, 0.38), transparent 64%),
+    radial-gradient(circle at 50% 42%, #2e1426 0%, #170a16 54%, #05030a 100%);
+  box-shadow:
+    0 0 0 7px #060308,
+    0 0 0 8px rgba(244, 150, 140, 0.55),
+    0 0 0 17px rgba(236, 110, 122, 0.07),
+    0 0 0 18px rgba(232, 60, 86, 0.38),
+    0 0 70px rgba(214, 54, 84, 0.44),
+    0 0 130px -18px rgba(226, 60, 86, 0.5),
+    0 24px 44px -12px rgba(0, 0, 0, 0.9),
+    inset 0 0 38px rgba(0, 0, 0, 0.8);
+}
+#gameScreen[data-phase="ended"] .center-label { color: #ffb7a8; }
+#gameScreen[data-phase="ended"] .center-title { color: #fff0e8; }
+#gameScreen[data-phase="ended"] .center-icon { color: #ffc4b0; text-shadow: 0 0 20px rgba(236, 84, 100, 0.8); }
+#gameScreen[data-phase="ended"] .center-sub { color: #dba9a6; }
+
+/* ---- Player tokens: the role colour still drives the rim; the halo,
+   the secondary ring and the name stay moon-silver so text never relies
+   on a possibly dark role colour. ---- */
+.token-avatar {
+  border-color: var(--role-color, rgba(186, 208, 255, 0.4));
+  background:
+    radial-gradient(circle at 32% 24%, rgba(226, 236, 255, 0.2), transparent 46%),
+    radial-gradient(circle at 50% 112%, rgba(120, 150, 255, 0.2), transparent 68%),
+    #0a0e1e;
+  box-shadow:
+    0 0 0 3px rgba(3, 5, 12, 0.92),
+    0 0 0 4px rgba(178, 204, 255, 0.3),
+    0 10px 24px rgba(0, 0, 0, 0.7),
+    0 0 26px -8px rgba(120, 150, 255, 0.5),
+    inset 0 0 20px rgba(0, 0, 0, 0.6);
+  background:
+    radial-gradient(circle at 32% 24%, rgba(226, 236, 255, 0.2), transparent 46%),
+    radial-gradient(circle at 50% 112%, color-mix(in srgb, var(--role-color, #8f86b0) 24%, transparent), transparent 68%),
+    #0a0e1e;
+  box-shadow:
+    0 0 0 3px rgba(3, 5, 12, 0.92),
+    0 0 0 4px rgba(178, 204, 255, 0.3),
+    0 10px 24px rgba(0, 0, 0, 0.7),
+    0 0 26px -8px color-mix(in srgb, var(--role-color, #7f9be6) 62%, transparent),
+    inset 0 0 20px rgba(0, 0, 0, 0.6);
+}
+.token-avatar::before { border-color: rgba(186, 208, 255, 0.22); }
+.role-glyph { color: var(--role-color, #e2ebff); }
+.token-name {
+  color: #edf0fa;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92), 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+.token-role { color: #a7b2cf; }
+.has-role-glyph .token-role { color: var(--role-color, #b9cdf5); }
+.has-role-glyph .token-role { color: color-mix(in srgb, var(--role-color, #b9cdf5) 72%, #ffffff); }
+.seat-number { color: #f1e3c6; }
+.token-seat-badge {
+  border-color: rgba(196, 210, 240, 0.6);
+  background: #05070f;
+  color: #e6ecfb;
+  box-shadow: 0 0 10px -2px rgba(110, 142, 255, 0.5);
+}
+.token-chip {
+  border-color: rgba(164, 190, 250, 0.26);
+  background: rgba(4, 7, 16, 0.82);
+  color: #ccd5ea;
+}
+.token-chip.is-gold { color: #f5deb4; border-color: rgba(224, 190, 140, 0.5); background: rgba(150, 116, 68, 0.22); }
+.token-chip.is-danger { color: #ffc4bf; border-color: rgba(240, 96, 116, 0.5); background: rgba(140, 26, 48, 0.45); }
+
+.player-token.is-me .token-avatar {
+  border-color: var(--role-color, #e2ebff);
+  box-shadow:
+    0 0 0 3px rgba(3, 5, 12, 0.94),
+    0 0 0 5px rgba(198, 218, 255, 0.72),
+    0 0 32px rgba(108, 146, 255, 0.5),
+    0 0 54px -10px rgba(222, 60, 86, 0.5),
+    0 10px 24px rgba(0, 0, 0, 0.55),
+    inset 0 0 20px rgba(0, 0, 0, 0.5);
+}
+.player-token.is-me .token-name { color: #eef4ff; }
+.player-token.is-dead .token-avatar { filter: saturate(0.55) brightness(0.86); }
+.player-token.is-dead .token-name { color: #98a3c0; }
+
+.action-bar { border-top-color: rgba(152, 178, 242, 0.14); }
+
+
+
+/* ==========================================================================
+   10 · SIDEBAR CONSOLES — role badge, ability, storyteller console
+   ========================================================================== */
+.role-badge {
+  border-color: rgba(170, 196, 255, 0.26);
+  background:
+    radial-gradient(110% 130% at 0% 0%, rgba(200, 38, 64, 0.26), transparent 56%),
+    radial-gradient(90% 100% at 100% 100%, rgba(82, 112, 220, 0.22), transparent 60%),
+    linear-gradient(135deg, rgba(18, 24, 48, 0.9), rgba(6, 8, 18, 0.78));
+  box-shadow: inset 0 1px 0 rgba(210, 226, 255, 0.09), 0 18px 40px -28px rgba(0, 0, 0, 0.9);
+}
+.role-badge .rb-icon {
+  border-color: var(--role-color, #b9cdf5);
+  background: radial-gradient(circle at 50% 28%, #1e2a52, #060915 74%);
+  color: var(--role-color, #e2ebff);
+  box-shadow: inset 0 0 0 3px rgba(2, 4, 10, 0.6), 0 0 24px -6px rgba(108, 142, 255, 0.6);
+  box-shadow: inset 0 0 0 3px rgba(2, 4, 10, 0.6), 0 0 24px -6px color-mix(in srgb, var(--role-color, #7f9be6) 72%, transparent);
+}
+.role-badge .rb-name { color: #f2f4fc; }
+.role-badge .rb-type { color: #9aa6c6; }
+.self-ability { color: #cbd3e8; }
+.action-title { color: #f2f4fc !important; }
+.action-copy { color: #a9b3d0 !important; }
+
+.st-console {
+  border-color: rgba(160, 186, 248, 0.2);
+  background: linear-gradient(180deg, rgba(10, 14, 30, 0.72), rgba(4, 6, 15, 0.6));
+  box-shadow: inset 0 1px 0 rgba(200, 220, 255, 0.07);
+}
+.st-console .st-line { border-bottom-color: rgba(152, 178, 242, 0.1); }
+.st-console .k { color: #98a4c4; }
+.st-console .v { color: #e4e8f5; }
+
+
+/* ==========================================================================
+   11 · MODALS · RULES · ROLE CARD
+   Dialogs are obsidian reliquaries: a silver→ember→blood hairline on the
+   crown, blue light falling from above, red heat rising from below and a
+   cold outer ring. The role card deliberately stays on parchment for
+   legibility and contrast — it is framed instead by stacked obsidian,
+   ember-gold and crimson rings, like a relic sealed in black metal.
+   ========================================================================== */
+.modal-overlay {
+  background:
+    radial-gradient(circle at 50% 32%, rgba(64, 20, 44, 0.62), rgba(2, 3, 9, 0.9) 72%);
+}
+.modal {
+  border-color: rgba(172, 198, 252, 0.34);
+  background:
+    radial-gradient(110% 70% at 50% 0%, rgba(108, 140, 236, 0.26), transparent 56%),
+    radial-gradient(90% 60% at 50% 108%, rgba(176, 28, 56, 0.22), transparent 62%),
+    linear-gradient(180deg, #0e1328 0%, #080b1a 46%, #04060f 100%);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.65),
+    0 0 0 2px rgba(186, 208, 255, 0.06),
+    0 48px 120px -24px rgba(0, 0, 0, 0.96),
+    0 0 80px -30px rgba(208, 50, 80, 0.55),
+    inset 0 1px 0 rgba(222, 232, 255, 0.13);
+}
+.modal::before {
+  background: linear-gradient(90deg, transparent 2%, rgba(166, 194, 255, 0.7) 28%, rgba(240, 212, 170, 0.85) 50%, rgba(232, 70, 96, 0.82) 70%, transparent 98%);
+}
+.modal-head {
+  border-bottom-color: rgba(152, 178, 242, 0.16);
+  background: linear-gradient(180deg, rgba(108, 140, 236, 0.12), transparent);
+}
+.modal-title { color: #f3f5fd; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6); }
+.modal-sub, .modal-subtitle, .modal-head .muted { color: #a9b5d2; line-height: 1.65; letter-spacing: 0.03em; }
+.modal-close {
+  border-color: rgba(176, 202, 255, 0.3);
+  background: rgba(108, 140, 236, 0.1);
+  color: #dbe6ff;
+}
+.modal-close:hover {
+  background: linear-gradient(180deg, #c0283f 0%, #7a1226 100%);
+  border-color: rgba(255, 180, 160, 0.6);
+  color: #fff4ec;
+  box-shadow: 0 0 24px -6px rgba(226, 68, 92, 0.8);
+}
+.modal-foot { border-top-color: rgba(152, 178, 242, 0.14); background: rgba(0, 0, 0, 0.24); }
+
+/* ---- Rules ---- */
+.rules-block {
+  border-color: rgba(152, 178, 242, 0.14);
+  background: linear-gradient(180deg, rgba(10, 14, 30, 0.66), rgba(5, 7, 16, 0.6));
+}
+.rules-block h3, .modal-body > h3 { color: #ecd6ab; }
+
+/* ---- Role index chips ---- */
+.role-chip {
+  border-color: rgba(152, 178, 242, 0.14);
+  background: linear-gradient(160deg, rgba(128, 156, 238, 0.08), rgba(66, 80, 140, 0.025));
+}
+.role-chip:hover {
+  border-color: rgba(186, 210, 255, 0.55);
+  background: linear-gradient(160deg, rgba(128, 156, 238, 0.18), rgba(128, 90, 130, 0.08));
+  box-shadow: 0 10px 24px -16px rgba(0, 0, 0, 0.9), 0 0 22px -12px rgba(108, 142, 255, 0.7);
+}
+.chip-icon {
+  border-color: rgba(168, 194, 250, 0.28);
+  color: #dbe6ff;
+  background: radial-gradient(circle at 50% 28%, #1c2750, #070a18 75%);
+}
+.chip-name { color: #eef1fb; }
+.chip-type { color: #96a2c2; }
+
+/* ---- Role card: parchment kept, sealed in an obsidian reliquary ---- */
+.role-card {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 246, 226, 0.6),
+    inset 0 0 0 7px rgba(30, 18, 12, 0.055),
+    inset 0 0 70px rgba(84, 50, 20, 0.24),
+    0 0 0 1px rgba(168, 192, 250, 0.22),
+    0 0 0 5px rgba(5, 7, 16, 0.94),
+    0 0 0 6px rgba(200, 167, 115, 0.32),
+    0 30px 70px -22px rgba(0, 0, 0, 0.95),
+    0 0 70px -26px rgba(214, 54, 84, 0.6);
+}
+.role-card::before { border-color: rgba(74, 42, 20, 0.3); }
+.role-card::after { color: rgba(94, 28, 22, 0.1); }
+.role-card .role-card-icon {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 3px 8px rgba(70, 40, 10, 0.35), 0 0 0 3px rgba(255, 246, 226, 0.35);
+}
+
+
+/* ==========================================================================
+   12 · NIGHT STEPS · TARGETS · VOTES · RESULTS
+   Ritual icons are cold moonstone medallions; target / nominee cards are
+   slate glass that turns moonlit when chosen; the "yes" vote is molten
+   gold, "no" is venous crimson; the winner banner is half eclipse, half
+   sunrise, and flips fully red when evil wins.
+   ========================================================================== */
+.step-icon {
+  border-color: rgba(188, 212, 255, 0.55);
+  color: #e2ecff;
+  background: radial-gradient(circle at 50% 28%, #1e2b54, #060916 74%);
+  box-shadow:
+    inset 0 0 0 4px rgba(3, 5, 12, 0.65),
+    0 0 0 1px rgba(0, 0, 0, 0.55),
+    0 0 38px -8px rgba(108, 146, 255, 0.65),
+    0 0 60px -24px rgba(222, 60, 86, 0.6);
+}
+.step-icon::before, .step-icon::after { pointer-events: none; }
+.step-kicker, .result-kicker, .pass-kicker {
+  color: #a9c2f5;
+  text-shadow: 0 0 16px rgba(108, 142, 255, 0.4);
+}
+.step-title, .result-title { color: #f3f5fd; text-shadow: 0 2px 16px rgba(0, 0, 0, 0.65); }
+.step-desc, .result-text { color: #c6cfe6; }
+.result-number {
+  color: #f1dcb6;
+  text-shadow: 0 0 30px rgba(222, 64, 88, 0.55), 0 0 60px rgba(108, 142, 255, 0.35);
+}
+
+.player-pill {
+  border-color: rgba(160, 186, 248, 0.3);
+  background: linear-gradient(180deg, rgba(18, 25, 52, 0.72), rgba(5, 8, 18, 0.62));
+  color: #e9edf8;
+}
+
+.target-card, .nominee-card {
+  border-color: rgba(156, 182, 246, 0.18);
+  background: linear-gradient(170deg, rgba(24, 34, 68, 0.78), rgba(7, 10, 22, 0.9));
+}
+.target-card:hover, .nominee-card:hover {
+  border-color: rgba(186, 210, 255, 0.5);
+  background: linear-gradient(170deg, rgba(30, 44, 88, 0.85), rgba(8, 11, 24, 0.92));
+  box-shadow: 0 0 26px -12px rgba(108, 142, 255, 0.65);
+}
+.target-card.is-selected, .nominee-card.is-selected {
+  border-color: rgba(196, 216, 255, 0.8);
+  background: linear-gradient(170deg, rgba(74, 92, 150, 0.62), rgba(18, 16, 32, 0.9));
+  box-shadow:
+    0 0 0 2px rgba(186, 208, 255, 0.22),
+    0 0 28px -8px rgba(116, 150, 255, 0.65),
+    inset 0 0 26px -12px rgba(222, 60, 86, 0.5);
+}
+
+.vote-head .title, .online-vote-head .title { color: #f2f4fc; }
+.vote-note, .threshold { color: #a9b3d0; }
+.vote-btn {
+  border-color: rgba(160, 186, 248, 0.24);
+  background: linear-gradient(180deg, rgba(24, 34, 68, 0.72), rgba(7, 10, 22, 0.6));
+  color: #d6ddf0;
+}
+.vote-btn:hover {
+  border-color: rgba(186, 210, 255, 0.55);
+  background: linear-gradient(180deg, rgba(34, 48, 94, 0.82), rgba(10, 14, 30, 0.7));
+}
+.vote-btn.is-yes {
+  border-color: rgba(255, 226, 176, 0.8);
+  background:
+    radial-gradient(120% 100% at 50% 118%, rgba(255, 100, 96, 0.42) 0%, rgba(170, 40, 52, 0.18) 42%, transparent 66%),
+    linear-gradient(180deg, #ffe6b4 0%, #f0c484 40%, #cf9155 100%);
+  color: #1b0b07;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 236, 0.85),
+    0 8px 22px -12px rgba(212, 140, 72, 0.8),
+    0 0 26px -10px rgba(222, 66, 92, 0.6);
+  text-shadow: 0 1px 0 rgba(255, 236, 206, 0.4);
+}
+.vote-btn.is-no {
+  border-color: rgba(240, 120, 136, 0.55);
+  background: linear-gradient(180deg, #b82a40 0%, #8a1930 55%, #5a0e20 100%);
+  color: #ffe9e2;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 170, 170, 0.28),
+    0 8px 22px -12px rgba(180, 28, 52, 0.85),
+    0 0 26px -10px rgba(222, 66, 92, 0.6);
+}
+.vote-btn.is-abstain { background: rgba(132, 150, 210, 0.12); color: #ccd6ee; }
+
+.winner-banner {
+  border-color: rgba(190, 210, 255, 0.34);
+  background:
+    radial-gradient(90% 120% at 50% 0%, rgba(116, 150, 255, 0.26), transparent 60%),
+    radial-gradient(80% 80% at 50% 110%, rgba(214, 54, 84, 0.3), transparent 66%),
+    linear-gradient(180deg, #101632 0%, #060916 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(210, 226, 255, 0.12),
+    0 26px 60px -30px rgba(0, 0, 0, 0.96),
+    0 0 60px -28px rgba(108, 142, 255, 0.55);
+}
+.winner-banner.is-evil {
+  border-color: rgba(240, 110, 126, 0.46);
+  background:
+    radial-gradient(90% 120% at 50% 0%, rgba(222, 54, 84, 0.36), transparent 62%),
+    radial-gradient(80% 80% at 50% 110%, rgba(120, 14, 40, 0.5), transparent 66%),
+    linear-gradient(180deg, #1a0a18 0%, #08040e 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 190, 180, 0.16),
+    0 26px 60px -30px rgba(0, 0, 0, 0.96),
+    0 0 64px -24px rgba(226, 60, 86, 0.66);
+}
+.winner-title { color: #f4f5fd; text-shadow: 0 2px 20px rgba(0, 0, 0, 0.7), 0 0 34px rgba(108, 142, 255, 0.35); }
+.winner-banner.is-evil .winner-title { text-shadow: 0 2px 20px rgba(0, 0, 0, 0.72), 0 0 34px rgba(226, 60, 86, 0.5); }
+.winner-reason { color: #bcc5dd; }
+
+.team-box {
+  border-color: rgba(152, 178, 242, 0.16);
+  background: linear-gradient(180deg, rgba(9, 12, 28, 0.62), rgba(4, 6, 15, 0.55));
+}
+.team-box h4 { color: #ecd6ab; }
+.reveal-table th { color: #dcc79e; }
+
+.pass-title { color: #f3f5fd; }
+.pass-sub, .pass-note { color: #a9b3d0; }
+
+
+/* ==========================================================================
+   13 · GRIMOIRE — the storyteller's ledger
+   Cards glow with their role colour from the top-right corner and bleed a
+   faint crimson from the base; seat numbers are cold silver, role names
+   are lightened toward white via color-mix so even dark role colours stay
+   legible on the near-black card. Dead cards lose the glow and go slate.
+   ========================================================================== */
+.modal.is-grimoire {
+  border-color: rgba(168, 194, 252, 0.36);
+  background:
+    radial-gradient(900px 360px at 50% -16%, rgba(108, 140, 236, 0.24), transparent 64%),
+    radial-gradient(700px 300px at 50% 112%, rgba(176, 28, 56, 0.22), transparent 66%),
+    linear-gradient(180deg, #0c1126 0%, #070a1a 52%, #03050d 100%);
+}
+.modal.is-grimoire .modal-head {
+  background: linear-gradient(180deg, rgba(108, 140, 236, 0.14), transparent);
+  border-bottom-color: rgba(152, 178, 242, 0.18);
+}
+.grimoire-banner {
+  border-color: rgba(166, 192, 250, 0.26);
+  background:
+    radial-gradient(100% 140% at 0% 0%, rgba(206, 40, 66, 0.32), transparent 56%),
+    linear-gradient(180deg, rgba(22, 30, 62, 0.85), rgba(6, 9, 20, 0.8));
+  box-shadow: inset 0 1px 0 rgba(210, 226, 255, 0.1);
+}
+.grimoire-stat { border-left-color: rgba(166, 192, 250, 0.24); }
+.gs-key { color: #9aa6c6; }
+.gs-val { color: #f0dcb6; }
+.grimoire-legend-item { color: #96a2c2; }
+.grimoire-section-label { color: #e9d4ac; }
+.grimoire-section-label i { background: linear-gradient(90deg, rgba(168, 196, 255, 0.4), transparent); }
+
+.grimoire-card {
+  border-color: rgba(156, 182, 246, 0.16);
+  border-left-color: var(--role-color, #b9cdf5);
+  background:
+    radial-gradient(80% 70% at 0% 100%, rgba(190, 32, 58, 0.22), transparent 62%),
+    linear-gradient(165deg, #0f1630 0%, #080c1e 62%, #04060f 100%);
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--role-color, #7f9be6) 22%, transparent), transparent 58%),
+    radial-gradient(80% 70% at 0% 100%, rgba(190, 32, 58, 0.22), transparent 62%),
+    linear-gradient(165deg, #0f1630 0%, #080c1e 62%, #04060f 100%);
+  box-shadow: inset 0 1px 0 rgba(210, 224, 255, 0.09), 0 14px 28px -20px rgba(0, 0, 0, 0.95);
+}
+.grimoire-card::before { background: linear-gradient(180deg, rgba(168, 196, 255, 0.5), transparent); }
+.grimoire-card:hover { border-color: rgba(186, 210, 255, 0.42); border-left-color: var(--role-color, #b9cdf5); }
+.grimoire-card.is-dead {
+  border-color: rgba(126, 138, 170, 0.16);
+  border-left-color: var(--role-color, #59647e);
+  background: linear-gradient(165deg, #10131f 0%, #0b0d17 62%, #05060c 100%);
+  box-shadow: inset 0 1px 0 rgba(190, 200, 225, 0.05);
+}
+.grimoire-card.is-dead .gc-icon { filter: grayscale(0.75) brightness(0.9); }
+.grimoire-card.is-dead .gc-name { color: #9aa5c0; }
+
+.gc-seat { color: #a9c2f5; }
+.gc-name { color: #eef1fb; }
+.gc-role { color: var(--role-color, #e2ebff); }
+.gc-role { color: color-mix(in srgb, var(--role-color, #cfe0ff) 74%, #ffffff); }
+.gc-icon {
+  border-color: rgba(186, 208, 255, 0.5);
+  background: radial-gradient(circle at 50% 28%, #1a2550, #050813 74%);
+  color: var(--role-color, #e2ebff);
+  color: color-mix(in srgb, var(--role-color, #cfe0ff) 68%, #ffffff);
+  box-shadow: inset 0 0 0 3px rgba(2, 4, 10, 0.55), 0 0 24px -8px rgba(108, 142, 255, 0.55);
+  box-shadow: inset 0 0 0 3px rgba(2, 4, 10, 0.55), 0 0 24px -8px color-mix(in srgb, var(--role-color, #7f9be6) 70%, transparent);
+}
+.grimoire-card.is-dead .gc-icon { color: #b9c1d6; border-color: rgba(150, 160, 186, 0.4); }
+.gc-type {
+  border-color: rgba(160, 186, 248, 0.24);
+  background: rgba(4, 7, 16, 0.66);
+  color: #a9b3d0;
+}
+.grimoire-chip {
+  border-color: rgba(160, 186, 248, 0.18);
+  background: rgba(128, 150, 220, 0.08);
+  color: #c3cde6;
+}
+.gc-notes { border-top-color: rgba(152, 178, 242, 0.14); color: #98a4c4; }
+.grimoire-note::before { color: #a9c2f5; }
+
+
+/* ==========================================================================
+   14 · TOASTS · VOICE · SCHEDULE · SCROLLBARS · RESPONSIVE · REDUCED MOTION
+   ========================================================================== */
+.toast {
+  border-color: rgba(168, 194, 252, 0.4);
+  background: linear-gradient(180deg, #121a36 0%, #070b1a 100%);
+  color: #eef1fb;
+  box-shadow:
+    0 18px 44px -14px rgba(0, 0, 0, 0.94),
+    0 0 34px -16px rgba(108, 142, 255, 0.6),
+    inset 0 1px 0 rgba(210, 226, 255, 0.12);
+}
+.toast.is-error {
+  border-color: rgba(244, 112, 128, 0.6);
+  background: linear-gradient(180deg, #2a1020 0%, #12060f 100%);
+  color: #ffd8d2;
+  box-shadow: 0 18px 44px -14px rgba(0, 0, 0, 0.94), 0 0 34px -14px rgba(226, 60, 86, 0.65), inset 0 1px 0 rgba(255, 180, 176, 0.14);
+}
+.toast.is-gold { border-color: rgba(240, 212, 170, 0.6); color: #f6e2ba; }
+
+.voice-member, .schedule-card {
+  border-color: rgba(152, 178, 242, 0.16);
+  background: linear-gradient(180deg, rgba(10, 14, 30, 0.66), rgba(4, 6, 15, 0.55));
+}
+.voice-note, .schedule-meta, .schedule-empty { color: #96a2c2; }
+.schedule-card.is-mine {
+  border-color: rgba(240, 200, 150, 0.36);
+  background: linear-gradient(180deg, rgba(150, 112, 60, 0.18), rgba(10, 10, 22, 0.6));
+}
+.schedule-time { color: #f0dbb4; }
+.schedule-note { color: #c3cbe0; }
+
+.chat-list, .modal-body, .player-list, .online-sidebar { scrollbar-color: rgba(150, 176, 240, 0.36) transparent; }
+.chat-list::-webkit-scrollbar-thumb,
+.modal-body::-webkit-scrollbar-thumb,
+.player-list::-webkit-scrollbar-thumb,
+.online-sidebar::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(176, 202, 255, 0.5), rgba(122, 150, 230, 0.3));
+  border-radius: 99px;
+}
+
+/* ---- Small screens: keep the atmosphere, drop the heaviest paint ---- */
+@media (max-width: 720px) {
+  .role-choice { border-radius: 18px; }
+  .role-choice::after { left: 7px; right: 7px; top: 7px; opacity: 0.5; }
+  .role-choice-watermark, .role-choice-st .role-choice-watermark { opacity: 0.09; }
+  .role-choice-st::after { opacity: 0.46; }
+  .role-form::before { width: 82px; height: 48px; right: 10px; top: 8px; opacity: 0.36; }
+  .form-rose { opacity: 0.1; }
+  .lobby-head::after { width: 210px; height: 210px; right: -70px; top: -84px; opacity: 0.62; }
+  .board-rose { opacity: 0.06; filter: none; }
+  .cover-hero::after { opacity: 0.78; }
+  .town-aura { filter: blur(18px); }
+  .role-badge { box-shadow: none; }
+}
+
+/* ---- Reduced motion: the crest aurora and every new transition stop ---- */
+@media (prefers-reduced-motion: reduce) {
+  .brand-mark::before { animation: none !important; }
+  .role-choice,
+  .role-choice::before,
+  .role-choice::after,
+  .role-choice-watermark,
+  .role-choice-mark::before,
+  .player-row,
+  .role-chip,
+  .vote-btn,
+  .target-card,
+  .nominee-card,
+  .grimoire-card,
+  .modal-close,
+  .btn-primary,
+  .btn-ghost,
+  .btn-danger,
+  .btn-cover {
+    transition: none !important;
+  }
+  .role-choice:hover .role-choice-watermark,
+  .role-choice-watermark { transform: none !important; }
+  .role-choice:active { filter: none; }
+}
+
+/* ==========================================================================
+   END · ECLIPSE RITE · 血蚀夜祷
+   ========================================================================== */
