@@ -1,0 +1,407 @@
+/* ==========================================================================
+   REQUIEM RELIQUARY · 安魂遗物 — 封面 / 内景场景层
+   art/requiem-scenes.css · 仅新建此文件；最后加载（…obsidian.css → abyss.css → 本文件）
+   --------------------------------------------------------------------------
+   OWNERSHIP  封面、内页背景（.abyss / body 伪元素）、顶栏、首页标题区。
+              不触碰 .role-choice*、.role-card*、各类 .panel/.modal/.btn（非封面）。
+   PAINTING   requiem-cover-{wide,tall}.webp · requiem-sanctum-{wide,tall}.webp
+              · requiem-seal.webp（仅首页标题后，screen 混合的淡环）
+   URLS       一律裸文件名：源码在 art/ 与图片同目录，集成后扁平复制到站点根目录。
+   MOTION     不新增任何 @keyframes / 无限动画；保留 .hero-embers 与
+              .abyss-embers 两张 canvas，并让被隐藏的旧图层停止动画。
+   调色：黑曜石 #04060f / 午夜蓝 / 静脉血红 / 克制的旧金与月光银。
+   ========================================================================== */
+
+:root {
+  --rq-void: #02040c;
+  --rq-ivory: #f6ecd8;
+  --rq-gold: #d7b27a;
+  --rq-gold-hi: #f3dfb8;
+  --rq-gold-lo: #a5764a;
+  --rq-blood: #c23c50;
+  --rq-blood-deep: #7c1728;
+}
+
+
+/* ==========================================================================
+   01 · 封面 — Agnes 哥特钟楼（宽版）
+   ========================================================================== */
+body[data-view="cover"] { background: #02030a; }
+.cover-screen { background: #02030a; }
+
+.cover-hero {
+  background-color: #03040c;
+  /* 冷蓝月光（左上）+ 血色月晕（右上）+ 极轻的底部压暗，最底层才是原画。 */
+  background-image:
+    radial-gradient(48% 40% at 64% 19%, rgba(196, 52, 60, 0.18), transparent 68%),
+    radial-gradient(60% 54% at 10% 2%, rgba(62, 96, 190, 0.20), transparent 70%),
+    linear-gradient(180deg, rgba(2, 4, 12, 0.16) 0%, rgba(2, 4, 12, 0) 24%, rgba(2, 4, 12, 0.04) 60%, rgba(2, 3, 10, 0.30) 100%),
+    url("requiem-cover-wide.webp");
+  background-position: center top, center top, center, 50% 46%;
+  background-size: auto, auto, auto, cover;
+  background-repeat: no-repeat;
+}
+
+/* 旧内联大 SVG 彻底隐藏并停掉其全部子动画（只留 DOM 供 smoke 的 id 检查）。 */
+.cover-hero > svg { display: none; }
+.cover-hero > svg * { animation: none !important; }
+
+/* eclipse.js 注入的 FX：对齐旧 SVG 坐标的 .hero-aura 留在新画上会错位，隐藏；
+   余烬 canvas、雾、颗粒保留，只调强度。 */
+.cover-hero > .hero-aura { display: none; }
+.cover-hero > .hero-mist { opacity: 0.55; }
+.cover-hero > .hero-grain { opacity: 0.05; }
+.cover-hero > .hero-embers {
+  display: block;
+  visibility: visible;
+  opacity: 1;
+  z-index: 2;
+}
+
+/* 旧 ::after 月光叠加：保留 screen 冷月光丝与地平线余温，但明显收弱。 */
+.cover-hero::after {
+  background:
+    radial-gradient(30% 26% at 62% 22%, rgba(255, 150, 132, 0.16), transparent 70%),
+    linear-gradient(116deg, transparent 26%, rgba(130, 164, 250, 0.10) 43%, rgba(130, 164, 250, 0.02) 52%, transparent 64%),
+    radial-gradient(78% 48% at 50% 108%, rgba(146, 24, 54, 0.32), transparent 72%),
+    radial-gradient(46% 34% at 8% 0%, rgba(112, 146, 246, 0.12), transparent 72%);
+  opacity: 0.55;
+}
+
+/* 电影感暗角 + 底部可读性兜底：上部仍透出塔楼/血月/村庄，只有下缘压暗。 */
+.cover-shade {
+  background:
+    radial-gradient(118% 92% at 50% 42%, transparent 46%, rgba(1, 2, 8, 0.58) 100%),
+    radial-gradient(62% 44% at 50% 34%, rgba(3, 5, 14, 0.26), transparent 78%),
+    linear-gradient(180deg, rgba(2, 4, 12, 0.42) 0%, rgba(2, 4, 12, 0.12) 12%, transparent 28%, rgba(4, 3, 10, 0.08) 46%, rgba(4, 3, 10, 0.42) 66%, rgba(2, 3, 10, 0.80) 84%, rgba(2, 3, 10, 0.94) 100%);
+}
+
+/* 一圈很淡的旧金细框，把封面收成一件“遗物”。纯装饰、不参与布局与点击。 */
+.cover-inner::before {
+  content: "";
+  position: absolute;
+  inset: clamp(6px, 1.1vh, 12px) clamp(8px, 1.4vw, 20px);
+  border: 1px solid rgba(222, 190, 138, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(190, 208, 250, 0.04);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ---- 顶部徽记与「规则」玻璃按钮 ---- */
+.cover-sigil {
+  color: #d9dfef;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.92), 0 0 20px rgba(214, 172, 112, 0.30);
+}
+.cover-sigil .sig-mark {
+  color: #d8b682;
+  opacity: 1;
+  filter: drop-shadow(0 0 6px rgba(218, 168, 106, 0.55));
+}
+.cover-top .cover-rules {
+  color: #f0e4cf;
+  border-color: rgba(228, 198, 152, 0.44);
+  background: linear-gradient(180deg, rgba(14, 17, 30, 0.66) 0%, rgba(7, 9, 20, 0.52) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 208, 0.14),
+    0 10px 26px -16px rgba(0, 0, 0, 0.9),
+    0 0 24px -12px rgba(206, 160, 100, 0.7);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+}
+.cover-top .cover-rules:hover {
+  color: #fffaf0;
+  border-color: rgba(246, 218, 170, 0.78);
+  background: linear-gradient(180deg, rgba(40, 32, 40, 0.76) 0%, rgba(16, 12, 22, 0.64) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 240, 214, 0.22),
+    0 12px 28px -16px rgba(0, 0, 0, 0.9),
+    0 0 30px -10px rgba(214, 96, 96, 0.7);
+}
+.cover-top .cover-rules:focus-visible {
+  outline: 2px solid var(--rq-gold-hi);
+  outline-offset: 3px;
+}
+
+/* ---- 标题组：旧金/银白箔金渐变 + 暗影 ---- */
+.cover-kicker {
+  color: #e2c692;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92), 0 0 22px rgba(206, 150, 90, 0.26);
+}
+.cover-kicker .k-line { background: linear-gradient(90deg, transparent, rgba(228, 192, 142, 0.84)); }
+
+.cover-copy h1 {
+  /* color 作为不支持 background-clip:text 时的降级色；支持时由透明填充显示渐变 */
+  color: #f4e6cd;
+  background: linear-gradient(180deg, #fffdf8 0%, #fbf0da 14%, #ecd3a5 34%, #d1a260 52%, #f0d39a 66%, #c8955c 81%, #9d6b3c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  /* 旧 text-shadow 会在透明字填充下透出、弄脏渐变；暗影统一交给 filter。 */
+  text-shadow: none;
+  filter:
+    drop-shadow(0 3px 0 rgba(0, 0, 0, 0.58))
+    drop-shadow(0 12px 28px rgba(0, 0, 0, 0.80))
+    drop-shadow(0 0 46px rgba(158, 32, 46, 0.38));
+}
+
+.cover-rule {
+  color: #d3ac74;
+  opacity: 0.86;
+  filter:
+    drop-shadow(0 2px 10px rgba(0, 0, 0, 0.85))
+    drop-shadow(0 0 16px rgba(214, 160, 100, 0.34));
+}
+.cover-copy p {
+  color: #f1e6d2;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.92), 0 0 30px rgba(120, 36, 48, 0.36);
+}
+.cover-note {
+  color: rgba(228, 214, 192, 0.9);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92), 0 0 18px rgba(104, 132, 220, 0.22);
+}
+.cover-foot {
+  color: rgba(214, 186, 144, 0.76);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.82);
+}
+
+/* ---- 主 CTA：旧金铸面 + 下缘血红宝石反光 ---- */
+.btn-cover {
+  background:
+    radial-gradient(118% 130% at 50% 122%, rgba(255, 104, 92, 0.58) 0%, rgba(176, 38, 48, 0.28) 36%, transparent 62%),
+    linear-gradient(180deg, rgba(255, 250, 236, 0.74) 0%, rgba(255, 250, 236, 0) 42%),
+    linear-gradient(180deg, #f8e2b6 0%, #ebbd7a 36%, #d18d50 64%, #8c2630 100%);
+  color: #1a0a06;
+  border-color: rgba(255, 228, 180, 0.88);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 244, 0.94),
+    inset 0 -2px 0 rgba(70, 10, 14, 0.5),
+    inset 0 0 22px rgba(255, 196, 126, 0.22),
+    0 0 0 1px rgba(0, 0, 0, 0.55),
+    0 14px 34px -14px rgba(0, 0, 0, 0.95),
+    0 0 42px -10px rgba(212, 58, 78, 0.62);
+  text-shadow: 0 1px 0 rgba(255, 240, 212, 0.45);
+}
+.btn-cover:hover,
+.btn-cover:focus-visible {
+  color: #150805;
+  border-color: rgba(255, 240, 204, 0.98);
+  background:
+    radial-gradient(118% 130% at 50% 122%, rgba(255, 116, 102, 0.64) 0%, rgba(190, 44, 54, 0.30) 36%, transparent 62%),
+    linear-gradient(180deg, rgba(255, 250, 236, 0.82) 0%, rgba(255, 250, 236, 0) 44%),
+    linear-gradient(180deg, #ffedc4 0%, #f5cb86 36%, #dc9a58 64%, #a13539 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 253, 246, 0.96),
+    inset 0 -2px 0 rgba(70, 10, 14, 0.44),
+    inset 0 0 26px rgba(255, 200, 130, 0.3),
+    0 0 0 1px rgba(0, 0, 0, 0.58),
+    0 16px 38px -14px rgba(0, 0, 0, 0.95),
+    0 0 54px -8px rgba(228, 76, 94, 0.78);
+}
+.btn-cover:focus-visible {
+  outline: 2px solid #ffe7b9;
+  outline-offset: 5px;
+}
+.btn-cover::before {
+  border-color: rgba(252, 216, 162, 0.40);
+  box-shadow: 0 0 18px -6px rgba(224, 108, 88, 0.5), inset 0 0 14px rgba(236, 130, 96, 0.16);
+}
+.btn-cover::after {
+  background: radial-gradient(closest-side, rgba(196, 48, 64, 0.48) 0%, rgba(120, 32, 64, 0.16) 52%, transparent 76%);
+  opacity: 0.84;
+}
+
+
+/* ==========================================================================
+   02 · 顶栏 — 透明黑玻璃、旧金/冷银双色发丝边
+   ========================================================================== */
+.topbar {
+  background: linear-gradient(180deg, rgba(5, 7, 16, 0.84) 0%, rgba(5, 7, 17, 0.64) 58%, rgba(6, 8, 18, 0.54) 100%);
+  border-bottom: 1px solid rgba(214, 184, 132, 0.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  backdrop-filter: blur(18px) saturate(1.25);
+  box-shadow:
+    0 18px 54px -28px rgba(0, 0, 0, 0.95),
+    0 10px 34px -24px rgba(160, 40, 58, 0.42),
+    inset 0 1px 0 rgba(226, 212, 186, 0.06);
+}
+.topbar::after {
+  background: linear-gradient(90deg, transparent 0%, rgba(150, 174, 232, 0.42) 22%, rgba(224, 196, 146, 0.64) 48%, rgba(204, 80, 92, 0.68) 62%, rgba(150, 174, 232, 0.36) 82%, transparent 100%);
+  opacity: 0.55;
+}
+
+/* 徽记外框：旧金细边 + 冷银/血红微光；obsidian 的旋转极光（已有动画）保留。 */
+.brand-mark {
+  border-color: rgba(226, 193, 142, 0.52);
+  background: radial-gradient(circle at 50% 28%, #1a2036 0%, #0a0e1c 58%, #03050c 100%);
+  box-shadow:
+    inset 0 0 0 3px rgba(2, 4, 10, 0.74),
+    0 0 0 1px rgba(0, 0, 0, 0.62),
+    0 0 22px -6px rgba(214, 168, 104, 0.55),
+    0 0 32px -12px rgba(198, 52, 76, 0.6);
+}
+.brand-mark img,
+.brand-mark .brand-crest {
+  filter: hue-rotate(-6deg) saturate(1.04) drop-shadow(0 0 6px rgba(240, 196, 136, 0.36));
+}
+.brand-text strong {
+  color: var(--rq-ivory);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.7), 0 0 22px rgba(224, 184, 124, 0.24);
+}
+.brand-text small {
+  color: #d8b98a;
+  text-shadow: 0 0 14px rgba(202, 62, 78, 0.36);
+}
+
+
+/* ==========================================================================
+   03 · 首页标题区 — 与封面同一套箔金/银白语言
+   ========================================================================== */
+#homeScreen .home-choose .eyebrow {
+  color: #e4c692;
+  text-shadow: 0 0 18px rgba(206, 152, 94, 0.34), 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+#homeScreen .home-choose h1 {
+  color: #f4e6cd;
+  background: linear-gradient(180deg, #fffdf7 0%, #f8edda 26%, #e6c898 52%, #c99a60 72%, #e8c994 84%, #a8784a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter:
+    drop-shadow(0 3px 0 rgba(0, 0, 0, 0.55))
+    drop-shadow(0 12px 32px rgba(0, 0, 0, 0.72))
+    drop-shadow(0 0 40px rgba(170, 44, 58, 0.3));
+}
+#homeScreen .home-choose .hero-sub {
+  color: #d9e2f6;
+  text-shadow: 0 0 24px rgba(108, 140, 230, 0.3), 0 2px 10px rgba(0, 0, 0, 0.72);
+}
+#homeScreen .home-choose .home-back {
+  color: #cdb48d;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+#homeScreen .home-choose .home-back:hover {
+  color: #fff3dc;
+  background: rgba(216, 176, 118, 0.10);
+}
+#homeScreen .home-choose .home-back:focus-visible {
+  outline: 2px solid var(--rq-gold-hi);
+  outline-offset: 3px;
+}
+
+/* 不支持 background-clip:text 时的实色降级（仍保留暗影可读性）。 */
+@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+  .cover-copy h1,
+  #homeScreen .home-choose h1 {
+    background: none;
+    color: var(--rq-ivory);
+    -webkit-text-fill-color: currentColor;
+    text-shadow: 0 3px 18px rgba(0, 0, 0, 0.85);
+  }
+}
+
+
+/* ==========================================================================
+   04 · 内页场景 — 圣堂（sanctum）原画铺满视口
+   .abyss 是 eclipse.js 注入 body 首位的 fixed 层，位于 .app-shell(z:2) 之下。
+   把画作画在 .abyss 自身背景上：① 盖过 obsidian 的星空/日食无害化；
+   ② isolation:isolate 让首页的 screen 徽记只与画作混合，不溢到界面。
+   ========================================================================== */
+body:not([data-view="cover"])::before,
+body:not([data-view="cover"])::after { display: none; }
+
+/* 兜底：若 .abyss 缺席，body 仍能看到圣堂。 */
+body:not([data-view="cover"]) {
+  background-color: #02040b;
+  background-image:
+    linear-gradient(180deg, rgba(2, 4, 12, 0.34) 0%, rgba(2, 4, 12, 0.14) 12%, rgba(2, 4, 12, 0.20) 24%, rgba(2, 4, 12, 0.04) 40%, rgba(2, 4, 12, 0.08) 64%, rgba(2, 4, 12, 0.28) 84%, rgba(2, 4, 12, 0.46) 100%),
+    url("requiem-sanctum-wide.webp");
+  background-position: center, 50% 34%;
+  background-size: auto, cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+body:not([data-view="cover"]) .abyss {
+  background-color: #02040b;
+  /* 上：暗角；中：上/下轻纱，中段几乎透明让玫瑰窗与圣堂透出；底：原画。 */
+  background-image:
+    radial-gradient(112% 88% at 50% 40%, transparent 52%, rgba(1, 2, 8, 0.5) 100%),
+    linear-gradient(180deg, rgba(2, 4, 12, 0.34) 0%, rgba(2, 4, 12, 0.14) 12%, rgba(2, 4, 12, 0.20) 24%, rgba(2, 4, 12, 0.04) 40%, rgba(2, 4, 12, 0.08) 64%, rgba(2, 4, 12, 0.28) 84%, rgba(2, 4, 12, 0.46) 100%),
+    url("requiem-sanctum-wide.webp");
+  background-position: center, center, 50% 34%;
+  background-size: auto, auto, cover;
+  background-repeat: no-repeat;
+}
+
+/* 旧的星场、极光、血月、雾、旋转花窗、光柱全部退场并停止动画；
+   只保留 embers canvas（和它的尺寸/可见性），不新增 .abyss 节点。 */
+.abyss > :not(.abyss-embers) { display: none; animation: none !important; }
+.abyss > .abyss-embers {
+  display: block;
+  visibility: visible;
+  opacity: 1;
+  z-index: 1;
+}
+.abyss::after { background: none; }
+
+/* 首页标题后的星盘徽记：只取外环（中心用 mask 挖空，不压文字），
+   screen 混合在 .abyss 的孤立层内，只叠在圣堂画作上。 */
+body[data-view="home"] .abyss::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: clamp(52px, 7vh, 92px);
+  width: min(560px, 88vw);
+  aspect-ratio: 1 / 1;
+  transform: translateX(-50%);
+  background: url("requiem-seal.webp") center / contain no-repeat;
+  mix-blend-mode: screen;
+  opacity: 0.18;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 0 22%, rgba(0, 0, 0, 0.55) 38%, #000 55%, transparent 84%);
+  mask-image: radial-gradient(circle at 50% 50%, transparent 0 22%, rgba(0, 0, 0, 0.55) 38%, #000 55%, transparent 84%);
+  pointer-events: none;
+}
+
+
+/* ==========================================================================
+   05 · 响应式 — 竖屏（手机；以及窄的竖屏平板）换竖版画作
+   基础切换点为 max-width:720px；平板竖屏 721–1024px 也沿用竖版，
+   避免 16:9 宽画在 3:4 视口被横向裁到只剩中间一条。
+   ========================================================================== */
+@media (max-width: 720px), (min-width: 721px) and (max-width: 1024px) and (orientation: portrait) {
+  .cover-hero {
+    background-image:
+      radial-gradient(54% 36% at 58% 24%, rgba(196, 52, 60, 0.20), transparent 68%),
+      radial-gradient(70% 46% at 8% 4%, rgba(62, 96, 190, 0.22), transparent 72%),
+      linear-gradient(180deg, rgba(2, 4, 12, 0.10) 0%, rgba(2, 4, 12, 0) 22%, rgba(2, 3, 10, 0.05) 55%, rgba(2, 3, 10, 0.34) 100%),
+      url("requiem-cover-tall.webp");
+    /* 竖版上半是血月+钟楼，下半留暗给标题/按钮：顶对齐保住月与塔。 */
+    background-position: center top, center top, center, 50% 0%;
+    background-size: auto, auto, auto, cover;
+    background-repeat: no-repeat;
+  }
+  .cover-hero > .hero-mist { opacity: 0.5; }
+  /* 竖版下半本身很暗，底部压暗减半，避免把插画压成纯黑。 */
+  .cover-shade {
+    background:
+      radial-gradient(120% 88% at 50% 36%, transparent 48%, rgba(1, 2, 8, 0.5) 100%),
+      linear-gradient(180deg, rgba(2, 4, 12, 0.30) 0%, transparent 13%, transparent 40%, rgba(3, 3, 10, 0.30) 58%, rgba(2, 3, 10, 0.56) 78%, rgba(2, 3, 10, 0.80) 100%);
+  }
+
+  body[data-view="home"] .abyss::before {
+    top: clamp(46px, 6vh, 76px);
+    width: min(480px, 96vw);
+    opacity: 0.16;
+  }
+  body:not([data-view="cover"]) .abyss {
+    background-image:
+      radial-gradient(120% 88% at 50% 40%, transparent 52%, rgba(1, 2, 8, 0.48) 100%),
+      linear-gradient(180deg, rgba(2, 4, 12, 0.34) 0%, rgba(2, 4, 12, 0.14) 12%, rgba(2, 4, 12, 0.20) 24%, rgba(2, 4, 12, 0.04) 40%, rgba(2, 4, 12, 0.08) 64%, rgba(2, 4, 12, 0.28) 84%, rgba(2, 4, 12, 0.46) 100%),
+      url("requiem-sanctum-tall.webp");
+    /* 竖版上方是玫瑰窗：顶对齐，并把裁切重心留在上 1/3。 */
+    background-position: center, center, 50% 0%;
+    background-size: auto, auto, cover;
+    background-repeat: no-repeat;
+  }
+}

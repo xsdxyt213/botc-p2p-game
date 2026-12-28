@@ -1,0 +1,1427 @@
+/* ==========================================================================
+   REQUIEM RELIQUARY · 安魂圣匣
+   art/requiem-reliquary.css  —  interior layer for Blood on the Clocktower.
+
+   Load order: styles.css → online.css → art/theme.css → art/motion.css →
+               art/obsidian.css → art/abyss.css → art/requiem-reliquary.css
+   The file is later inlined into the site-root index.html, so every image
+   URL below is a bare filename: requiem-table-mat.webp, requiem-seal.webp
+   and requiem-grimoire.webp are copied flat to the site root.
+
+   DIRECTION
+     Oil-painted reliquary on obsidian / midnight blue / venous blood, with
+     restrained old gold. This layer does not replace the cold Eclipse Rite
+     base — it warms its rims, engraving and controls into one collection:
+       · the game table becomes a real Agnes moon-dial mat inside gilded rings
+       · panels, lobby and chat get a very faint astrolabe seal watermark
+       · the grimoire / rules modal reveals the open Agnes book behind a
+         dark, readable gradient
+       · interior buttons become struck gold → blood, venous lacquer and
+         smoke-glass shards, all with the same old-gold focus ring
+
+   INVARIANTS
+     No layout geometry is changed: no width/height/top/left/transform of
+     the board, tokens, centre medallion or grid is touched.  No new
+     infinite animation is introduced (motion budget unchanged); every new
+     transition is finite and disabled for prefers-reduced-motion.
+     The cover, body/.abyss, topbar, .home-choose*, .role-choice* and
+     .role-card* are deliberately left to the other art layers.
+   ========================================================================== */
+
+:root {
+  /* Requiem Reliquary palette (local names only; shared tokens untouched) */
+  --rq-void: #04050a;
+  --rq-obsidian: #080a12;
+  --rq-midnight: #101a2c;
+  --rq-wine: #5c1626;
+  --rq-blood: #a4263a;
+  --rq-ember: #d2525a;
+  --rq-gold: #c9a36a;
+  --rq-gold-hi: #ecd0a0;
+  --rq-gold-pale: #f4e3c2;
+  --rq-ivory: #f5ecda;
+  --rq-parchment: #e4dccb;
+  --rq-muted: #b6ad9c;
+  --rq-line: rgba(200, 162, 104, 0.22);
+  --rq-line-strong: rgba(232, 202, 150, 0.44);
+  --rq-asset-mat: url("requiem-table-mat.webp");
+  --rq-asset-seal: url("requiem-seal.webp");
+  --rq-asset-grimoire: url("requiem-grimoire.webp");
+}
+
+/* ==========================================================================
+   01 · FOCUS RING — old gold on every interior control in this layer's scope
+   ========================================================================== */
+.btn:focus-visible,
+.role-chip:focus-visible,
+.vote-btn:focus-visible,
+.target-card:focus-visible,
+.nominee-card:focus-visible,
+.modal-close:focus-visible,
+.chat-input:focus-visible {
+  outline-color: #f0d49b;
+}
+
+/* ==========================================================================
+   02 · THE GRAND TABLE — Agnes table mat + gilded astrolabe rings
+   ========================================================================== */
+
+/* Board card: obsidian slab with a fine double frame and four corner gilding.
+   ::before is free (theme/obsidian only use ::after here), sits at z-index 0
+   below the real content (.online-board-card > * is z-index 1). */
+.online-board-card {
+  border-color: rgba(196, 160, 108, 0.26);
+  border-top-color: rgba(242, 218, 174, 0.48);
+  background:
+    radial-gradient(64% 48% at 50% 42%, rgba(40, 58, 106, 0.34) 0%, rgba(18, 24, 44, 0.24) 44%, transparent 72%),
+    radial-gradient(74% 52% at 50% 106%, rgba(128, 26, 42, 0.3), transparent 68%),
+    radial-gradient(60% 40% at 100% 0%, rgba(198, 154, 94, 0.08), transparent 70%),
+    linear-gradient(180deg, #0a0d1a 0%, #060812 50%, #030409 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 204, 0.13),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.55),
+    inset 0 0 120px -40px rgba(66, 96, 190, 0.42),
+    0 34px 80px -34px rgba(0, 0, 0, 0.97),
+    0 0 74px -36px rgba(150, 30, 46, 0.55);
+}
+.online-board-card::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  z-index: 0;
+  pointer-events: none;
+  border: 1px solid rgba(216, 183, 126, 0.1);
+  border-radius: 19px;
+  background:
+    linear-gradient(135deg, rgba(240, 216, 168, 0.32), transparent 62%) left top / 54px 54px no-repeat,
+    linear-gradient(225deg, rgba(240, 216, 168, 0.32), transparent 62%) right top / 54px 54px no-repeat,
+    linear-gradient(45deg, rgba(190, 70, 76, 0.26), transparent 62%) left bottom / 54px 54px no-repeat,
+    linear-gradient(315deg, rgba(190, 70, 76, 0.26), transparent 62%) right bottom / 54px 54px no-repeat;
+}
+.online-board-card::after {
+  background: linear-gradient(90deg, transparent 3%, rgba(226, 196, 146, 0.72) 26%, rgba(248, 224, 178, 0.86) 50%, rgba(214, 72, 82, 0.78) 72%, transparent 97%);
+  opacity: 0.9;
+}
+.board-rose {
+  color: #ecd0a0;
+  opacity: 0.06;
+  filter: drop-shadow(0 0 34px rgba(200, 140, 76, 0.4));
+}
+.board-kicker {
+  color: #d9b982;
+  text-shadow: 0 0 16px rgba(204, 150, 84, 0.45);
+}
+.board-head h2 {
+  color: #f6eedd;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.68), 0 0 34px rgba(180, 64, 64, 0.24);
+}
+.board-meta > * {
+  border-color: rgba(200, 164, 112, 0.3);
+  background: linear-gradient(180deg, rgba(28, 28, 42, 0.8), rgba(9, 9, 16, 0.72));
+  color: #f0e5d0;
+  box-shadow: inset 0 1px 0 rgba(255, 236, 204, 0.1), 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+.board-meta > :first-child::before {
+  background: #e05660;
+  box-shadow: 0 0 9px 1px rgba(224, 86, 96, 0.85);
+}
+
+/* ---- The table mat itself ------------------------------------------------
+   .town-board::before keeps its inset / z-index / border-radius / content
+   from online.css. The 1:1 Agnes mat is stretched 100% × 100% to follow
+   the same ellipse the tokens orbit, so no part of the rim is cropped on
+   wide boards. Only a quiet edge vignette is layered above it. */
+.town-board::before {
+  border-color: rgba(206, 170, 112, 0.42);
+  background:
+    radial-gradient(ellipse at 50% 46%, rgba(9, 10, 16, 0) 50%, rgba(10, 6, 10, 0.2) 78%, rgba(2, 3, 6, 0.66) 100%),
+    var(--rq-asset-mat) center / 100% 100% no-repeat #04050a;
+  box-shadow:
+    0 0 0 6px #030409,
+    0 0 0 7px rgba(216, 183, 126, 0.5),
+    0 0 0 9px rgba(10, 7, 10, 0.86),
+    0 0 0 19px rgba(190, 150, 90, 0.06),
+    0 0 0 20px rgba(150, 34, 48, 0.34),
+    0 0 58px -8px rgba(160, 44, 52, 0.3),
+    0 0 120px -30px rgba(190, 140, 80, 0.2),
+    0 34px 80px -24px rgba(0, 0, 0, 0.96),
+    inset 0 0 110px rgba(0, 0, 0, 0.5);
+}
+#gameScreen[data-phase="night"] .town-board::before {
+  border-color: rgba(178, 196, 232, 0.4);
+  background:
+    radial-gradient(ellipse at 50% 46%, rgba(9, 14, 30, 0) 50%, rgba(8, 14, 34, 0.28) 80%, rgba(2, 4, 10, 0.68) 100%),
+    var(--rq-asset-mat) center / 100% 100% no-repeat #03050b;
+  box-shadow:
+    0 0 0 6px #02030a,
+    0 0 0 7px rgba(188, 202, 232, 0.42),
+    0 0 0 9px rgba(8, 12, 26, 0.88),
+    0 0 0 19px rgba(140, 168, 220, 0.05),
+    0 0 0 20px rgba(70, 104, 176, 0.3),
+    0 0 58px -8px rgba(70, 104, 176, 0.22),
+    0 0 120px -30px rgba(150, 30, 48, 0.22),
+    0 34px 80px -24px rgba(0, 0, 0, 0.96),
+    inset 0 0 110px rgba(0, 0, 0, 0.5);
+}
+#gameScreen[data-phase="ended"] .town-board::before {
+  border-color: rgba(230, 138, 128, 0.46);
+  background:
+    radial-gradient(ellipse at 50% 46%, rgba(86, 12, 24, 0) 46%, rgba(86, 12, 24, 0.32) 78%, rgba(18, 3, 8, 0.72) 100%),
+    var(--rq-asset-mat) center / 100% 100% no-repeat #060308;
+  box-shadow:
+    0 0 0 6px #050206,
+    0 0 0 7px rgba(232, 134, 122, 0.48),
+    0 0 0 9px rgba(22, 6, 10, 0.9),
+    0 0 0 19px rgba(214, 58, 62, 0.06),
+    0 0 0 20px rgba(180, 36, 46, 0.36),
+    0 0 70px -8px rgba(190, 40, 52, 0.3),
+    0 0 130px -30px rgba(190, 60, 60, 0.25),
+    0 34px 80px -24px rgba(0, 0, 0, 0.96),
+    inset 0 0 110px rgba(0, 0, 0, 0.55);
+}
+
+/* Ember aura under the table (existing layer, warm ember-gold + wine). */
+.town-aura {
+  background: radial-gradient(circle, rgba(214, 160, 96, 0.24) 0%, rgba(150, 64, 56, 0.18) 42%, rgba(70, 30, 60, 0.05) 60%, transparent 72%);
+  opacity: 0.85;
+  filter: blur(28px);
+}
+#gameScreen[data-phase="night"] .town-aura {
+  background: radial-gradient(circle, rgba(110, 146, 220, 0.22) 0%, rgba(70, 72, 136, 0.14) 44%, transparent 70%);
+  opacity: 0.85;
+}
+#gameScreen[data-phase="ended"] .town-aura {
+  background: radial-gradient(circle, rgba(214, 84, 84, 0.24) 0%, rgba(140, 34, 46, 0.16) 46%, transparent 72%);
+  opacity: 0.88;
+}
+
+/* Gilded concentric bands overlaying the rim of the mat (pointer-events none
+   from online.css). Geometry untouched. */
+.town-ring {
+  border-color: rgba(222, 186, 126, 0.56);
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 45.4%, rgba(228, 196, 140, 0.15) 45.7% 46.4%, transparent 46.8%),
+    radial-gradient(circle at 50% 50%, transparent 0 59.6%, rgba(190, 58, 64, 0.09) 60% 61.2%, transparent 61.6%);
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.46), 0 0 34px rgba(200, 146, 86, 0.1), inset 0 0 2px rgba(250, 224, 178, 0.28);
+}
+.town-ring::before {
+  border-color: rgba(220, 186, 128, 0.34);
+}
+.town-ring::after {
+  background:
+    repeating-conic-gradient(from 0deg, rgba(230, 196, 138, 0.52) 0deg 0.5deg, transparent 0.5deg 5deg),
+    repeating-conic-gradient(from 0deg, rgba(230, 196, 138, 0.24) 0deg 1deg, transparent 1deg 15deg);
+  opacity: 0.8;
+}
+#gameScreen[data-phase="night"] .town-ring {
+  border-color: rgba(186, 204, 236, 0.54);
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 45.4%, rgba(196, 214, 244, 0.14) 45.7% 46.4%, transparent 46.8%),
+    radial-gradient(circle at 50% 50%, transparent 0 59.6%, rgba(96, 128, 196, 0.1) 60% 61.2%, transparent 61.6%);
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.46), 0 0 40px rgba(84, 116, 190, 0.16), inset 0 0 2px rgba(214, 228, 250, 0.28);
+}
+#gameScreen[data-phase="night"] .town-ring::before {
+  border-color: rgba(186, 204, 236, 0.32);
+}
+#gameScreen[data-phase="night"] .town-ring::after {
+  background:
+    repeating-conic-gradient(from 0deg, rgba(200, 216, 244, 0.48) 0deg 0.5deg, transparent 0.5deg 5deg),
+    repeating-conic-gradient(from 0deg, rgba(200, 216, 244, 0.22) 0deg 1deg, transparent 1deg 15deg);
+  opacity: 0.78;
+}
+#gameScreen[data-phase="ended"] .town-ring {
+  border-color: rgba(232, 148, 136, 0.54);
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 45.4%, rgba(246, 176, 156, 0.14) 45.7% 46.4%, transparent 46.8%),
+    radial-gradient(circle at 50% 50%, transparent 0 59.6%, rgba(196, 48, 62, 0.12) 60% 61.2%, transparent 61.6%);
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.48), 0 0 40px rgba(190, 44, 56, 0.2), inset 0 0 2px rgba(255, 204, 180, 0.28);
+}
+#gameScreen[data-phase="ended"] .town-ring::before {
+  border-color: rgba(230, 148, 136, 0.32);
+}
+#gameScreen[data-phase="ended"] .town-ring::after {
+  background:
+    repeating-conic-gradient(from 0deg, rgba(244, 170, 150, 0.46) 0deg 0.5deg, transparent 0.5deg 5deg),
+    repeating-conic-gradient(from 0deg, rgba(244, 170, 150, 0.2) 0deg 1deg, transparent 1deg 15deg);
+  opacity: 0.78;
+}
+
+/* ---- Centre medallion: a small reliquary with a screened seal inside ----- */
+.town-center {
+  border-color: rgba(232, 204, 150, 0.62);
+  background:
+    radial-gradient(circle at 50% 24%, rgba(255, 226, 176, 0.16), transparent 52%),
+    radial-gradient(circle at 50% 112%, rgba(150, 30, 44, 0.42), transparent 64%),
+    radial-gradient(circle at 50% 42%, #18203a 0%, #0d1325 54%, #05070f 100%);
+  box-shadow:
+    0 0 0 6px #05060b,
+    0 0 0 7px rgba(222, 190, 132, 0.62),
+    0 0 0 9px rgba(132, 30, 42, 0.55),
+    0 0 0 16px rgba(190, 150, 90, 0.08),
+    0 0 0 17px rgba(165, 40, 58, 0.28),
+    0 0 54px rgba(178, 64, 70, 0.26),
+    0 0 96px -20px rgba(200, 150, 90, 0.32),
+    0 24px 44px -12px rgba(0, 0, 0, 0.92),
+    inset 0 0 34px rgba(0, 0, 0, 0.72);
+}
+.town-center::before {
+  border-color: rgba(236, 204, 146, 0.36);
+  background: var(--rq-asset-seal) center / 100% 100% no-repeat;
+  opacity: 0.14;
+  mix-blend-mode: screen;
+  filter: saturate(0.85);
+}
+.town-center::after {
+  background: radial-gradient(circle at 50% 0%, rgba(255, 232, 190, 0.16), transparent 46%);
+}
+.center-label {
+  color: #e6c88f;
+  text-shadow: 0 0 12px rgba(200, 146, 86, 0.42);
+}
+.center-title {
+  color: #f8efdd;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.72), 0 0 24px rgba(200, 146, 86, 0.3);
+}
+.center-icon {
+  color: #f0d6a2;
+  text-shadow: 0 0 18px rgba(214, 160, 94, 0.7);
+  filter: drop-shadow(0 0 10px rgba(200, 140, 80, 0.5));
+}
+.center-sub {
+  color: #c3b9a6;
+}
+.center-action .muted {
+  color: #b3a894;
+}
+
+/* NIGHT — moonstone rim, the mat and gilding stay, light turns cold */
+#gameScreen[data-phase="night"] .town-center {
+  border-color: rgba(200, 218, 248, 0.62);
+  background:
+    radial-gradient(circle at 50% 24%, rgba(214, 228, 255, 0.16), transparent 52%),
+    radial-gradient(circle at 50% 112%, rgba(58, 84, 148, 0.44), transparent 64%),
+    radial-gradient(circle at 50% 42%, #16223e 0%, #0b1024 54%, #04060f 100%);
+  box-shadow:
+    0 0 0 6px #04060d,
+    0 0 0 7px rgba(198, 216, 246, 0.62),
+    0 0 0 9px rgba(52, 80, 148, 0.55),
+    0 0 0 16px rgba(150, 180, 230, 0.07),
+    0 0 0 17px rgba(70, 104, 176, 0.28),
+    0 0 54px rgba(80, 116, 190, 0.26),
+    0 0 100px -20px rgba(96, 140, 220, 0.3),
+    0 24px 44px -12px rgba(0, 0, 0, 0.92),
+    inset 0 0 34px rgba(0, 0, 0, 0.72);
+}
+#gameScreen[data-phase="night"] .town-center::before {
+  border-color: rgba(198, 216, 246, 0.36);
+}
+#gameScreen[data-phase="night"] .town-center::after {
+  background: radial-gradient(circle at 50% 0%, rgba(206, 224, 255, 0.16), transparent 46%);
+}
+#gameScreen[data-phase="night"] .center-label {
+  color: #c3d4f2;
+  text-shadow: 0 0 12px rgba(110, 148, 224, 0.4);
+}
+#gameScreen[data-phase="night"] .center-title {
+  color: #f1f5ff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.72), 0 0 24px rgba(110, 148, 224, 0.32);
+}
+#gameScreen[data-phase="night"] .center-icon {
+  color: #d6e2ff;
+  text-shadow: 0 0 20px rgba(116, 156, 236, 0.8);
+  filter: drop-shadow(0 0 12px rgba(110, 146, 220, 0.48));
+}
+#gameScreen[data-phase="night"] .center-sub {
+  color: #b7c3dc;
+}
+
+/* ENDED — the reliquary fills with venous red */
+#gameScreen[data-phase="ended"] .town-center {
+  border-color: rgba(246, 186, 164, 0.62);
+  background:
+    radial-gradient(circle at 50% 24%, rgba(255, 210, 186, 0.15), transparent 52%),
+    radial-gradient(circle at 50% 112%, rgba(150, 28, 40, 0.46), transparent 64%),
+    radial-gradient(circle at 50% 42%, #261422 0%, #140b18 54%, #06040b 100%);
+  box-shadow:
+    0 0 0 6px #060408,
+    0 0 0 7px rgba(242, 158, 140, 0.62),
+    0 0 0 9px rgba(146, 28, 40, 0.58),
+    0 0 0 16px rgba(226, 110, 106, 0.07),
+    0 0 0 17px rgba(196, 46, 60, 0.3),
+    0 0 54px rgba(196, 48, 60, 0.28),
+    0 0 100px -20px rgba(206, 70, 70, 0.32),
+    0 24px 44px -12px rgba(0, 0, 0, 0.92),
+    inset 0 0 34px rgba(0, 0, 0, 0.76);
+}
+#gameScreen[data-phase="ended"] .town-center::before {
+  border-color: rgba(246, 186, 164, 0.36);
+}
+#gameScreen[data-phase="ended"] .town-center::after {
+  background: radial-gradient(circle at 50% 0%, rgba(255, 206, 184, 0.15), transparent 46%);
+}
+#gameScreen[data-phase="ended"] .center-label {
+  color: #f2bfa8;
+  text-shadow: 0 0 12px rgba(214, 80, 80, 0.42);
+}
+#gameScreen[data-phase="ended"] .center-title {
+  color: #fff1e6;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.74), 0 0 26px rgba(214, 80, 80, 0.34);
+}
+#gameScreen[data-phase="ended"] .center-icon {
+  color: #ffcdb4;
+  text-shadow: 0 0 20px rgba(226, 96, 88, 0.78);
+  filter: drop-shadow(0 0 12px rgba(200, 64, 64, 0.45));
+}
+#gameScreen[data-phase="ended"] .center-sub {
+  color: #d8b2a8;
+}
+
+/* ---- Player tokens: gilded medallions; role colour still drives the rim --- */
+.token-avatar {
+  border-color: var(--role-color, rgba(222, 190, 132, 0.55));
+  background:
+    radial-gradient(circle at 32% 22%, rgba(255, 238, 206, 0.2), transparent 44%),
+    radial-gradient(circle at 50% 112%, color-mix(in srgb, var(--role-color, #b42838) 30%, transparent), transparent 68%),
+    radial-gradient(circle at 50% 50%, #17203a 0%, #0a0e1c 58%, #05070e 100%);
+  box-shadow:
+    0 0 0 3px rgba(3, 5, 10, 0.94),
+    0 0 0 4px rgba(214, 180, 120, 0.42),
+    0 0 0 5px rgba(92, 21, 32, 0.45),
+    0 10px 24px rgba(0, 0, 0, 0.7),
+    0 0 26px -8px color-mix(in srgb, var(--role-color, #b88a50) 70%, transparent),
+    inset 0 0 18px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 236, 204, 0.22);
+}
+.token-avatar::before {
+  border-color: rgba(214, 180, 120, 0.28);
+}
+.role-glyph {
+  color: var(--role-color, #ecd0a0);
+}
+.token-name {
+  color: #f6edda;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.94), 0 2px 10px rgba(0, 0, 0, 0.82);
+}
+.token-role {
+  color: #cdc4b1;
+}
+.has-role-glyph .token-role {
+  color: color-mix(in srgb, var(--role-color, #c9a36a) 72%, #ffffff);
+}
+.seat-number {
+  color: #f6e0b4;
+}
+.token-seat-badge {
+  border-color: rgba(240, 216, 168, 0.7);
+  background: linear-gradient(180deg, #16130f, #05060b);
+  color: #f6e2b8;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.72), 0 0 10px -2px rgba(220, 170, 100, 0.5);
+}
+.token-chip {
+  border-color: rgba(200, 164, 112, 0.28);
+  background: rgba(5, 6, 12, 0.84);
+  color: #e6dcc8;
+}
+.token-chip.is-gold {
+  color: #f9e6be;
+  border-color: rgba(226, 190, 132, 0.54);
+  background: rgba(120, 86, 42, 0.28);
+}
+.token-chip.is-danger {
+  color: #ffd0c6;
+  border-color: rgba(238, 96, 104, 0.52);
+  background: rgba(120, 22, 38, 0.5);
+}
+.player-token.is-me .token-avatar {
+  border-color: var(--role-color, #f4dba8);
+  box-shadow:
+    0 0 0 3px rgba(3, 5, 10, 0.95),
+    0 0 0 5px rgba(246, 222, 176, 0.78),
+    0 0 32px rgba(218, 166, 96, 0.5),
+    0 0 58px -10px rgba(190, 54, 66, 0.5),
+    0 10px 24px rgba(0, 0, 0, 0.56),
+    inset 0 0 20px rgba(0, 0, 0, 0.52);
+}
+.player-token.is-me .token-avatar::before {
+  border-color: rgba(246, 222, 176, 0.55);
+}
+.player-token.is-me .token-name {
+  color: #f9e9c8;
+}
+.player-token.is-dead .token-avatar {
+  border-color: var(--role-color, rgba(150, 134, 116, 0.4));
+  box-shadow:
+    0 0 0 3px rgba(3, 4, 8, 0.9),
+    0 0 0 4px rgba(128, 108, 92, 0.34),
+    0 10px 22px rgba(0, 0, 0, 0.62),
+    inset 0 0 18px rgba(0, 0, 0, 0.62);
+}
+.player-token.is-dead .token-name {
+  color: #a9a292;
+}
+.player-token.is-dead .token-role {
+  color: #9a9386;
+}
+
+/* ---- Action bar: engraved gold hairline with a centre glint -------------- */
+.action-bar {
+  border-top-color: rgba(206, 170, 110, 0.22);
+  background: linear-gradient(180deg, rgba(216, 180, 120, 0.04), transparent 44%);
+}
+.action-bar {
+  position: relative;
+}
+.action-bar::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  width: min(180px, 38%);
+  height: 1px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(240, 214, 160, 0.86) 36%, rgba(226, 96, 88, 0.7) 64%, transparent);
+  box-shadow: 0 0 12px rgba(220, 170, 100, 0.35);
+}
+
+/* ==========================================================================
+   03 · SIDEBAR CONSOLES — role badge, ability notes, storyteller console
+   ========================================================================== */
+.role-badge {
+  border-color: rgba(200, 164, 112, 0.28);
+  background:
+    radial-gradient(110% 130% at 0% 0%, rgba(148, 28, 44, 0.28), transparent 56%),
+    radial-gradient(90% 100% at 100% 100%, rgba(196, 150, 90, 0.16), transparent 60%),
+    linear-gradient(135deg, rgba(20, 22, 36, 0.92), rgba(7, 8, 15, 0.84));
+  box-shadow: inset 0 1px 0 rgba(255, 236, 204, 0.09), 0 18px 40px -28px rgba(0, 0, 0, 0.9);
+}
+.role-badge .rb-icon {
+  border-color: var(--role-color, #e6c88f);
+  background: radial-gradient(circle at 50% 28%, #232842, #070810 74%);
+  box-shadow:
+    inset 0 0 0 3px rgba(2, 4, 10, 0.62),
+    0 0 24px -6px color-mix(in srgb, var(--role-color, #c9a36a) 70%, transparent);
+}
+.role-badge .rb-name {
+  color: #f5eedd;
+}
+.role-badge .rb-type {
+  color: #b6ad9c;
+}
+.self-ability {
+  color: #d2c9b8;
+}
+.action-title {
+  color: #f4ead6 !important;
+}
+.action-copy {
+  color: #bdb3a2 !important;
+}
+
+.st-console {
+  border-color: rgba(196, 160, 108, 0.22);
+  background: linear-gradient(180deg, rgba(18, 18, 28, 0.76), rgba(6, 7, 12, 0.66));
+  box-shadow: inset 0 1px 0 rgba(255, 236, 204, 0.07), inset 0 0 30px -18px rgba(200, 140, 76, 0.3);
+}
+.st-console .st-line {
+  border-bottom-color: rgba(196, 160, 108, 0.12);
+}
+.st-console .k {
+  color: #b3a994;
+}
+.st-console .v {
+  color: #efe6d5;
+}
+
+/* ==========================================================================
+   04 · PANELS · FORMS · LOBBY · CHAT
+   The faint Agnes seal on .panel is a z-index:-1 ::before inside an isolated
+   panel, so it sits above the panel glass and below every bit of content.
+   .role-form / .connect-card are excluded because their ::before is the
+   existing arch-moon ornament built by obsidian.css.
+   ========================================================================== */
+.panel {
+  border-color: rgba(196, 160, 108, 0.2);
+  border-top-color: rgba(240, 216, 168, 0.34);
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(196, 150, 90, 0.11), transparent 56%),
+    radial-gradient(90% 70% at 0% 108%, rgba(150, 26, 44, 0.18), transparent 60%),
+    linear-gradient(180deg, rgba(19, 20, 32, 0.94) 0%, rgba(11, 12, 21, 0.95) 52%, rgba(6, 7, 13, 0.97) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 204, 0.09),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.45),
+    inset 0 0 70px -34px rgba(196, 140, 80, 0.24),
+    var(--shadow-soft);
+}
+.panel:not(.role-form):not(.connect-card) {
+  isolation: isolate;
+}
+.panel:not(.role-form):not(.connect-card)::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 172px;
+  height: 172px;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--rq-asset-seal) center / contain no-repeat;
+  opacity: 0.13;
+  mix-blend-mode: screen;
+  filter: saturate(0.8);
+  -webkit-mask-image: radial-gradient(circle at 58% 38%, #000 0, rgba(0, 0, 0, 0.65) 44%, transparent 72%);
+  mask-image: radial-gradient(circle at 58% 38%, #000 0, rgba(0, 0, 0, 0.65) 44%, transparent 72%);
+}
+.panel::after {
+  background: linear-gradient(90deg, transparent 2%, rgba(224, 194, 140, 0.6) 26%, rgba(246, 220, 170, 0.78) 50%, rgba(214, 74, 84, 0.55) 72%, transparent 98%);
+  opacity: 0.8;
+}
+.panel-title h3 {
+  color: #f4ecdd;
+}
+.panel-title h3::before {
+  color: #e2c48f;
+  text-shadow: 0 0 10px rgba(206, 150, 84, 0.6);
+}
+
+/* ---- Entry forms (obelisk frame, old-gold hairline, venous foot glow) ----- */
+.role-form,
+.connect-card {
+  border-color: rgba(190, 158, 110, 0.3);
+  border-top-color: rgba(240, 216, 168, 0.48);
+  background:
+    radial-gradient(110% 70% at 50% -8%, rgba(142, 112, 86, 0.22), transparent 58%),
+    radial-gradient(110% 80% at 100% 108%, rgba(146, 26, 44, 0.26), transparent 62%),
+    linear-gradient(180deg, #0d1120 0%, #090c17 55%, #05060d 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 204, 0.14),
+    inset 0 0 0 1px rgba(2, 3, 8, 0.5),
+    inset 0 0 70px -30px rgba(190, 130, 80, 0.25),
+    0 30px 74px -30px rgba(0, 0, 0, 0.96),
+    0 0 60px -32px rgba(170, 40, 56, 0.45);
+}
+.role-form h2,
+.connect-card h2 {
+  color: #f6eedd;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.62), 0 0 30px rgba(206, 150, 84, 0.26);
+}
+.role-form > .muted,
+.connect-card > .muted {
+  color: #b7ad9c;
+}
+.role-form .name-input,
+.connect-card .name-input {
+  border-color: rgba(196, 160, 108, 0.28);
+  background: linear-gradient(180deg, #090a12, #0d0e18);
+  color: #f3e9d6;
+}
+.role-form .name-input:focus,
+.connect-card .name-input:focus {
+  border-color: rgba(240, 212, 156, 0.72);
+  box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.55), 0 0 0 3px rgba(196, 150, 90, 0.16);
+}
+
+/* ---- Lobby header: old-gold eclipse seal behind the room code ------------- */
+.lobby-head {
+  border-color: rgba(200, 164, 112, 0.24);
+  border-top-color: rgba(240, 216, 170, 0.4);
+  background:
+    radial-gradient(88% 150% at 0% 0%, rgba(160, 32, 48, 0.32), transparent 56%),
+    radial-gradient(52% 120% at 100% 0%, rgba(196, 150, 90, 0.2), transparent 62%),
+    linear-gradient(180deg, #0f101c 0%, #090a14 60%, #05060c 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 204, 0.1),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.4),
+    0 26px 60px -30px rgba(0, 0, 0, 0.95),
+    0 0 64px -34px rgba(170, 40, 52, 0.5);
+}
+.lobby-head::after {
+  border-radius: 0;
+  background: var(--rq-asset-seal) center / contain no-repeat;
+  box-shadow: none;
+  opacity: 0.24;
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 0 26px rgba(180, 44, 58, 0.4));
+}
+.lobby-crest {
+  color: #ecd0a0;
+  opacity: 0.11;
+  filter: drop-shadow(0 0 24px rgba(180, 46, 58, 0.5));
+}
+.lobby-head .eyebrow {
+  color: #e2c48f;
+  text-shadow: 0 0 18px rgba(200, 144, 80, 0.4);
+}
+.lobby-code {
+  background: linear-gradient(180deg, #fff8ea 0%, #f6e7c6 30%, #e6cc98 56%, #e4ae90 78%, #d98184 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 5px 16px rgba(0, 0, 0, 0.68)) drop-shadow(0 0 30px rgba(206, 146, 84, 0.32)) drop-shadow(0 0 44px rgba(190, 54, 66, 0.22));
+}
+.lobby-head .muted {
+  color: #d3c9bb;
+}
+
+/* ---- Roster rows ---------------------------------------------------------- */
+.player-row {
+  border-color: rgba(190, 158, 110, 0.16);
+  background: linear-gradient(90deg, rgba(192, 152, 96, 0.09) 0%, rgba(96, 36, 48, 0.04) 55%, transparent 100%);
+  box-shadow: inset 2px 0 0 rgba(214, 180, 120, 0.32);
+}
+.player-row:hover {
+  border-color: rgba(226, 190, 132, 0.4);
+  background: linear-gradient(90deg, rgba(206, 164, 104, 0.16) 0%, rgba(146, 32, 50, 0.08) 55%, transparent 100%);
+  box-shadow: inset 2px 0 0 rgba(230, 86, 92, 0.85), 0 0 24px -14px rgba(220, 160, 90, 0.55);
+}
+.player-seat {
+  border-color: rgba(226, 190, 132, 0.46);
+  background: radial-gradient(circle at 50% 30%, #2a2434, #0b0a12 75%);
+  color: #f2d9a7;
+  box-shadow: inset 0 0 0 2px rgba(3, 4, 10, 0.62), 0 0 14px -8px rgba(206, 150, 84, 0.6);
+}
+.player-tag {
+  border-color: rgba(200, 164, 112, 0.24);
+  color: #c3b8a4;
+}
+.lobby-hint,
+#lobbyHint {
+  border-top-color: rgba(190, 158, 110, 0.14);
+}
+
+/* ---- Chat ----------------------------------------------------------------- */
+.chat-msg {
+  background: linear-gradient(160deg, rgba(204, 172, 120, 0.075), rgba(92, 36, 44, 0.04));
+  border-color: rgba(198, 164, 110, 0.1);
+}
+.chat-msg .chat-name {
+  color: #e6cc96;
+}
+.chat-msg.is-st .chat-name {
+  color: #f6d9a2;
+}
+.chat-msg .chat-text {
+  color: #e6dfd0;
+}
+.chat-msg.is-system {
+  background: transparent;
+  border-color: transparent;
+}
+.chat-msg.is-system .chat-text,
+.chat-msg.is-system .chat-text * {
+  color: #aaa294;
+}
+.chat-form {
+  border-top-color: rgba(190, 158, 110, 0.16);
+}
+.chat-input {
+  border-color: rgba(196, 160, 108, 0.28);
+  background: linear-gradient(180deg, #090a12, #0d0e18);
+  color: #f3e9d6;
+}
+.chat-input::placeholder {
+  color: rgba(200, 186, 162, 0.62);
+}
+.chat-input:focus {
+  border-color: rgba(240, 212, 156, 0.72);
+  box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.55), 0 0 0 3px rgba(196, 150, 90, 0.16);
+}
+
+/* ==========================================================================
+   05 · MODALS — obsidian reliquaries, old-gold crown, seal in the corner
+   ========================================================================== */
+.modal-overlay {
+  background:
+    radial-gradient(62% 46% at 50% 30%, rgba(96, 24, 38, 0.52), transparent 72%),
+    radial-gradient(80% 60% at 50% 108%, rgba(58, 42, 30, 0.22), transparent 70%),
+    rgba(2, 3, 7, 0.88);
+}
+.modal-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--rq-asset-seal) center / min(74vh, 74vw) no-repeat;
+  opacity: 0.07;
+  mix-blend-mode: screen;
+}
+
+.modal {
+  isolation: isolate;
+  border-color: rgba(206, 170, 112, 0.36);
+  background:
+    radial-gradient(120% 80% at 50% -10%, rgba(196, 150, 90, 0.14), transparent 58%),
+    radial-gradient(90% 60% at 50% 112%, rgba(132, 24, 40, 0.24), transparent 64%),
+    linear-gradient(180deg, #10131f 0%, #090b13 48%, #05060b 100%);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.7),
+    0 0 0 2px rgba(206, 170, 112, 0.08),
+    0 48px 120px -24px rgba(0, 0, 0, 0.97),
+    0 0 90px -34px rgba(150, 30, 46, 0.6),
+    inset 0 1px 0 rgba(255, 236, 204, 0.12),
+    inset 0 0 60px -36px rgba(206, 160, 96, 0.35);
+}
+.modal > .modal-head,
+.modal > .modal-body,
+.modal > .modal-foot {
+  position: relative;
+  z-index: 1;
+}
+.modal::before {
+  background: linear-gradient(90deg, transparent 2%, rgba(226, 196, 146, 0.72) 28%, rgba(248, 224, 178, 0.88) 50%, rgba(232, 78, 92, 0.82) 70%, transparent 98%);
+}
+.modal::after {
+  content: "";
+  position: absolute;
+  top: -64px;
+  right: -58px;
+  width: 300px;
+  height: 300px;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--rq-asset-seal) center / contain no-repeat;
+  opacity: 0.15;
+  mix-blend-mode: screen;
+  filter: saturate(0.85);
+  -webkit-mask-image: radial-gradient(circle at 42% 46%, #000 0, rgba(0, 0, 0, 0.7) 46%, transparent 72%);
+  mask-image: radial-gradient(circle at 42% 46%, #000 0, rgba(0, 0, 0, 0.7) 46%, transparent 72%);
+}
+.modal-head {
+  border-bottom-color: rgba(200, 164, 112, 0.18);
+  background: linear-gradient(180deg, rgba(206, 166, 104, 0.1), transparent);
+}
+.modal-title {
+  color: #f6efdf;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.62), 0 0 26px rgba(200, 146, 86, 0.2);
+}
+.modal-sub,
+.modal-subtitle,
+.modal-head .muted {
+  color: #b8b0a2;
+}
+.modal-close {
+  border-color: rgba(206, 170, 112, 0.38);
+  background: rgba(206, 170, 112, 0.08);
+  color: #efd6a4;
+  box-shadow: inset 0 1px 0 rgba(255, 236, 204, 0.08);
+}
+.modal-close:hover {
+  background: linear-gradient(180deg, #b22a3c 0%, #6c1222 100%);
+  border-color: rgba(255, 196, 164, 0.62);
+  color: #fff5ea;
+  box-shadow: 0 0 26px -6px rgba(206, 56, 68, 0.78), inset 0 1px 0 rgba(255, 220, 204, 0.2);
+}
+.modal-foot {
+  border-top-color: rgba(200, 164, 112, 0.16);
+  background: rgba(0, 0, 0, 0.26);
+}
+
+/* ---- Rules ---------------------------------------------------------------- */
+.rules-block {
+  border-color: rgba(196, 160, 108, 0.16);
+  background: linear-gradient(180deg, rgba(20, 18, 22, 0.72), rgba(7, 7, 12, 0.66));
+  box-shadow: inset 0 1px 0 rgba(255, 236, 204, 0.05), inset 3px 0 0 rgba(196, 160, 108, 0.16);
+}
+.rules-block h3,
+.modal-body > h3 {
+  color: #f1d9aa;
+}
+
+/* ---- Role index chips (rules modal) -------------------------------------- */
+.role-chip {
+  border-color: rgba(196, 160, 108, 0.16);
+  background: linear-gradient(160deg, rgba(204, 172, 120, 0.085), rgba(72, 44, 54, 0.04));
+}
+.role-chip:hover {
+  border-color: rgba(226, 190, 132, 0.55);
+  background: linear-gradient(160deg, rgba(214, 176, 112, 0.17), rgba(126, 52, 60, 0.09));
+  box-shadow: 0 10px 24px -16px rgba(0, 0, 0, 0.9), 0 0 22px -12px rgba(206, 150, 84, 0.68);
+  transform: translateY(-1px);
+}
+.role-chip .chip-icon {
+  border-color: rgba(214, 180, 120, 0.34);
+  color: #f0d6a2;
+  background: radial-gradient(circle at 50% 28%, #26243a, #090a12 75%);
+}
+.role-chip .chip-name {
+  color: #f2e9d9;
+}
+.role-chip .chip-type {
+  color: #b3a896;
+}
+
+/* ==========================================================================
+   06 · NIGHT STEPS · TARGETS · VOTES · RESULTS · WINNER
+   ========================================================================== */
+.step-icon {
+  border-color: rgba(226, 190, 132, 0.58);
+  color: #f0d6a2;
+  background: radial-gradient(circle at 50% 28%, #272640, #070810 74%);
+  box-shadow:
+    inset 0 0 0 4px rgba(3, 4, 10, 0.68),
+    0 0 0 1px rgba(0, 0, 0, 0.56),
+    0 0 38px -8px rgba(206, 150, 84, 0.6),
+    0 0 60px -24px rgba(190, 52, 66, 0.5);
+}
+.step-kicker,
+.result-kicker,
+.pass-kicker {
+  color: #d9b982;
+  text-shadow: 0 0 16px rgba(204, 150, 84, 0.42);
+}
+.step-title,
+.result-title {
+  color: #f6efdf;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.68), 0 0 26px rgba(200, 146, 86, 0.18);
+}
+.step-desc,
+.result-text {
+  color: #cfc6b6;
+}
+.result-number {
+  color: #f2d9a7;
+  text-shadow: 0 0 28px rgba(226, 166, 90, 0.5), 0 0 60px rgba(160, 40, 56, 0.34), 0 3px 0 rgba(0, 0, 0, 0.5);
+}
+.result-yesno {
+  color: #f2d9a7;
+  text-shadow: 0 0 32px rgba(226, 166, 90, 0.46), 0 0 64px rgba(160, 40, 56, 0.32);
+}
+
+.player-pill {
+  border-color: rgba(200, 164, 112, 0.3);
+  background: linear-gradient(180deg, rgba(26, 26, 40, 0.76), rgba(7, 8, 14, 0.66));
+  color: #f1e8d8;
+}
+
+/* Target / nominee cards are warm obsidian glass. Existing disabled and
+   .is-dead rules keep their specificity, so they still dim correctly. */
+.target-card,
+.nominee-card {
+  border-color: rgba(196, 160, 108, 0.2);
+  background: linear-gradient(170deg, rgba(26, 28, 44, 0.84), rgba(8, 9, 16, 0.92));
+  box-shadow: inset 0 1px 0 rgba(255, 236, 204, 0.05);
+}
+.target-card:not(.is-selected):not(:disabled):hover,
+.nominee-card:not(.is-selected):not(:disabled):hover {
+  border-color: rgba(226, 190, 132, 0.56);
+  background: linear-gradient(170deg, rgba(36, 34, 48, 0.9), rgba(10, 9, 16, 0.94));
+  box-shadow: 0 0 28px -14px rgba(206, 150, 84, 0.68), inset 0 1px 0 rgba(255, 236, 204, 0.08);
+}
+.target-card.is-selected,
+.nominee-card.is-selected {
+  border-color: rgba(240, 210, 156, 0.86);
+  background: linear-gradient(170deg, rgba(90, 66, 40, 0.62), rgba(22, 16, 22, 0.92));
+  box-shadow:
+    0 0 0 2px rgba(226, 186, 120, 0.24),
+    0 0 30px -10px rgba(214, 150, 80, 0.7),
+    inset 0 0 28px -12px rgba(170, 40, 52, 0.5);
+}
+.target-seat,
+.nominee-card .seat {
+  border-color: rgba(226, 190, 132, 0.5);
+  background: radial-gradient(circle at 50% 30%, #2a2434, #0b0a12 75%);
+  color: #f2d9a7;
+}
+.target-role,
+.target-meta {
+  color: #b4ac9c;
+}
+
+/* Voting */
+.vote-head .title,
+.online-vote-head .title {
+  color: #f4ecdd;
+}
+.vote-note,
+.threshold {
+  color: #b3ab9b;
+}
+.vote-btn {
+  border-color: rgba(196, 160, 108, 0.24);
+  background: linear-gradient(180deg, rgba(28, 28, 44, 0.76), rgba(8, 9, 16, 0.66));
+  color: #e6dccb;
+  box-shadow: inset 0 1px 0 rgba(255, 236, 204, 0.05);
+}
+.vote-btn:hover {
+  border-color: rgba(226, 190, 132, 0.6);
+  background: linear-gradient(180deg, rgba(44, 38, 52, 0.86), rgba(12, 11, 18, 0.74));
+  box-shadow: 0 0 24px -14px rgba(206, 150, 84, 0.6);
+}
+.vote-btn.is-yes {
+  border-color: rgba(255, 226, 176, 0.84);
+  background:
+    radial-gradient(120% 100% at 50% 118%, rgba(196, 44, 54, 0.42) 0%, rgba(150, 36, 40, 0.16) 42%, transparent 66%),
+    linear-gradient(180deg, #f9e1b0 0%, #e7bd7f 40%, #c78a4e 100%);
+  color: #1e0d08;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 236, 0.86),
+    0 8px 22px -12px rgba(196, 120, 64, 0.8),
+    0 0 26px -10px rgba(206, 70, 80, 0.55);
+  text-shadow: 0 1px 0 rgba(255, 236, 206, 0.4);
+}
+.vote-btn.is-yes:hover {
+  filter: brightness(1.05) saturate(1.03);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 236, 0.9),
+    0 10px 26px -12px rgba(206, 130, 70, 0.86),
+    0 0 32px -10px rgba(220, 80, 88, 0.62);
+}
+.vote-btn.is-no {
+  border-color: rgba(236, 120, 122, 0.58);
+  background: linear-gradient(180deg, #a9263b 0%, #7b1528 55%, #4d0b18 100%);
+  color: #ffebe2;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 186, 176, 0.28),
+    0 8px 22px -12px rgba(160, 28, 44, 0.85),
+    0 0 26px -10px rgba(206, 62, 74, 0.58);
+}
+.vote-btn.is-no:hover {
+  filter: brightness(1.07) saturate(1.03);
+  border-color: rgba(250, 150, 146, 0.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 204, 192, 0.32),
+    0 10px 26px -12px rgba(172, 34, 50, 0.9),
+    0 0 32px -10px rgba(220, 74, 82, 0.66);
+}
+.vote-btn.is-abstain {
+  border-color: rgba(196, 160, 108, 0.24);
+  background: linear-gradient(180deg, rgba(92, 84, 96, 0.34), rgba(26, 24, 34, 0.5));
+  color: #ded3c2;
+}
+.vote-btn.is-abstain:hover {
+  border-color: rgba(226, 190, 132, 0.5);
+  background: linear-gradient(180deg, rgba(108, 96, 104, 0.42), rgba(32, 28, 38, 0.58));
+  color: #f6ecda;
+}
+
+/* Winner banner: ivory-gold for good, venous crimson for evil */
+.winner-banner,
+.winner-banner.is-good {
+  border-color: rgba(226, 190, 132, 0.42);
+  background:
+    radial-gradient(90% 120% at 50% 0%, rgba(206, 150, 84, 0.26), transparent 60%),
+    radial-gradient(80% 80% at 50% 110%, rgba(150, 26, 42, 0.32), transparent 66%),
+    linear-gradient(180deg, #14131d 0%, #07070d 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 204, 0.14),
+    0 26px 60px -30px rgba(0, 0, 0, 0.96),
+    0 0 70px -30px rgba(190, 130, 72, 0.55);
+}
+.winner-banner.is-evil {
+  border-color: rgba(232, 108, 116, 0.5);
+  background:
+    radial-gradient(90% 120% at 50% 0%, rgba(196, 40, 58, 0.4), transparent 62%),
+    radial-gradient(80% 80% at 50% 110%, rgba(92, 12, 30, 0.52), transparent 66%),
+    linear-gradient(180deg, #1c0c16 0%, #08040c 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 190, 180, 0.16),
+    0 26px 60px -30px rgba(0, 0, 0, 0.96),
+    0 0 70px -28px rgba(190, 40, 56, 0.6);
+}
+.winner-kicker {
+  color: #e2c48f;
+}
+.winner-title,
+.winner-banner.is-good .winner-title {
+  color: #f8efdd;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.72), 0 0 36px rgba(206, 150, 84, 0.4);
+}
+.winner-banner.is-evil .winner-title {
+  color: #fff0e6;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.74), 0 0 36px rgba(214, 68, 76, 0.52);
+}
+.winner-reason {
+  color: #cbc2b2;
+}
+
+.team-box {
+  border-color: rgba(196, 160, 108, 0.18);
+  background: linear-gradient(180deg, rgba(18, 17, 24, 0.66), rgba(6, 6, 11, 0.58));
+}
+.team-box h4 {
+  color: #ecd0a2;
+}
+.reveal-table th {
+  color: #e2c492;
+}
+
+/* ==========================================================================
+   07 · TOASTS
+   ========================================================================== */
+.toast {
+  border-color: rgba(206, 170, 112, 0.46);
+  background: linear-gradient(180deg, #1a1822 0%, #0a0a12 100%);
+  color: #f4ead8;
+  box-shadow:
+    0 18px 44px -14px rgba(0, 0, 0, 0.94),
+    0 0 34px -16px rgba(190, 130, 72, 0.55),
+    inset 0 1px 0 rgba(255, 236, 204, 0.12);
+}
+.toast.is-error {
+  border-color: rgba(240, 116, 110, 0.62);
+  background: linear-gradient(180deg, #2a1017 0%, #12060b 100%);
+  color: #ffe0d8;
+  box-shadow:
+    0 18px 44px -14px rgba(0, 0, 0, 0.94),
+    0 0 34px -14px rgba(200, 48, 60, 0.6),
+    inset 0 1px 0 rgba(255, 190, 176, 0.14);
+}
+.toast.is-gold {
+  border-color: rgba(240, 212, 160, 0.66);
+  background: linear-gradient(180deg, #221b16 0%, #0d0a09 100%);
+  color: #f9e7c2;
+}
+
+/* ==========================================================================
+   08 · INTERIOR BUTTONS — :where() guards keep specificity at 0,1,0 so the
+   existing disabled / .is-active states in styles.css, theme.css and
+   obsidian.css still win. .btn-cover (cover page) is excluded everywhere.
+   ========================================================================== */
+.btn-primary:where(:not(.btn-cover)) {
+  background:
+    linear-gradient(180deg, rgba(255, 246, 224, 0.74) 0%, rgba(255, 246, 224, 0) 40%),
+    radial-gradient(140% 120% at 50% 122%, rgba(124, 22, 34, 0.82) 0%, rgba(156, 48, 42, 0.36) 28%, transparent 56%),
+    linear-gradient(180deg, #f3d89b 0%, #e0b574 34%, #c58b52 64%, #923c38 100%);
+  border-color: rgba(255, 228, 182, 0.86);
+  color: #1c0c08;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 240, 0.9),
+    inset 0 -2px 0 rgba(72, 12, 18, 0.46),
+    inset 0 0 0 1px rgba(58, 20, 12, 0.16),
+    0 0 0 1px rgba(0, 0, 0, 0.56),
+    0 12px 26px -12px rgba(168, 44, 40, 0.8),
+    0 0 28px -12px rgba(216, 154, 92, 0.62);
+  text-shadow: 0 1px 0 rgba(255, 236, 204, 0.38);
+}
+.btn-primary:where(:not(.btn-cover)):hover:where(:not(:disabled):not(.is-disabled)) {
+  background:
+    linear-gradient(180deg, rgba(255, 250, 234, 0.82) 0%, rgba(255, 250, 234, 0) 42%),
+    radial-gradient(140% 120% at 50% 122%, rgba(134, 24, 36, 0.84) 0%, rgba(168, 54, 44, 0.36) 28%, transparent 56%),
+    linear-gradient(180deg, #ffe7b6 0%, #f0c88a 34%, #d89a60 64%, #a2483c 100%);
+  border-color: rgba(255, 238, 200, 0.96);
+  color: #170806;
+  filter: brightness(1.03) saturate(1.02);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 242, 0.94),
+    inset 0 -2px 0 rgba(72, 12, 18, 0.4),
+    0 0 0 1px rgba(0, 0, 0, 0.58),
+    0 16px 32px -12px rgba(176, 52, 42, 0.86),
+    0 0 38px -10px rgba(222, 154, 88, 0.74),
+    0 0 0 4px rgba(206, 150, 90, 0.1);
+}
+.btn-primary:where(:not(.btn-cover)):active:where(:not(:disabled):not(.is-disabled)) {
+  background:
+    linear-gradient(180deg, rgba(255, 244, 220, 0.5) 0%, rgba(255, 244, 220, 0) 38%),
+    radial-gradient(140% 120% at 50% 122%, rgba(118, 20, 32, 0.86) 0%, rgba(146, 44, 40, 0.4) 28%, transparent 56%),
+    linear-gradient(180deg, #ebc98c 0%, #d5a66b 36%, #b97f4b 66%, #84342f 100%);
+  transform: translateY(0);
+  filter: brightness(0.94) saturate(1.04);
+  box-shadow:
+    inset 0 2px 5px rgba(60, 10, 12, 0.42),
+    inset 0 1px 0 rgba(255, 240, 214, 0.5),
+    0 0 0 1px rgba(0, 0, 0, 0.58),
+    0 6px 16px -10px rgba(140, 34, 34, 0.8);
+}
+
+.btn-ghost:where(:not(.btn-cover)) {
+  background: linear-gradient(180deg, rgba(238, 220, 188, 0.085) 0%, rgba(108, 102, 118, 0.045) 52%, rgba(22, 20, 32, 0.06) 100%);
+  border-color: rgba(206, 184, 146, 0.26);
+  color: #e9dfcb;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 214, 0.1), 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+.btn-ghost:where(:not(.btn-cover)):hover:where(:not(:disabled):not(.is-disabled):not(.is-active)) {
+  background: linear-gradient(180deg, rgba(240, 214, 170, 0.18) 0%, rgba(170, 104, 90, 0.1) 60%, rgba(70, 30, 44, 0.12) 100%);
+  border-color: rgba(236, 206, 158, 0.64);
+  color: #fff6e6;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 222, 0.22),
+    0 0 0 1px rgba(206, 150, 90, 0.14),
+    0 10px 24px -14px rgba(0, 0, 0, 0.9),
+    0 0 26px -12px rgba(214, 158, 96, 0.6);
+  transform: translateY(-1px);
+}
+.btn-ghost:where(:not(.btn-cover)):active:where(:not(:disabled):not(.is-disabled)) {
+  transform: translateY(0);
+  filter: brightness(0.95);
+}
+
+.btn-danger:where(:not(.btn-cover)) {
+  background:
+    linear-gradient(180deg, rgba(255, 222, 208, 0.26) 0%, rgba(255, 222, 208, 0) 46%),
+    linear-gradient(180deg, #ad2a3c 0%, #811729 48%, #470b17 100%);
+  border-color: rgba(238, 148, 130, 0.58);
+  color: #ffece2;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 212, 198, 0.28),
+    inset 0 0 0 1px rgba(42, 4, 10, 0.34),
+    0 0 0 1px rgba(0, 0, 0, 0.56),
+    0 12px 26px -14px rgba(160, 28, 44, 0.82),
+    0 0 28px -14px rgba(214, 80, 80, 0.58);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+}
+.btn-danger:where(:not(.btn-cover)):hover:where(:not(:disabled):not(.is-disabled)) {
+  background:
+    linear-gradient(180deg, rgba(255, 232, 220, 0.32) 0%, rgba(255, 232, 220, 0) 46%),
+    linear-gradient(180deg, #bd3146 0%, #901d30 48%, #54101d 100%);
+  border-color: rgba(250, 168, 148, 0.68);
+  color: #fff3ea;
+  filter: brightness(1.05) saturate(1.04);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 208, 0.34),
+    0 0 0 1px rgba(0, 0, 0, 0.56),
+    0 14px 30px -14px rgba(170, 32, 48, 0.86),
+    0 0 34px -12px rgba(222, 84, 82, 0.7);
+}
+.btn-danger:where(:not(.btn-cover)):active:where(:not(:disabled):not(.is-disabled)) {
+  transform: translateY(0);
+  filter: brightness(0.94);
+  box-shadow:
+    inset 0 2px 5px rgba(40, 4, 10, 0.46),
+    inset 0 1px 0 rgba(255, 210, 198, 0.26),
+    0 0 0 1px rgba(0, 0, 0, 0.56),
+    0 6px 16px -10px rgba(140, 28, 42, 0.8);
+}
+
+/* ==========================================================================
+   08b · THE PICTURED GRIMOIRE — Agnes's open book, warm reliquary cards
+   The ECLIPSE layer painted this modal midnight-blue while the book painting
+   only travelled in the bundle. The scene is now part of the UI itself:
+   dark lacquer on the left keeps every record legible, the illuminated page
+   breathes through the right-hand gutter, and the cards are warm reliquaries.
+   ========================================================================== */
+.modal.is-grimoire {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: rgba(215, 178, 122, 0.52);
+  background:
+    radial-gradient(80% 120% at 100% 50%, rgba(164, 76, 36, 0.16), transparent 64%),
+    linear-gradient(180deg, #0d0a0d 0%, #070609 58%, #040408 100%);
+  box-shadow:
+    0 32px 90px -18px rgba(0, 0, 0, 0.94),
+    0 0 76px -34px rgba(200, 131, 85, 0.38),
+    inset 0 1px 0 rgba(255, 230, 188, 0.2);
+}
+.modal.is-grimoire::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  height: auto;
+  border-radius: inherit;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 1;
+  /* Layer order: top/bottom smoke, left lacquer, the painting itself. */
+  background:
+    linear-gradient(180deg, rgba(4, 3, 6, 0.97) 0%, rgba(4, 3, 6, 0.92) 10%, rgba(4, 3, 7, 0.58) 22%, rgba(4, 3, 7, 0.2) 42%, rgba(4, 3, 7, 0.26) 64%, rgba(3, 3, 6, 0.96) 100%),
+    linear-gradient(90deg, rgba(4, 3, 6, 0.985) 0%, rgba(4, 3, 6, 0.97) 38%, rgba(4, 3, 7, 0.8) 56%, rgba(4, 3, 7, 0.24) 73%, rgba(4, 3, 7, 0.06) 86%, rgba(4, 3, 6, 0.34) 100%),
+    linear-gradient(180deg, rgba(128, 38, 43, 0.13), transparent 28%, transparent 74%, rgba(154, 84, 40, 0.09)),
+    var(--rq-asset-grimoire) 68% 52% / cover no-repeat;
+  box-shadow: inset 0 1px 0 rgba(255, 232, 190, 0.64);
+}
+.modal.is-grimoire > .modal-head,
+.modal.is-grimoire > .modal-body,
+.modal.is-grimoire > .modal-foot {
+  position: relative;
+  z-index: 1;
+}
+.modal.is-grimoire > .modal-head {
+  background:
+    linear-gradient(180deg, rgba(15, 10, 11, 0.94), rgba(10, 8, 11, 0.56)),
+    radial-gradient(80% 150% at 24% 0%, rgba(194, 123, 65, 0.2), transparent 64%);
+  border-bottom-color: rgba(215, 178, 122, 0.3);
+}
+.modal.is-grimoire .modal-title {
+  color: #f2deb7;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.86), 0 0 26px rgba(194, 117, 69, 0.2);
+}
+.modal.is-grimoire .modal-subtitle,
+.modal.is-grimoire .modal-head .muted { color: var(--rq-muted); }
+.modal.is-grimoire > .modal-body {
+  padding-right: clamp(22px, 12.5vw, 176px);
+  background: linear-gradient(90deg, rgba(4, 3, 6, 0.24), transparent 72%);
+}
+.modal.is-grimoire > .modal-foot {
+  background: linear-gradient(180deg, rgba(6, 5, 8, 0.74), rgba(4, 3, 6, 0.96));
+  border-top-color: rgba(215, 178, 122, 0.28);
+}
+
+.modal.is-grimoire .grimoire { gap: 12px; }
+.modal.is-grimoire .grimoire-banner {
+  border-color: rgba(215, 178, 122, 0.38);
+  background:
+    radial-gradient(95% 160% at 0% 0%, rgba(190, 108, 58, 0.24), transparent 57%),
+    linear-gradient(165deg, rgba(29, 20, 16, 0.96) 0%, rgba(11, 8, 10, 0.94) 60%, rgba(7, 6, 9, 0.94) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 230, 188, 0.16),
+    inset 0 0 28px rgba(150, 78, 36, 0.08),
+    0 12px 30px -22px rgba(0, 0, 0, 0.96);
+}
+.grimoire-stat { border-left-color: rgba(215, 178, 122, 0.26); }
+.gs-key { color: #c7b79e; }
+.gs-val { color: #f7e5c3; }
+.gs-val.is-alive { color: #b6e3c8; }
+.gs-val.is-dead { color: #f0b3a6; }
+.gs-val.is-impaired { color: #dfc8ff; }
+.grimoire-legend-item { color: #c6b69e; }
+.grimoire-section-label { color: #e7c991; }
+.grimoire-section-label i { background: linear-gradient(90deg, rgba(215, 178, 122, 0.52), transparent); }
+
+.grimoire-card {
+  border-color: rgba(215, 178, 122, 0.25);
+  border-left-color: var(--role-color, var(--rq-gold));
+  background:
+    radial-gradient(125% 90% at 100% 0%, color-mix(in srgb, var(--role-color, #c9a36a) 17%, transparent), transparent 58%),
+    radial-gradient(90% 80% at 0% 100%, rgba(156, 66, 42, 0.18), transparent 64%),
+    linear-gradient(158deg, rgba(27, 21, 19, 0.94) 0%, rgba(12, 10, 12, 0.94) 58%, rgba(7, 6, 9, 0.96) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 229, 188, 0.14),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.38),
+    0 14px 28px -20px rgba(0, 0, 0, 0.98);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+.grimoire-card::before { background: linear-gradient(180deg, rgba(242, 210, 154, 0.46), transparent); }
+.grimoire-card:hover {
+  border-color: rgba(236, 204, 152, 0.52);
+  border-left-color: var(--role-color, var(--rq-gold));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 233, 197, 0.2),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.36),
+    0 16px 30px -18px rgba(0, 0, 0, 0.98),
+    0 0 26px -12px rgba(204, 144, 86, 0.44);
+}
+.grimoire-card.is-dead {
+  border-color: rgba(164, 146, 127, 0.17);
+  border-left-color: color-mix(in srgb, var(--role-color, #8a7d70) 45%, #726255);
+  background:
+    radial-gradient(100% 80% at 0% 100%, rgba(100, 90, 84, 0.08), transparent 64%),
+    linear-gradient(158deg, rgba(23, 21, 20, 0.94) 0%, rgba(11, 10, 11, 0.95) 62%, rgba(6, 6, 8, 0.96) 100%);
+  box-shadow: inset 0 1px 0 rgba(235, 222, 203, 0.05);
+}
+.grimoire-card.is-dead .gc-name { color: #b8ad9e; }
+.grimoire-card.is-dead .gc-role { color: color-mix(in srgb, var(--role-color, #c9a36a) 52%, #cdbfaf); }
+.grimoire-card.is-dead .gc-icon {
+  color: #b9ad9e;
+  border-color: rgba(164, 146, 127, 0.38);
+}
+.gc-seat { color: #d9bd8e; }
+.gc-name { color: #f6ead3; }
+.gc-role {
+  color: var(--role-color, #f0d7a8);
+  color: color-mix(in srgb, var(--role-color, #e6c994) 68%, #fff5df);
+}
+.gc-icon {
+  border-color: rgba(222, 186, 131, 0.55);
+  background: radial-gradient(circle at 50% 28%, #2c1d16, #08070a 76%);
+  color: var(--role-color, #f0d7a8);
+  color: color-mix(in srgb, var(--role-color, #e6c994) 70%, #fff4de);
+  box-shadow:
+    inset 0 0 0 3px rgba(3, 3, 5, 0.6),
+    0 0 24px -8px color-mix(in srgb, var(--role-color, #c9a36a) 64%, transparent);
+}
+.gc-type {
+  border-color: rgba(215, 178, 122, 0.26);
+  background: rgba(6, 5, 8, 0.66);
+  color: #cbbba3;
+}
+.grimoire-chip {
+  border-color: rgba(215, 178, 122, 0.25);
+  background: rgba(196, 146, 88, 0.1);
+  color: #e0cfb5;
+}
+.gc-notes { border-top-color: rgba(215, 178, 122, 0.2); color: #c2b39d; }
+.grimoire-note::before { color: #e1c087; }
+
+@media (max-width: 980px) {
+  .modal.is-grimoire > .modal-body { padding-right: 18px; }
+  .modal.is-grimoire::before {
+    background:
+      linear-gradient(180deg, rgba(4, 3, 6, 0.97) 0%, rgba(4, 3, 7, 0.79) 36%, rgba(4, 3, 7, 0.84) 100%),
+      linear-gradient(90deg, rgba(4, 3, 6, 0.9), rgba(4, 3, 6, 0.58)),
+      var(--rq-asset-grimoire) 68% 50% / cover no-repeat;
+  }
+}
+@media (max-width: 720px) {
+  .modal.is-grimoire > .modal-body { padding: 14px 12px 16px; background: transparent; }
+  .modal.is-grimoire > .modal-foot { padding-left: 14px; padding-right: 14px; }
+  .modal.is-grimoire::before {
+    background:
+      linear-gradient(180deg, rgba(4, 3, 6, 0.95) 0%, rgba(4, 3, 7, 0.86) 24%, rgba(4, 3, 7, 0.88) 100%),
+      var(--rq-asset-grimoire) 70% 50% / cover no-repeat;
+  }
+  .modal.is-grimoire .grimoire-card { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grimoire-card { transition: none; }
+  .grimoire-card:hover { transform: none; }
+}
+
+/* ==========================================================================
+   09 · RESPONSIVE TUNING — only the new decorative layers are scaled down
+   ========================================================================== */
+@media (max-width: 720px) {
+  .panel:not(.role-form):not(.connect-card)::before {
+    width: 112px;
+    height: 112px;
+    opacity: 0.1;
+  }
+  .modal::after {
+    width: 220px;
+    height: 220px;
+    top: -44px;
+    right: -44px;
+    opacity: 0.12;
+  }
+  .modal.is-grimoire::after {
+    opacity: 0.06;
+  }
+  .online-board-card::before {
+    inset: 4px;
+    border-radius: 16px;
+    background-size: 40px 40px, 40px 40px, 40px 40px, 40px 40px;
+  }
+  .lobby-head::after {
+    opacity: 0.28;
+  }
+}
+@media (max-width: 420px) {
+  .panel:not(.role-form):not(.connect-card)::before {
+    display: none;
+  }
+  .modal::after {
+    width: 180px;
+    height: 180px;
+    top: -36px;
+    right: -36px;
+  }
+}
+
+/* ==========================================================================
+   10 · REDUCED MOTION — no new transform shifts, transitions off
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .btn:not(.btn-cover),
+  .role-chip,
+  .vote-btn,
+  .target-card,
+  .nominee-card,
+  .modal-close {
+    transition: none !important;
+  }
+  .btn-primary:where(:not(.btn-cover)):hover:where(:not(:disabled):not(.is-disabled)),
+  .btn-ghost:where(:not(.btn-cover)):hover:where(:not(:disabled):not(.is-disabled):not(.is-active)),
+  .btn-danger:where(:not(.btn-cover)):hover:where(:not(:disabled):not(.is-disabled)),
+  .role-chip:hover,
+  .target-card:not(.is-selected):not(:disabled):hover,
+  .nominee-card:not(.is-selected):not(:disabled):hover,
+  .modal-close:hover {
+    transform: none;
+  }
+}

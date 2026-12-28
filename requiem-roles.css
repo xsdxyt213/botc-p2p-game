@@ -1,0 +1,410 @@
+/* ==========================================================================
+   REQUIEM RELIQUARY · 身份选择门扉 & 仪式羊皮卷角色卡
+   requiem-roles.css — 加载顺序：styles → online → fonts → theme → motion →
+   obsidian → abyss → requiem-scenes → requiem-roles → requiem-reliquary。
+
+   本文件只做美术覆盖：不改布局/字号/字体族/结构，不加无限动画。
+   图片在最终构建中扁平复制到站点根目录，因此 URL 一律写裸文件名。
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. 身份选择 · 冷月门（玩家） / 血火门（说书人）
+   #homeScreen #roleSelect 作用域足以压过所有旧基础态与 hover 规则，
+   因此旧 ::after 尖拱彩窗、旧 hover 底色/水印规则都会在层叠中落败；
+   需要保留的 hover 反馈在下方用同等作用域重新声明。
+   -------------------------------------------------------------------------- */
+
+/* ---- 1.1 两张门扉插画 + 文字后方暗幕（保持插画在右侧/上方可见） ---- */
+#homeScreen #roleSelect .role-choice-player {
+  border-color: rgba(176, 198, 242, .30);
+  background:
+    /* 文字区后的椭圆暗池：标题/副标题/眉题都落在高遮罩区 */
+    radial-gradient(78% 98% at 15% 76%, rgba(4, 8, 18, .97) 0%, rgba(4, 8, 18, .92) 34%, rgba(4, 8, 18, .62) 56%, rgba(4, 8, 18, .12) 80%, rgba(4, 8, 18, 0) 90%),
+    /* 左侧压暗、向右逐渐透明，让提灯旅人/钟楼完整露出 */
+    linear-gradient(90deg, rgba(4, 8, 18, .62) 0%, rgba(4, 8, 18, .42) 24%, rgba(4, 8, 18, .10) 50%, rgba(4, 8, 18, 0) 70%),
+    linear-gradient(0deg, rgba(3, 6, 12, .66) 0%, rgba(3, 6, 12, .18) 24%, rgba(3, 6, 12, 0) 52%),
+    url("requiem-role-player.webp") center / cover no-repeat;
+  background-color: #060a14;
+  box-shadow:
+    inset 0 0 0 1px rgba(228, 238, 255, .08),
+    inset 0 0 70px rgba(3, 6, 14, .55),
+    0 18px 36px -20px rgba(0, 0, 0, .9),
+    0 0 36px -18px rgba(96, 134, 235, .55);
+}
+
+#homeScreen #roleSelect .role-choice-st {
+  border-color: rgba(240, 178, 130, .32);
+  background:
+    radial-gradient(84% 100% at 16% 76%, rgba(14, 3, 6, .965) 0%, rgba(14, 3, 6, .915) 34%, rgba(14, 3, 6, .64) 56%, rgba(14, 3, 6, .12) 80%, rgba(14, 3, 6, 0) 90%),
+    linear-gradient(90deg, rgba(14, 3, 6, .60) 0%, rgba(14, 3, 6, .40) 24%, rgba(14, 3, 6, .09) 50%, rgba(14, 3, 6, 0) 70%),
+    linear-gradient(0deg, rgba(10, 2, 5, .68) 0%, rgba(10, 2, 5, .20) 24%, rgba(10, 2, 5, 0) 52%),
+    url("requiem-role-storyteller.webp") center / cover no-repeat;
+  background-color: #0a0408;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 232, 206, .08),
+    inset 0 0 70px rgba(18, 4, 8, .55),
+    0 18px 36px -20px rgba(0, 0, 0, .9),
+    0 0 36px -18px rgba(206, 70, 66, .55);
+}
+
+/* ---- 1.2 伪元素：斜向扫光保留；旧彩窗 ::after 改为内嵌旧金细线框 ---- */
+#homeScreen #roleSelect .role-choice::before {
+  background: linear-gradient(105deg, transparent 0%, transparent 34%, rgba(214, 228, 255, .10) 46%, rgba(255, 255, 255, .20) 50%, rgba(214, 228, 255, .10) 54%, transparent 66%, transparent 100%);
+  transform: translateX(-120%);
+  transition: transform .95s cubic-bezier(.2, .7, .2, 1);
+  opacity: 1;
+  z-index: -1;
+}
+
+#homeScreen #roleSelect .role-choice-st::before {
+  background: linear-gradient(105deg, transparent 0%, transparent 34%, rgba(255, 196, 150, .10) 46%, rgba(255, 232, 205, .20) 50%, rgba(255, 196, 150, .10) 54%, transparent 66%, transparent 100%);
+}
+
+/* 取代旧的 getElementById 无关的拱窗 data-URI：极细双线礼器相框，不遮图 */
+#homeScreen #roleSelect .role-choice::after {
+  content: "";
+  inset: 8px;
+  left: 8px;
+  right: 8px;
+  top: 8px;
+  bottom: 8px;
+  width: auto;
+  height: auto;
+  aspect-ratio: auto;
+  background: none;
+  border: 1px solid rgba(216, 190, 138, .36);
+  border-radius: 15px;
+  box-shadow: inset 0 0 0 3px rgba(8, 10, 18, .10), inset 0 0 0 4px rgba(216, 190, 138, .14);
+  opacity: 1;
+  z-index: 1;
+  pointer-events: none;
+  transition: border-color .3s ease, box-shadow .3s ease;
+}
+
+#homeScreen #roleSelect .role-choice-st::after {
+  border-color: rgba(232, 186, 142, .38);
+  box-shadow: inset 0 0 0 3px rgba(18, 6, 8, .10), inset 0 0 0 4px rgba(232, 186, 142, .14);
+}
+
+/* ---- 1.3 徽章：冷月银蓝 / 血火余烬 ---- */
+#homeScreen #roleSelect .role-choice-player .role-choice-mark {
+  border-color: rgba(190, 214, 255, .62);
+  color: #eaf2ff;
+  background:
+    radial-gradient(circle at 50% 26%, rgba(200, 222, 255, .42) 0%, rgba(200, 222, 255, 0) 54%),
+    radial-gradient(circle at 50% 42%, #1d2e5a 0%, #0c1630 56%, #050912 100%);
+  box-shadow:
+    inset 0 0 0 4px rgba(3, 6, 12, .74),
+    inset 0 0 20px rgba(108, 146, 255, .42),
+    0 0 0 1px rgba(0, 0, 0, .7),
+    0 10px 22px -10px rgba(0, 0, 0, .95),
+    0 0 28px -4px rgba(108, 146, 255, .62);
+}
+
+#homeScreen #roleSelect .role-choice-st .role-choice-mark {
+  border-color: rgba(246, 188, 148, .64);
+  color: #ffe4bc;
+  background:
+    radial-gradient(circle at 50% 26%, rgba(255, 196, 150, .40) 0%, rgba(255, 196, 150, 0) 54%),
+    radial-gradient(circle at 50% 42%, #4a182b 0%, #1d0b17 56%, #08040a 100%);
+  box-shadow:
+    inset 0 0 0 4px rgba(8, 2, 4, .74),
+    inset 0 0 20px rgba(220, 60, 80, .42),
+    0 0 0 1px rgba(0, 0, 0, .7),
+    0 10px 22px -10px rgba(0, 0, 0, .95),
+    0 0 28px -4px rgba(232, 72, 86, .62);
+}
+
+#homeScreen #roleSelect .role-choice-player .role-choice-mark::before {
+  border-color: rgba(188, 212, 255, .36);
+  box-shadow: 0 0 16px -6px rgba(110, 150, 255, .6);
+}
+
+#homeScreen #roleSelect .role-choice-st .role-choice-mark::before {
+  border-color: rgba(255, 198, 160, .34);
+  box-shadow: 0 0 16px -6px rgba(240, 110, 100, .6);
+}
+
+#homeScreen #roleSelect .role-choice-player .role-choice-mark::after {
+  background: radial-gradient(circle at 36% 30%, #ffffff 0%, #cfe6ff 32%, #6d9bf0 58%, #1c2c66 100%);
+  box-shadow: 0 0 0 1px rgba(4, 8, 16, .85), 0 0 12px rgba(120, 166, 255, .9);
+}
+
+#homeScreen #roleSelect .role-choice-st .role-choice-mark::after {
+  background: radial-gradient(circle at 36% 30%, #fff4e6 0%, #ffb392 32%, #e0475c 58%, #6c1122 100%);
+  box-shadow: 0 0 0 1px rgba(12, 3, 6, .85), 0 0 12px rgba(255, 120, 110, .9);
+}
+
+#homeScreen #roleSelect .role-choice-player .role-choice-mark svg {
+  filter: drop-shadow(0 0 8px rgba(150, 184, 255, .7));
+}
+
+#homeScreen #roleSelect .role-choice-st .role-choice-mark svg {
+  filter: drop-shadow(0 0 8px rgba(255, 158, 124, .7));
+}
+
+/* ---- 1.4 文字：月光银 / 暖骨白 + 暗影托底 ---- */
+#homeScreen #roleSelect .role-choice-player .role-choice-kicker {
+  color: #b9cdf5;
+  text-shadow: 0 1px 2px rgba(2, 5, 12, .95), 0 0 14px rgba(86, 126, 224, .55);
+}
+
+#homeScreen #roleSelect .role-choice-player .role-choice-title {
+  color: #f4f7ff;
+  text-shadow: 0 1px 2px rgba(2, 5, 12, .95), 0 3px 18px rgba(3, 8, 22, .9), 0 0 28px rgba(110, 150, 255, .38);
+}
+
+#homeScreen #roleSelect .role-choice-player .role-choice-sub {
+  color: #d3dcef;
+  text-shadow: 0 1px 2px rgba(2, 5, 12, .95), 0 0 12px rgba(3, 8, 22, .8);
+}
+
+#homeScreen #roleSelect .role-choice-st .role-choice-kicker {
+  color: #f0c98d;
+  text-shadow: 0 1px 2px rgba(16, 3, 6, .95), 0 0 14px rgba(224, 96, 70, .55);
+}
+
+#homeScreen #roleSelect .role-choice-st .role-choice-title {
+  color: #fff2e2;
+  text-shadow: 0 1px 2px rgba(16, 3, 6, .95), 0 3px 18px rgba(22, 4, 8, .9), 0 0 28px rgba(232, 92, 84, .36);
+}
+
+#homeScreen #roleSelect .role-choice-st .role-choice-sub {
+  color: #ecd2c4;
+  text-shadow: 0 1px 2px rgba(16, 3, 6, .95), 0 0 12px rgba(22, 4, 8, .8);
+}
+
+/* ---- 1.5 水印：从右下大徽记改为环绕圆徽的淡光晕，不进入文字列 ---- */
+#homeScreen #roleSelect .role-choice .role-choice-watermark {
+  right: auto;
+  bottom: auto;
+  left: 16px;
+  top: 16px;
+  width: 86px;
+  height: 86px;
+  opacity: .34;
+  color: #bcd4ff;
+  transform: none;
+  filter: drop-shadow(0 0 10px rgba(120, 160, 255, .45));
+  transition: opacity .4s ease, filter .4s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#homeScreen #roleSelect .role-choice-st .role-choice-watermark {
+  color: #ffc79a;
+  opacity: .32;
+  filter: drop-shadow(0 0 10px rgba(235, 110, 84, .45));
+}
+
+/* ---- 1.6 hover：保留上浮 + 光环，改为冷月/血火各自的光色 ---- */
+@media (hover: hover) {
+  #homeScreen #roleSelect .role-choice-player:hover {
+    transform: translateY(-5px);
+    border-color: rgba(198, 218, 255, .66);
+    box-shadow:
+      inset 0 0 0 1px rgba(232, 240, 255, .14),
+      inset 0 0 70px rgba(6, 12, 28, .35),
+      0 22px 42px -20px rgba(0, 0, 0, .92),
+      0 0 48px -14px rgba(120, 160, 255, .8);
+  }
+
+  #homeScreen #roleSelect .role-choice-st:hover {
+    transform: translateY(-5px);
+    border-color: rgba(250, 196, 150, .68);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 236, 214, .12),
+      inset 0 0 70px rgba(30, 6, 10, .35),
+      0 22px 42px -20px rgba(0, 0, 0, .92),
+      0 0 48px -14px rgba(235, 86, 84, .8);
+  }
+
+  #homeScreen #roleSelect .role-choice:hover::before {
+    transform: translateX(120%);
+  }
+
+  #homeScreen #roleSelect .role-choice-player:hover::after {
+    border-color: rgba(222, 232, 255, .62);
+  }
+
+  #homeScreen #roleSelect .role-choice-st:hover::after {
+    border-color: rgba(255, 206, 166, .62);
+  }
+
+  #homeScreen #roleSelect .role-choice-player:hover .role-choice-mark {
+    border-color: rgba(214, 230, 255, .86);
+    box-shadow:
+      inset 0 0 0 4px rgba(3, 6, 12, .7),
+      inset 0 0 24px rgba(132, 166, 255, .55),
+      0 0 0 1px rgba(0, 0, 0, .7),
+      0 10px 24px -10px rgba(0, 0, 0, .95),
+      0 0 36px -2px rgba(128, 164, 255, .86);
+  }
+
+  #homeScreen #roleSelect .role-choice-st:hover .role-choice-mark {
+    border-color: rgba(255, 210, 172, .86);
+    box-shadow:
+      inset 0 0 0 4px rgba(8, 2, 4, .7),
+      inset 0 0 24px rgba(255, 120, 104, .55),
+      0 0 0 1px rgba(0, 0, 0, .7),
+      0 10px 24px -10px rgba(0, 0, 0, .95),
+      0 0 36px -2px rgba(255, 112, 100, .86);
+  }
+
+  #homeScreen #roleSelect .role-choice-player:hover .role-choice-watermark {
+    opacity: .52;
+    filter: drop-shadow(0 0 14px rgba(130, 168, 255, .62));
+  }
+
+  #homeScreen #roleSelect .role-choice-st:hover .role-choice-watermark {
+    opacity: .5;
+    filter: drop-shadow(0 0 14px rgba(248, 134, 100, .62));
+  }
+}
+
+/* 键盘焦点：沿用 obsidian 的 2px outline / 3px offset，仅换更清晰的冷暖色 */
+#homeScreen #roleSelect .role-choice-player:focus-visible {
+  outline-color: #dbe7ff;
+}
+
+#homeScreen #roleSelect .role-choice-st:focus-visible {
+  outline-color: #ffe0bc;
+}
+
+/* ---- 1.7 ≤720px：单列横卡（56px 圆徽 + 文字列），构图中心上移保留月/拱窗 ---- */
+@media (max-width: 720px) {
+  #homeScreen #roleSelect .role-choice::after {
+    inset: 7px;
+    left: 7px;
+    right: 7px;
+    top: 7px;
+    bottom: 7px;
+    border-radius: 12px;
+  }
+
+  #homeScreen #roleSelect .role-choice-player {
+    background:
+      radial-gradient(96% 122% at 22% 46%, rgba(4, 8, 18, .97) 0%, rgba(4, 8, 18, .93) 38%, rgba(4, 8, 18, .62) 60%, rgba(4, 8, 18, .10) 82%, rgba(4, 8, 18, 0) 92%),
+      linear-gradient(90deg, rgba(4, 8, 18, .66) 0%, rgba(4, 8, 18, .50) 30%, rgba(4, 8, 18, .12) 58%, rgba(4, 8, 18, 0) 82%),
+      linear-gradient(0deg, rgba(3, 6, 12, .55) 0%, rgba(3, 6, 12, .12) 30%, rgba(3, 6, 12, 0) 60%),
+      url("requiem-role-player.webp") center 18% / cover no-repeat;
+    background-color: #060a14;
+  }
+
+  #homeScreen #roleSelect .role-choice-st {
+    background:
+      radial-gradient(96% 122% at 22% 46%, rgba(14, 3, 6, .965) 0%, rgba(14, 3, 6, .925) 38%, rgba(14, 3, 6, .64) 60%, rgba(14, 3, 6, .10) 82%, rgba(14, 3, 6, 0) 92%),
+      linear-gradient(90deg, rgba(14, 3, 6, .62) 0%, rgba(14, 3, 6, .46) 30%, rgba(14, 3, 6, .10) 58%, rgba(14, 3, 6, 0) 82%),
+      linear-gradient(0deg, rgba(10, 2, 5, .58) 0%, rgba(10, 2, 5, .12) 30%, rgba(10, 2, 5, 0) 60%),
+      url("requiem-role-storyteller.webp") center 16% / cover no-repeat;
+    background-color: #0a0408;
+  }
+
+  /* 80px 光晕与 56px 圆徽同心；右缘 x≈87px，文字列自 x≈90px 起 */
+  #homeScreen #roleSelect .role-choice .role-choice-watermark {
+    left: 7px;
+    top: 50%;
+    width: 80px;
+    height: 80px;
+    transform: translateY(-50%);
+  }
+}
+
+/* ==========================================================================
+   2. 角色卡 · 古仪羊皮卷
+   限定在 #modalRoot 内（所有角色卡都由 openModal 渲染），以 ID 作用域
+   压过 styles/theme/obsidian 的渐变底、水印与墨色，不改尺寸与排版。
+   ========================================================================== */
+
+/* ---- 2.1 羊皮纸底：顶部对齐的 cover 保留纸边花纹；中央暖色透光提亮墨色对比 ---- */
+#modalRoot .role-card {
+  color: #24130a;
+  border-color: rgba(96, 58, 24, .6);
+  border-top-color: var(--role-color, #9c7a3f);
+  background:
+    radial-gradient(118% 90% at 50% 56%, rgba(255, 248, 230, .34) 0%, rgba(255, 244, 220, .18) 46%, rgba(255, 244, 220, 0) 78%),
+    linear-gradient(180deg, rgba(255, 246, 226, .12) 0%, rgba(255, 242, 218, .18) 46%, rgba(250, 234, 204, .10) 100%),
+    url("requiem-parchment.webp") center top / cover no-repeat;
+  background-color: #e6d2a9;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 248, 232, .7),
+    inset 0 0 54px rgba(96, 54, 20, .2),
+    0 0 0 1px rgba(150, 104, 54, .5),
+    0 0 0 4px rgba(6, 5, 8, .86),
+    0 0 0 5px rgba(208, 172, 110, .5),
+    0 24px 56px -20px rgba(0, 0, 0, .95),
+    0 0 52px -26px rgba(150, 36, 30, .6);
+}
+
+/* ::before 变成双道旧金细框（z-index 1，仍在内容层 z-index 2 之下） */
+#modalRoot .role-card::before {
+  inset: 8px;
+  border: 1px solid rgba(112, 72, 30, .40);
+  border-radius: 11px;
+  box-shadow: inset 0 0 0 3px rgba(255, 248, 228, .16), inset 0 0 0 4px rgba(112, 72, 30, .16);
+  background: none;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ::after 保留淡星印，改为酒红蜡墨色，压在纹理上但不抢文字 */
+#modalRoot .role-card::after {
+  color: rgba(122, 28, 24, .13);
+  text-shadow: 0 0 16px rgba(150, 44, 34, .18);
+}
+
+/* ---- 2.2 墨色与高光：在浅羊皮纸上用更深墨色 + 浅色压印高光 ---- */
+#modalRoot .role-card h2 {
+  color: #281409;
+  text-shadow: 0 1px 0 rgba(255, 249, 230, .65), 0 0 16px rgba(255, 240, 212, .34);
+}
+
+#modalRoot .role-card .role-en {
+  color: #472811;
+  text-shadow: 0 1px 0 rgba(255, 247, 224, .5);
+}
+
+#modalRoot .role-card .role-ability {
+  color: #22120a;
+  border-top-color: rgba(96, 58, 24, .4);
+  text-shadow: 0 1px 0 rgba(255, 247, 224, .5);
+}
+
+#modalRoot .role-card .role-card-foot {
+  color: #3f240f;
+  border-top-color: rgba(96, 58, 24, .3);
+  text-shadow: 0 1px 0 rgba(255, 246, 222, .45);
+}
+
+#modalRoot .role-card .role-type-badge {
+  color: #3a200e;
+  border-color: rgba(112, 72, 30, .58);
+  background: linear-gradient(180deg, rgba(255, 250, 236, .66), rgba(250, 236, 206, .44));
+  box-shadow: inset 0 1px 0 rgba(255, 252, 240, .7), 0 1px 2px rgba(70, 40, 14, .18);
+  text-shadow: 0 1px 0 rgba(255, 248, 228, .5);
+}
+
+#modalRoot .role-card .role-type-badge .dot {
+  background: var(--role-color, #8a2a22);
+  box-shadow: 0 0 0 1px rgba(46, 24, 10, .5), 0 0 0 3px rgba(255, 246, 224, .32);
+}
+
+/* 图标徽章 → 深酒红蜡封圆章 + 旧金双圈；尺寸沿用 62/54/48px */
+#modalRoot .role-card .role-card-icon {
+  border-color: rgba(226, 190, 128, .9);
+  color: #f7e2b8;
+  background:
+    radial-gradient(circle at 34% 26%, rgba(255, 226, 180, .4) 0%, rgba(255, 226, 180, 0) 48%),
+    radial-gradient(circle at 50% 46%, #7c201d 0%, #561214 55%, #340a0d 100%);
+  box-shadow:
+    inset 0 0 0 3px rgba(34, 7, 7, .55),
+    inset 0 0 0 4px rgba(236, 196, 128, .35),
+    inset 0 8px 14px -8px rgba(0, 0, 0, .65),
+    0 0 0 3px rgba(248, 232, 200, .5),
+    0 2px 6px rgba(64, 24, 12, .55),
+    0 0 22px -6px rgba(176, 44, 38, .7);
+}
+
+#modalRoot .role-card .role-card-icon .em-icon {
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .55));
+}
